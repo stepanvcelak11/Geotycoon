@@ -1,7 +1,8 @@
 /* Service Worker hry Topograf – offline režim.
    Při vydání nové verze zvyšte číslo ve VERZE, stará mezipaměť se smaže. */
-const VERZE = 'topograf-v1';
-const SOUBORY = ['./', 'index.html', 'manifest.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+const VERZE = 'topograf-v2';
+const SOUBORY = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  'fonts/baloo-latin.woff2', 'fonts/baloo-latin-ext.woff2', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERZE).then(c => c.addAll(SOUBORY)).then(() => self.skipWaiting()));
