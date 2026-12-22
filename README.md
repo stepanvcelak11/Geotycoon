@@ -2,24 +2,34 @@
 
 Relaxační kreslená 3D idle/tycoon hra o zeměměřičích. Čisté HTML, CSS a JavaScript s vlastním WebGL 2 vykreslováním, bez knihoven, instalovatelná jako PWA a hratelná offline.
 
+## O co jde
+
+Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Josefov, Matterhorn, Paříž, Hooverova přehrada, letiště, Sydney a Gíza. Každá dokončená zakázka vybarví kousek mapy. Hotová mapa se odevzdá, přibudou razítka a jede se dál.
+
+- **Úkol vlevo nahoře** vždy říká, co dělat dál, a po klepnutí ukáže kam.
+- **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají specializaci. Jezdí s hráčem na všechna místa.
+- **Smlouvy na čas** a **káva** odměňují aktivní hru.
+- **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
+- Každé místo má vlastní terén a pravidlo, které mění výhodnost metod.
+
 ## Spuštění na počítači
 
-Service Worker funguje jen přes `https://` nebo `http://localhost`, proto hru spusťte přes lokální server:
+Service Worker funguje jen přes `https://` nebo `http://localhost`, proto hru spusť přes lokální server:
 
 ```bash
 python3 -m http.server 8000     # ve Windows: py -m http.server 8000
 # nebo: npx serve
 ```
 
-Pak otevřete <http://localhost:8000>. Soubor `index.html` jde otevřít i dvojklikem, hra poběží, ale bez instalace a offline režimu.
+Pak otevři <http://localhost:8000>. Soubor `index.html` jde otevřít i dvojklikem, hra poběží, ale bez instalace a offline režimu.
 
 ## Hra v mobilu
 
 Hru zveřejní GitHub Pages:
 
-1. V repozitáři otevřete **Settings → Pages**.
-2. V části *Build and deployment* nechte **Deploy from a branch**.
-3. Vyberte větev `claude/eloquent-cori-i63mmp` a složku `/ (root)`, potom **Save**.
+1. V repozitáři otevři **Settings → Pages**.
+2. V části *Build and deployment* nech **Deploy from a branch**.
+3. Vyber větev `claude/eloquent-cori-i63mmp` a složku `/ (root)`, potom **Save**.
 4. Za pár minut hra běží na <https://stepanvcelak11.github.io/Geotycoon/>.
 
 Každá další změna nahraná do větve se na odkazu projeví sama.
@@ -34,7 +44,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 | --- | --- |
 | `index.html` | celá hra (vzhled, logika, vykreslování) |
 | `manifest.json` | název, barvy a ikony aplikace |
-| `sw.js` | offline režim; při vydání nové verze zvyšte `VERZE` |
+| `sw.js` | offline režim; při vydání nové verze zvyš `VERZE` |
 | `icons/` | ikony |
 | `fonts/` | písma Baloo 2 a Nunito (licence OFL) |
 
@@ -42,15 +52,17 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 
 - **Myš:** tažení posouvá, kolečko přibližuje, tažení pravým tlačítkem otáčí
 - **Dotyk:** jeden prst posouvá, dva prsty přibližují a otáčejí
-- Klepnutí na šedý bod pomůže s měřením
+- Klepnutí na šedý bod pomůže s měřením, klepnutí na četu otevře její kartu
+- **Mobil:** spodní panel jde stáhnout prstem dolů a zase vytáhnout
 
 ## Jak hru rozšířit
 
 - **Ceny a rychlosti:** objekty `METODY`, `STOPY` a `VYBAVENI` v sekci 1.
 - **Nová zajímavost:** záznam v poli `FAKTA`.
 - **Nová metoda měření:** záznam v `METODY`, třída s metodou `update(dt)` v sekci 5, řádek v `TRIDY` a vykreslení v `pripravSnimek()`.
-- **Nová mapa:** objekt se stejným rozhraním jako `MAPA` (kopce, lesy, pole, řeka, cesta, mosty, domy).
+- **Nové místo:** objekt v poli `SVETY` (řeka, cesta, kopce, lesy, stavby, barvy, pravidlo `mod`). Památka je model v `POMNIKY`.
+- **Nový úkol:** řádek v `ukolySveta()`.
+- **Trvalé vylepšení:** záznam v `KANCL` a jeho použití přes `kancl('id')`.
 - **Nový 3D model:** záznam v `MODELY` složený z hranolů, válců a koulí; do scény ho přidá funkce `D()`.
-- **Prestiž:** `S.prestiz` už násobí cenu bodů a ukládá se. Chybí jen tlačítko, které postup vynuluje a násobič zvýší.
 
 Pro ladění je v konzoli prohlížeče objekt `Topograf`, například `Topograf.stav.penize = 1e6`.
