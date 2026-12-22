@@ -199,12 +199,13 @@ dialog.maly { width: min(440px, calc(100vw - 24px)); }
   #souradnice { font-size: 11px; }
 }
 /* --- Nejužší telefony: měna se přesouvá do popisku (viz UI.obnov) --- */
-@media (max-width: 400px) {
+@media (max-width: 440px) {
   .udaj { padding: 7px; }
   .udaj b { font-size: 12.5px; }
   .udaj.penize b { font-size: 14px; }
   .hlava-tl { padding: 6px 6px 6px 2px; }
 }
+@media (max-width: 350px) { .udaj { padding: 7px 5px; } .udaj b { font-size: 11.5px; } .udaj.penize b { font-size: 12.5px; } }
 /* --- Mobil na šířku --- */
 @media (max-height: 500px) and (orientation: landscape) {
   body { grid-template-columns: minmax(0, 1fr) 316px; }
@@ -1461,7 +1462,7 @@ const UI = {
 
   /** Pravidelná obnova čísel (několikrát za sekundu). */
   obnov() {
-    const uzky = innerWidth <= 400;
+    const uzky = innerWidth <= 440;
     text($('lPenize'), uzky ? 'Pokladna Kč' : 'Pokladna'); text($('lPrijem'), uzky ? 'Kč/s' : 'Příjem');
     text($('hPenize'), uzky ? fmt(S.penize) : fmtKc(S.penize)); text($('hPrijem'), uzky ? fmt(prijem) : fmtKc(prijem) + '/s'); text($('hBody'), fmt(S.body));
     const podpis = this.zalozka + JSON.stringify([S.tymy, S.vybaveni]);
