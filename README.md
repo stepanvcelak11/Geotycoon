@@ -19,6 +19,9 @@ Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Jo
 - **Smlouvy na čas** a **káva** odměňují aktivní hru.
 - **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
 - Každé místo má vlastní terén a pravidlo, které mění výhodnost metod.
+- **Dron s pilotem:** pilot dron donese, zkontroluje, pustí, sleduje ho z ovladače, po přistání ho sbalí a jde dál.
+- **Učení pohledem:** každá metoda pracuje podle skutečných kroků z terénu. U sledované čety karta ukazuje, co se právě dělá, proč, co je vidět na přístroji a živá čísla ze souřadnic.
+- **Porada:** jednou na každé mapě jde každé metodě naklikat správný postup práce. Bez chyby vydělává na té mapě dvojnásob.
 
 ## Spuštění na počítači
 
