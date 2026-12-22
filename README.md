@@ -4,10 +4,11 @@ Relaxační kreslená 3D idle/tycoon hra o zeměměřičích. Čisté HTML, CSS 
 
 ## O co jde
 
-Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Josefov, Matterhorn, Paříž, Hooverova přehrada, letiště, Sydney a Gíza. Každá dokončená zakázka vybarví kousek mapy. Hotová mapa se odevzdá, přibudou razítka a jede se dál.
+Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice přes Josefov, Prahu a velkolom až po Island, kosmodrom nebo Kjóto. Každá dokončená zakázka vybarví kousek mapy. Hotová mapa se odevzdá, přibudou razítka a hráč si ze tří míst vybere, kam pojede dál.
 
 - **Úkol vlevo nahoře** vždy říká, co dělat dál, a po klepnutí ukáže kam.
-- **Šest metod:** totálka ve dvou (geodet a figurant), one-man totálka (geodet sám), nivelace, GNSS, laserový skener a dron.
+- **Devět metod:** totálka ve dvou (geodet a figurant), one-man totálka (geodet sám), nivelace, hledání sítí s georadarem, GNSS, měřicí loď se sonarem, laserový skener, dron a mobilní mapování autem.
+- **Každá schopnost dělá něco jiného:** úroveň metody zvedá cenu a rychlost, dovednosti čety zrychlují přípravu, přidávají přesné body a nové zakázky, vybavení mění způsob práce (`DOVEDNOSTI`, `SPEC`, `VYBAVENI`, `KANCL`).
 - **Spodní lišta** má čtyři záložky: Čety, Kancelář, Smlouvy a Atlas. Zelené tlačítko znamená, že na nákup máš; šedé se plní a ukazuje, za jak dlouho našetříš.
 - **Metoda má jednu úroveň.** Každá zvedne cenu bodu o 12 % (cena roste 1,15× za úroveň) a každá pátá je milník: rychlejší měření, rychlejší chůze, nebo dvojnásobná cena.
 - **Postup jako v praxi:** každá zakázka začíná dvěma body měřické sítě. Totálka pak stojí na jednom z nich, centruje, orientuje se na druhý a na konci orientaci zkontroluje. Nivelace krokuje stejně dlouhé záměry.
@@ -18,7 +19,7 @@ Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Jo
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
 - **Smlouvy na čas** a **káva** odměňují aktivní hru.
 - **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
-- Každé místo má vlastní terén a pravidlo, které mění výhodnost metod.
+- Každé místo má vlastní terén, místní druh zakázky a pravidlo, které mění výhodnost metod.
 - **Dron s pilotem:** pilot dron donese, zkontroluje, pustí, sleduje ho z ovladače, po přistání ho sbalí a jde dál.
 - **Učení pohledem:** každá metoda pracuje podle skutečných kroků z terénu. U sledované čety karta ukazuje, co se právě dělá, proč, co je vidět na přístroji a živá čísla ze souřadnic.
 - **Porada:** jednou na každé mapě jde každé metodě naklikat správný postup práce. Bez chyby vydělává na té mapě dvojnásob.
@@ -72,7 +73,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Nový nákup v panelu:** funkce `polozka()` (řádek) a `koupit()` (tlačítko s cenou).
 - **Nová zajímavost:** záznam v poli `FAKTA`.
 - **Nová metoda měření:** záznam v `METODY`, třída s metodou `update(dt)` v sekci 5, řádek v `TRIDY` a vykreslení v `pripravSnimek()`.
-- **Nové místo:** objekt v poli `SVETY` (řeka, cesta, kopce, lesy, stavby, barvy, pravidlo `mod`). Památka je model v `POMNIKY`.
+- **Nové místo:** objekt v poli `SVETY` (řeka, cesta a jejich sklon `sikmo`, kopce, stupně `terasy`, voda `vody`, lesy, stavby, barvy, pravidlo `mod`, místní zakázka `mistni`). Památka je model v `POMNIKY`.
 - **Nový úkol:** řádek v `ukolySveta()`.
 - **Trvalé vylepšení:** záznam v `KANCL` a jeho použití přes `kancl('id')`.
 - **Nový 3D model:** záznam v `MODELY` složený z hranolů, válců a koulí; do scény ho přidá funkce `D()`.

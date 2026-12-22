@@ -266,6 +266,8 @@ dialog.maly { width: min(440px, calc(100vw - 24px)); }
 #mapka { width: 100%; display: block; background: #fdf3d8; }
 .misto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; margin-bottom: 14px; } .misto h2, .misto > b { margin: 0; font: 700 27px/1.1 var(--nadpis); } .misto .pruh { grid-column: 1 / -1; height: 14px; border-radius: 7px; margin: 9px 0 0; } .misto p { grid-column: 1 / -1; margin: 8px 0 0; font-size: 14.5px; color: #42557f; }
 .ostrovy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #dlgAtlas .ostrovy { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); }
+.vyber { display: grid; gap: 10px; margin-bottom: 12px; } .cil { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; border: 0; border-radius: 20px; padding: 10px 14px 12px 8px; text-align: left; font: inherit; font-size: 14px; line-height: 1.35; color: inherit; background: linear-gradient(var(--o1), var(--o2) 70%); }
+.cil img { width: 92px; height: 92px; } .cil b { display: block; font: 600 19px/1.15 var(--nadpis); } .cil i { font: 600 14px var(--nadpis); } .cil p { margin: 3px 0 9px; } .cil em { display: inline-block; font: 600 15px/1 var(--nadpis); background: #16834a; color: #fff; border-radius: 13px; padding: 10px 14px; }
 .ostrov { border-radius: 20px; padding: 8px 12px 13px; background: linear-gradient(var(--o1), var(--o2) 70%); font-size: 13.5px; line-height: 1.35; } .ostrov img { display: block; width: 112px; height: 112px; margin: 0 auto -2px; }
 .ostrov b { display: block; font: 600 17px/1.15 var(--nadpis); } .ostrov i { font: 600 14px var(--nadpis); } .ostrov p { margin: 4px 0 0; }
 .ostrov.tady { box-shadow: 0 0 0 4px var(--zluta); } .ostrov.zamceny { background: #e6edf4; color: #46587f; } .ostrov.zamceny img { filter: grayscale(.7); opacity: .6; }
@@ -663,25 +665,39 @@ const FAKTA = [
     text: 'Pozemní skener rozmítá laser rotujícím zrcátkem a přitom se pomalu otáčí kolem dokola. Za vteřinu zaměří statisíce bodů a vznikne mračno, ve kterém je vidět každá římsa. Skeny z různých stanovisek se spojují přes společné terče nebo podle překrývajících se ploch.' },
   { id: 'lidar', nazev: 'Pulz, který se vrátí několikrát', kdy: s => s.vybaveni.lidar, napoveda: 'Pořiď LiDAR',
     text: 'Jeden laserový pulz se může odrazit od vrcholu koruny, od větve i od země. Skener zaznamená všechny odrazy a poslední z nich často patří terénu. Leteckým skenováním celé republiky vznikl digitální model reliéfu, na kterém archeologové nacházejí zaniklé vesnice pod lesem.' },
+  { id: 'praha', nazev: 'Odkud se měří Praha', kdy: s => navstiven(s, 8), napoveda: 'Vydej se do Prahy',
+    text: 'Na Karlově mostě je na staroměstské straně vousatá kamenná hlava, Bradáč. Podle ní lidé poznávali, jak vysoko stojí Vltava: když mu voda sahala k vousům, začínalo se vyklízet nábřeží. Je to jednoduchý vodočet. Dnes hladinu hlídají vodoměrné stanice, ale princip je stejný: pevný bod se známou výškou.' },
+  { id: 'dul', nazev: 'Kolik váží díra', kdy: s => navstiven(s, 9), napoveda: 'Vydej se do povrchového dolu',
+    text: 'V lomu se pravidelně měří celý povrch, dnes hlavně dronem nebo skenerem. Odečtením dvou modelů vyjde, kolik krychlových metrů za tu dobu ubylo. Důlní měřič navíc hlídá, jestli se stěny nehýbou, protože sesuv se skoro vždy prozradí pomalým pohybem předem.' },
+  { id: 'polder', nazev: 'Země pod hladinou moře', kdy: s => navstiven(s, 10), napoveda: 'Vydej se do Kinderdijku',
+    text: 'Zhruba čtvrtina Nizozemska leží pod hladinou moře. Suchou ji drží hráze a čerpadla, dřív to dělaly větrné mlýny. Výšky se tu počítají od amsterdamské nuly, od které odvozuje své výšky i velká část Evropy. V Česku se používá systém Bpv, vztažený k moři v Kronštadtu.' },
+  { id: 'terasy', nazev: 'Vrstevnice z hlíny', kdy: s => navstiven(s, 11), napoveda: 'Vydej se na rýžové terasy',
+    text: 'Okraj každé terasy je vodorovný, takže terasy kreslí do krajiny skutečné vrstevnice. Stavitelé neměli nivelační přístroj, pomohla jim voda: hladina zatopeného políčka je vodorovná sama od sebe. Na stejném principu funguje i hadicová vodováha.' },
+  { id: 'sopka', nazev: 'Ostrov, který se roztahuje', kdy: s => navstiven(s, 12), napoveda: 'Vydej se na Island',
+    text: 'Islandem prochází hranice dvou zemských desek, které se od sebe vzdalují zhruba o dva centimetry ročně. Změří to stanice GNSS, které na místě stojí celé roky. Před erupcí se navíc sopka nafoukne, jak do ní stoupá magma, a i těch pár centimetrů družice zachytí.' },
+  { id: 'kosmo', nazev: 'Rampa musí stát rovně', kdy: s => navstiven(s, 13), napoveda: 'Vydej se na kosmodrom',
+    text: 'Kosmodromy se stavějí co nejblíž rovníku. Země se tam otáčí nejrychleji, asi 465 metrů za sekundu, a raketa tu rychlost dostane zadarmo. Přesná poloha a směr rampy se vkládají do navigace ještě před startem, protože malá chyba na začátku by s každým kilometrem rostla.' },
+  { id: 'pagoda', nazev: 'Kde se měří otřesy', kdy: s => navstiven(s, 14), napoveda: 'Vydej se do Kjóta',
+    text: 'V Japonsku hlídá pohyby země přes tisíc stálých stanic GNSS. Při zemětřesení v roce 2011 ukázaly, že se část pobřeží posunula o více než pět metrů. Po takovém posunu přestanou platit staré souřadnice a body se musí určit znovu.' },
   { id: 'radar', nazev: 'Mapa pod chodníkem', kdy: s => s.tymy.radar > 0, napoveda: 'Odemkni hledání sítí',
     text: 'Georadar vyšle do země krátký pulz a čeká, co se vrátí. Trubka se na záznamu ukáže jako oblouk, protože ji anténa vidí už z dálky, a nejblíž je přesně nad ní. Kovové vedení se dá hledat i elektromagnetickým lokátorem. Na povrch se pak kreslí barvou: červená elektřina, žlutá plyn, modrá voda, oranžová sdělovací kabely.' },
   { id: 'lod', nazev: 'Jak se měří dno', kdy: s => s.tymy.lod > 0, napoveda: 'Spusť měřicí loď',
     text: 'Sonar vyšle pod loď zvuk a změří, za jak dlouho se vrátí. Zvuk ve vodě urazí zhruba 1 450 až 1 500 metrů za sekundu podle teploty, a ta se proto měří předem. Hloubka je polovina času krát rychlost, protože zvuk běžel tam i zpátky.' },
   { id: 'mobil', nazev: 'Mapování v osmdesátce', kdy: s => s.tymy.mobil > 0, napoveda: 'Pořiď mobilní mapování',
     text: 'Skener na střeše auta měří statisíce bodů za vteřinu, zatímco auto jede s provozem. Kde přesně zrovna bylo, to se počítá z GNSS, z inerciální jednotky a z otáček kola. Za den se tak zaměří desítky kilometrů silnice, na které by jinak musela být uzavírka.' },
-  { id: 'listi', nazev: 'Pod pevností', kdy: s => s.svet >= 1, napoveda: 'Zmapuj Zelené údolí',
+  { id: 'listi', nazev: 'Pod pevností', kdy: s => navstiven(s, 1), napoveda: 'Vydej se do Josefova',
     text: 'Pevnost Josefov vznikla v 80. letech 18. století za císaře Josefa II. Pod valy vedou desítky kilometrů chodeb. V podzemí družice nepomohou, a tak se tam poloha přenáší polygonovým pořadem: od bodu k bodu se měří úhly a délky.' },
-  { id: 'invar', nazev: 'Jak se měří hora', kdy: s => s.svet >= 2, napoveda: 'Zmapuj Josefov',
+  { id: 'invar', nazev: 'Jak se měří hora', kdy: s => navstiven(s, 2), napoveda: 'Vydej se k Matterhornu',
     text: 'Matterhorn měří 4 478 metrů. Výšky štítů se dlouho určovaly na dálku, z úhlů měřených v údolí. Muselo se přitom počítat se zakřivením Země i s tím, že vzduch paprsek ohýbá. Dnes na vrchol vynesou anténu GNSS.' },
-  { id: 'eiffel', nazev: 'Věž, která v létě povyroste', kdy: s => s.svet >= 3, napoveda: 'Zmapuj Matterhorn',
+  { id: 'eiffel', nazev: 'Věž, která v létě povyroste', kdy: s => navstiven(s, 3), napoveda: 'Vydej se do Paříže',
     text: 'Eiffelova věž je ze železa, a to se teplem roztahuje. V horkém létě může být až o patnáct centimetrů vyšší než v mrazu. Stejný jev hlídají geodeti u mostů: ke každému přesnému měření si proto zapisují i teplotu.' },
-  { id: 'hraz', nazev: 'Přehrada se hýbe', kdy: s => s.svet >= 4, napoveda: 'Zmapuj Paříž',
+  { id: 'hraz', nazev: 'Přehrada se hýbe', kdy: s => navstiven(s, 4), napoveda: 'Vydej se k Hooverově přehradě',
     text: 'Každá velká hráz se vlivem tlaku vody a změn teploty nepatrně prohýbá. Je to v pořádku, dokud se hýbe podle očekávání. Proto se na ní pravidelně měří síť bodů s přesností na milimetry a uvnitř visí dlouhé olovnice.' },
-  { id: 'draha', nazev: 'Proč má dráha číslo 27', kdy: s => s.svet >= 5, napoveda: 'Zmapuj Hooverovu přehradu',
+  { id: 'draha', nazev: 'Proč má dráha číslo 27', kdy: s => navstiven(s, 5), napoveda: 'Vydej se na letiště',
     text: 'Číslo na dráze je její magnetický směr v desítkách stupňů: 27 míří na západ, opačný konec má 09. Magnetický pól se ale pomalu stěhuje, takže se dráhy po letech občas musí přečíslovat.' },
-  { id: 'more', nazev: 'Jak se měří hladina, která se pořád hýbe', kdy: s => s.svet >= 6, napoveda: 'Zmapuj letiště',
+  { id: 'more', nazev: 'Jak se měří hladina, která se pořád hýbe', kdy: s => navstiven(s, 6), napoveda: 'Vydej se do Sydney',
     text: 'Střední hladinu moře určuje mareograf, přístroj, který roky zapisuje výšku vody v přístavu. Dlouhodobý průměr odstraní vlny, příliv i vliv počasí. Protože se střední hladina na různých místech liší, má každý výškový systém svůj vlastní nulový bod.' },
-  { id: 'giza', nazev: 'Geodeti faraonů', kdy: s => s.svet >= 7, napoveda: 'Zmapuj Sydney',
+  { id: 'giza', nazev: 'Geodeti faraonů', kdy: s => navstiven(s, 7), napoveda: 'Vydej se do Gízy',
     text: 'Strany Velké pyramidy v Gíze měří přes 230 metrů, a přitom se od sebe liší jen o pár centimetrů. Stavitelé měli provazy, olovnice a oblohu. Vytyčovačům se později říkalo řecky harpedonaptai, napínači provazů.' },
 ];
 
@@ -693,7 +709,7 @@ const FAKTA = [
    Nový svět = další objekt v tomto poli.                                        */
 const SVETY = [
   {
-    nazev: 'Zelené údolí', typ: 'Vesnice a louky', pomnik: 'mlyn', popis: 'Pole, ovce a klidná řeka. Ideální místo, kde se vyučit.', pravidlo: 'Bez zvláštních pravidel', cil: 900, mod: {},
+    nazev: 'Zelené údolí', mistni: ['Vytyčení cyklostezky'], typ: 'Vesnice a louky', pomnik: 'mlyn', popis: 'Pole, ovce a klidná řeka. Ideální místo, kde se vyučit.', pravidlo: 'Bez zvláštních pravidel', mod: {},
     semeno: 1922, reka: [1110, 66, 205, .7, 16, 88], cesta: [640, 55, 250, 0, 20, 118, 1], lavka: 215,
     kopce: [[760, 320, 40, 190], [1400, 290, 33, 175], [250, 930, 25, 200], [860, 960, 16, 150], [330, 120, 18, 170], [1480, 960, 20, 190]],
     lesy: [[420, 200, 118], [540, 235, 88], [330, 280, 78], [1400, 840, 84], [1470, 900, 66]],
@@ -709,8 +725,8 @@ const SVETY = [
       listnac: ['#6ccb46', '#84d84c', '#54bb4c', '#a4dc4a'], jehlic: ['#2fa565', '#3ab56c', '#27956a'], kvetouci: ['#ff9ec4', '#ffb3d1', '#ffc65c'], ker: ['#5fbf4c', '#74cf52', '#49ab52'], kvety: ['#ffffff', '#ffd84a', '#ff7fa6', '#b48bff', '#ff9d5c'],
       vrsek: [1.10, 1.05, .82], voda: ['#29a8f2', '#66d9ff'], obloha: ['#66c2ff', '#ccf2ff'] },
   }, {
-    nazev: 'Josefov', typ: 'Vojenská pevnost', pomnik: 'pevnost', popis: 'Cihlová hvězda uprostřed podzimních kopců a hlubokých lesů.', pravidlo: 'Víc lesních zakázek. Totální stanice a skenery vydělávají o 50 % víc.', cil: 1500, mod: { ts: 1.5, robot: 1.5, sken: 1.5, les: 3 },
-    semeno: 1869, reka: [560, 60, 230, 2, 18, 95], cesta: [560, 60, 280, 2.2, 18, 130, 0], lavka: 200,
+    nazev: 'Josefov', mistni: ['Zaměření hradeb'], typ: 'Vojenská pevnost', pomnik: 'pevnost', popis: 'Cihlová hvězda uprostřed podzimních kopců a hlubokých lesů.', pravidlo: 'Víc lesních zakázek. Totální stanice a skenery vydělávají o 50 % víc.', mod: { ts: 1.5, robot: 1.5, sken: 1.5, les: 3 },
+    semeno: 1869, sikmo: [-.4, .12], kancelar: 1490, reka: [560, 60, 230, 2, 18, 95], cesta: [560, 60, 280, 2.2, 18, 130, 0], lavka: 200,
     kopce: [[1250, 250, 46, 200], [860, 1000, 24, 160], [250, 200, 28, 170], [1420, 900, 30, 180], [300, 900, 20, 170]],
     lesy: [[1180, 215, 118], [1305, 270, 92], [1060, 170, 78], [1080, 985, 66], [250, 885, 84]],
     pole: [
@@ -723,8 +739,8 @@ const SVETY = [
       listnac: ['#ff8f2e', '#f2632e', '#ffbe3a', '#dd4a35'], jehlic: ['#4b9a5a', '#3f8c5c', '#6aa650'], kvetouci: ['#e8436a', '#ff6f3d', '#ffd24a'], ker: ['#d97f34', '#b9a13f', '#c4553a'], kvety: ['#ffffff', '#ff8a3d', '#d65fae', '#ffd84a', '#8b6fe0'],
       vrsek: [1.12, .98, .74], voda: ['#2f93d6', '#7fd3ef'], obloha: ['#86b9f2', '#ffe9cf'] }, listi: true,
   }, {
-    nazev: 'Matterhorn', typ: 'Vysoké hory', pomnik: 'matterhorn', popis: 'Slavný štít, mráz a lanovka, která potřebuje přesné výšky.', pravidlo: 'Závěje zpomalují chůzi o 20 %. Nivelace vydělává dvojnásob.', cil: 1650, mod: { niv: 2, chuze: .8 },
-    semeno: 1603, reka: [820, 80, 240, 1, 14, 80], cesta: [610, 45, 230, .5, 22, 140, 2], lavka: 210,
+    nazev: 'Matterhorn', mistni: ['Sledování sesuvu'], typ: 'Vysoké hory', pomnik: 'matterhorn', popis: 'Slavný štít, mráz a lanovka, která potřebuje přesné výšky.', pravidlo: 'Závěje zpomalují chůzi o 20 %. Nivelace vydělává dvojnásob.', mod: { niv: 2, chuze: .8 },
+    semeno: 1603, sikmo: [.4, -.16], reka: [820, 80, 240, 1, 14, 80], cesta: [610, 45, 230, .5, 22, 140, 2], lavka: 210,
     kopce: [[400, 260, 40, 205], [960, 200, 40, 165], [1390, 250, 60, 215], [500, 930, 40, 190], [1200, 950, 45, 190]],
     lesy: [[130, 330, 62], [1080, 190, 76], [1120, 885, 98], [1230, 945, 74], [560, 955, 84], [130, 940, 64]], pole: [],
     trig: [1370, 330], kostel: 940, stavby: [['matterhorn', 330, 215, 128, 0, 1], ['chata', 1010, 330, 34, .1, 1], ['chata', 1450, 890, 34, -.2, 1]], lanovka: [[455, 330], [1240, 340]], domy: [[1040, -80], [1130, -80], [1290, -80], [1160, 80], [1370, 80], [1470, -78]], ovce: [],
@@ -732,8 +748,8 @@ const SVETY = [
       listnac: ['#d8ecf6', '#c6e2f0', '#eef8ff'], jehlic: ['#8fc7c0', '#b5dcd9', '#6fb3ac', '#dff2f2'], kvetouci: ['#ff8fa0', '#ffc2cf'], ker: ['#c4dfe9', '#e6f3fa', '#a5cfcf'], kvety: ['#8fc3ff', '#ffffff', '#c6a8ff'],
       vrsek: [1.06, 1.05, 1.04], voda: ['#3f9fe0', '#a5e6ff'], obloha: ['#79b4ee', '#eaf6ff'] }, snih: true,
   }, {
-    nazev: 'Paříž', typ: 'Velkoměsto', pomnik: 'eiffel', popis: 'Bulváry, střechy a Eiffelova věž. Staví se tu na každém rohu.', pravidlo: 'Skoro samé stavby. Skenery fasád vydělávají dvojnásob, nivelace a totální stanice o 60 % víc, GNSS mezi domy o 30 % méně. Hledání sítí vynáší dvojnásob.', cil: 1800, mod: { radar: 2, sken: 2, ts: 1.6, robot: 1.6, niv: 1.6, gnss: .7, stavba: true },
-    semeno: 1889, reka: [640, 45, 230, .4, 12, 90], cesta: [640, 22, 260, 0, 8, 130, 1], lavka: 250,
+    nazev: 'Paříž', mistni: ['Zaměření fasády', 'stavba'], typ: 'Velkoměsto', pomnik: 'eiffel', popis: 'Bulváry, střechy a Eiffelova věž. Staví se tu na každém rohu.', pravidlo: 'Skoro samé stavby. Skenery fasád vydělávají dvojnásob, nivelace a totální stanice o 60 % víc, GNSS mezi domy o 30 % méně. Hledání sítí vynáší dvojnásob.', mod: { radar: 2, sken: 2, ts: 1.6, robot: 1.6, niv: 1.6, gnss: .7, stavba: true },
+    semeno: 1889, sikmo: [.4, .08], reka: [640, 45, 230, .4, 12, 90], cesta: [640, 22, 260, 0, 8, 130, 1], lavka: 250,
     kopce: [[1330, 170, 26, 170], [260, 960, 14, 170]], lesy: [[1310, 960, 66], [170, 180, 62]],
     pole: [
       { r: [[330, 800], [500, 800], [500, 900], [330, 900]], puda: '#7ed06a', plodina: ['#ff5470', '#ffd84a', '#ffffff'], typ: 'kvet' },
@@ -744,16 +760,16 @@ const SVETY = [
       listnac: ['#6cc25a', '#8ad062', '#58b25e', '#a9d85c'], jehlic: ['#3f9f68', '#4fb070', '#379062'], kvetouci: ['#ff9ec4', '#ffc4dc', '#ffe08a'], ker: ['#5fb656', '#79c863', '#4ca455'], kvety: ['#ffffff', '#ff7fa6', '#ffd84a', '#b48bff'],
       vrsek: [1.05, 1.04, .9], voda: ['#2f8fd8', '#7fcff0'], obloha: ['#8bb8f5', '#ffe6da'] },
   }, {
-    nazev: 'Hooverova přehrada', typ: 'Přehrada', pomnik: 'hraz', popis: 'Rudý kaňon, betonová hráz a za ní jezero. Každý milimetr pohybu se hlídá.', pravidlo: 'Nivelace vydělává dvaapůlnásob a měřicí loď trojnásob. Na sluncem rozpálených skalách se měří o 10 % pomaleji.', cil: 1950, mod: { lod: 3, niv: 2.5, mereni: .9 },
-    semeno: 1936, reka: [820, 34, 200, 1.2, 10, 90], cesta: [690, 45, 250, 1, 16, 120, 0], lavka: 440, prehrada: { y: 255, h: 46 },
+    nazev: 'Hooverova přehrada', mistni: ['Posuny skály'], typ: 'Přehrada', pomnik: 'hraz', popis: 'Rudý kaňon, betonová hráz a za ní jezero. Každý milimetr pohybu se hlídá.', pravidlo: 'Nivelace vydělává dvaapůlnásob a měřicí loď trojnásob. Na sluncem rozpálených skalách se měří o 10 % pomaleji.', mod: { lod: 3, niv: 2.5, mereni: .9 },
+    semeno: 1936, sikmo: [0, .12], kancelar: 1490, reka: [820, 34, 200, 1.2, 10, 90], cesta: [690, 45, 250, 1, 16, 120, 0], lavka: 440, prehrada: { y: 255, h: 46 },
     kopce: [[560, 170, 40, 170], [1080, 170, 42, 170], [1420, 420, 34, 170], [220, 420, 36, 170], [1200, 960, 26, 180]],
     lesy: [[230, 200, 66], [1400, 210, 70], [420, 960, 64]], pole: [], trig: [1420, 420], kostel: 1150, domy: [[1250, -80], [1340, -80], [1440, 80], [330, 82], [430, -80]], stavby: [], ovce: [],
     barvy: { trava: '#e8a66c', skvrny: ['#f0b77c', '#dc9258', '#f5c78e', '#d98a55'], tahy: ['#d28850', '#f6cd98', '#c97d4a'], les: ['#c9a45a', '#bb954e', '#d8b568'], breh: ['#f3cf9a', '#f0c088', '#b9764a'], dvur: '#f7d9ac', trs: ['#b9a852', '#d3bd62'],
       listnac: ['#8fb352', '#a6c15a', '#7aa34e', '#c2c65c'], jehlic: ['#5e9a5a', '#6fa95e', '#4f8c56'], kvetouci: ['#ffb45c', '#ff8f6b', '#ffd98a'], ker: ['#8fa650', '#a8b85a', '#76974c'], kvety: ['#ff6f5e', '#ffffff', '#ffc53a', '#ff9ec4'],
       vrsek: [1.04, .86, .76], voda: ['#1f9fc9', '#6fe0e6'], obloha: ['#5cb4f0', '#ffe8c4'] },
   }, {
-    nazev: 'Ostrovní letiště', typ: 'Letiště', pomnik: 'letadlo', popis: 'Dráha, řídicí věž a letadla, která startují každou chvíli.', pravidlo: 'Rovina bez překážek: GNSS vydělává dvaapůlnásob. Drony mají kvůli provozu poloviční výdělek.', cil: 2100, mod: { gnss: 2.5, dron: .5 },
-    semeno: 1903, reka: [1465, 26, 210, 0, 8, 80], cesta: [690, 26, 260, 1, 10, 130, 0], lavka: 400, draha: { x1: 90, x2: 1370, y: 215, s: 34 },
+    nazev: 'Ostrovní letiště', mistni: ['Překážky letu'], typ: 'Letiště', pomnik: 'letadlo', popis: 'Dráha, řídicí věž a letadla, která startují každou chvíli.', pravidlo: 'Rovina bez překážek: GNSS vydělává dvaapůlnásob. Drony mají kvůli provozu poloviční výdělek.', mod: { gnss: 2.5, dron: .5 },
+    semeno: 1903, sikmo: [.1, .12], reka: [1465, 26, 210, 0, 8, 80], cesta: [690, 26, 260, 1, 10, 130, 0], lavka: 400, draha: { x1: 90, x2: 1370, y: 215, s: 34 },
     kopce: [[300, 960, 18, 170], [950, 1000, 16, 170]], lesy: [[180, 980, 74], [1290, 960, 78], [760, 1010, 58]],
     pole: [
       { r: [[330, 860], [560, 856], [566, 960], [336, 966]], puda: '#e9c65a', plodina: ['#ffd84a', '#ffcb2e'], typ: 'obili' },
@@ -763,8 +779,8 @@ const SVETY = [
       listnac: ['#6ccb46', '#84d84c', '#54bb4c', '#a4dc4a'], jehlic: ['#2fa565', '#3ab56c', '#27956a'], kvetouci: ['#ffc65c', '#ff9ec4', '#fff0a0'], ker: ['#5fbf4c', '#74cf52', '#49ab52'], kvety: ['#ffffff', '#ffd84a', '#ff7fa6'],
       vrsek: [1.08, 1.05, .85], voda: ['#29a8f2', '#66d9ff'], obloha: ['#4fb0ff', '#dff6ff'] },
   }, {
-    nazev: 'Sydney', typ: 'U moře', pomnik: 'opera', popis: 'Záliv, plachetnice a slavná opera. Družice mají výhled na všechny strany.', pravidlo: 'GNSS a drony vydělávají dvojnásob, totální stanice o 20 % méně.', cil: 2250, mod: { gnss: 2, dron: 2, ts: .8, robot: .8 },
-    semeno: 1492, reka: [700, 95, 260, 3, 16, 90], cesta: [700, 50, 260, 4, 16, 110, 0], lavka: 230,
+    nazev: 'Sydney', mistni: ['Čára pobřeží'], typ: 'U moře', pomnik: 'opera', popis: 'Záliv, plachetnice a slavná opera. Družice mají výhled na všechny strany.', pravidlo: 'GNSS a drony vydělávají dvojnásob, totální stanice o 20 % méně.', mod: { gnss: 2, dron: 2, ts: .8, robot: .8 },
+    semeno: 1492, sikmo: [-.4, -.16], reka: [700, 95, 260, 3, 16, 90], cesta: [700, 50, 260, 4, 16, 110, 0], lavka: 230,
     kopce: [[1180, 250, 30, 190], [350, 300, 26, 180], [950, 910, 20, 180], [200, 950, 16, 160]],
     lesy: [[1310, 180, 80], [300, 170, 74], [880, 990, 62]],
     pole: [
@@ -776,8 +792,8 @@ const SVETY = [
       listnac: ['#5cc65a', '#7fd65a', '#3fb56a'], jehlic: ['#46bf6a', '#62cf5e', '#36ab68'], kvetouci: ['#ff7fb0', '#ff9a5c', '#c98bff'], ker: ['#6fc95a', '#4fb86a', '#9ad65c'], kvety: ['#ff6f91', '#ffffff', '#ffb03a', '#4fc3ff', '#c98bff'],
       vrsek: [.93, 1.04, .80], voda: ['#12c2d6', '#8ff5ea'], obloha: ['#3fc0ff', '#d5fbff'] }, palmy: true,
   }, {
-    nazev: 'Gíza', typ: 'Poušť a památky', pomnik: 'pyramida', popis: 'Pyramidy, sfinga a Nil. Místo, kde se měřilo už před 4 500 lety.', pravidlo: 'Drony vydělávají trojnásob, skenery památek dvojnásob. V písku se chodí o 15 % pomaleji.', cil: 2400, mod: { dron: 3, sken: 2, chuze: .85 },
-    semeno: 2560, reka: [1230, 70, 230, 2, 14, 90], cesta: [700, 40, 260, 3, 14, 120, 0], lavka: 300,
+    nazev: 'Gíza', mistni: ['Vykopávky'], typ: 'Poušť a památky', pomnik: 'pyramida', popis: 'Pyramidy, sfinga a Nil. Místo, kde se měřilo už před 4 500 lety.', pravidlo: 'Drony vydělávají trojnásob, skenery památek dvojnásob. V písku se chodí o 15 % pomaleji.', mod: { dron: 3, sken: 2, chuze: .85 },
+    semeno: 2560, sikmo: [0, -.12], reka: [1230, 70, 230, 2, 14, 90], cesta: [700, 40, 260, 3, 14, 120, 0], lavka: 300,
     kopce: [[200, 160, 22, 170], [820, 1000, 18, 170], [1480, 300, 20, 150]], lesy: [[1370, 460, 54], [1090, 930, 58]],
     pole: [
       { r: [[1310, 830], [1450, 826], [1452, 990], [1314, 994]], puda: '#a9774a', plodina: ['#5fc04c', '#7ad35c'], typ: 'obili' },
@@ -786,13 +802,80 @@ const SVETY = [
     barvy: { trava: '#f6d488', skvrny: ['#fae0a0', '#ecc26e', '#ffe9b4', '#e9ba66'], tahy: ['#e3b05c', '#ffedc0', '#dca650'], les: ['#c6c465', '#b3b858', '#d6cf78'], breh: ['#a4cd62', '#8fc257', '#c79a58'], dvur: '#ffe9b8', trs: ['#d3b25a', '#c1bd5a'],
       listnac: ['#5cb85a', '#76c858', '#48a860'], jehlic: ['#4fae62', '#66be5c', '#3f9c60'], kvetouci: ['#ff8a5c', '#ffd24a', '#ff7f9f'], ker: ['#9fbd58', '#b9c860', '#86ad54'], kvety: ['#ffffff', '#ff8a3d', '#ff6f91'],
       vrsek: [1.03, .96, .82], voda: ['#1f9fd4', '#74e0e0'], obloha: ['#4fb6f5', '#fff0c8'] },
+  }, {
+    nazev: 'Praha', mistni: ['Zaměření paláce', 'stavba'], typ: 'Historické město', pomnik: 'hrad', popis: 'Hrad nad Vltavou, červené střechy a tramvaj, která nikdy nezastaví.', pravidlo: 'Hodně staveb. Totální stanice vydělávají dvojnásob, hledání sítí dvaapůlnásob a měřicí loď dvojnásob.', mod: { ts: 2, robot: 2, radar: 2.5, lod: 2, stavba: true },
+    semeno: 1357, reka: [840, 95, 175, 2.4, 10, 90], cesta: [700, 26, 260, 0, 8, 130, 1], sikmo: [-.22, .1], lavka: 330, mostek: 'karluv', kancelar: 1500, strechy: ['#e8643c', '#d9502f', '#f07c4a'], tramvaj: true,
+    kopce: [[330, 270, 62, 190], [1420, 250, 24, 170], [300, 960, 22, 170]], lesy: [[110, 420, 62], [1330, 175, 78], [470, 1010, 62]],
+    pole: [{ r: [[1060, 240], [1200, 240], [1200, 350], [1060, 350]], puda: '#7ed06a', plodina: ['#ff5470', '#ffd84a', '#ffffff'], typ: 'kvet' }],
+    trig: [1480, 330], domy: [[120, 82], [205, 82], [290, 82], [375, 82], [560, 82], [560, -82], [470, -82], [1010, 82], [1095, 82], [1180, 82], [1330, 82], [1415, 82], [1010, -82], [1095, -82], [1260, -82], [1345, -82]], stavby: [['hrad', 330, 300, 112, 0, 1.1], ['mrakodrap', 1500, 1010, 34, .1, .8]], ovce: [],
+    barvy: { trava: '#93cf66', skvrny: ['#a8dc78', '#7fc05a', '#b8e288', '#74b856'], tahy: ['#78bd58', '#b4e082', '#86c863'], les: ['#5fae4e', '#529f47', '#74bf58'], breh: ['#d8cdb0', '#e9dcc0', '#a79884'], dvur: '#eadcc0', trs: ['#78bc58', '#9bd66c'],
+      listnac: ['#64bd52', '#82cc58', '#4fae55', '#a2d254'], jehlic: ['#3a9a62', '#48aa68', '#338a5c'], kvetouci: ['#ffffff', '#ffb3d1', '#ffd98a'], ker: ['#5cb250', '#72c45c', '#489f50'], kvety: ['#ffffff', '#ffd84a', '#ff7fa6', '#b48bff'],
+      vrsek: [1.08, 1.0, .82], voda: ['#2b86c4', '#7cc4e2'], obloha: ['#7ab2f0', '#ffe3cc'] },
+  }, {
+    nazev: 'Velkolom', mistni: ['Objem skrývky'], typ: 'Povrchový důl', pomnik: 'rypadlo', popis: 'Obří jáma s etážemi, náklaďáky a kolesové rypadlo velké jako panelák.', pravidlo: 'Drony počítají objemy a vydělávají dvaapůlnásob, skenery dvojnásob. Na etážích se chodí o 15 % pomaleji.', mod: { dron: 2.5, sken: 2, chuze: .85 },
+    semeno: 1967, reka: [1330, 40, 200, 0, 8, 80], cesta: [890, 22, 260, 0, 8, 120, 0], lavka: 240, terasy: 15, terasBarvy: ['#8a5a3c', '#d6a673', '#c4925f', '#e0b684', '#b58557'], holo: true, zivot: 'dul',
+    kopce: [[620, 430, -46, 175], [420, 330, -26, 120], [860, 380, -24, 110], [150, 130, 22, 150], [1470, 230, 24, 150]], lesy: [[1490, 700, 62], [1470, 480, 52]], pole: [],
+    trig: [160, 170], domy: [[330, -80], [420, -80], [1430, 80], [560, 80]], stavby: [['rypadlo', 640, 410, 66, .9, 1.05], ['nakladak', 430, 520, 20, 1.2, 1], ['nakladak', 860, 560, 20, -.6, 1], ['nakladak', 950, 250, 20, 2.6, 1], ['hangar', 1130, 730, 42, 0, 1]], ovce: [],
+    barvy: { trava: '#d8b078', skvrny: ['#e2bd86', '#c79c66', '#ecc994', '#bd9160'], tahy: ['#b98b58', '#ebcb9a', '#a87c4e'], les: ['#8fae54', '#80a04c', '#a2bd62'], breh: ['#c8a878', '#dfc294', '#8f6a48'], dvur: '#d9c4a2', trs: ['#a8a458', '#bdb866'],
+      listnac: ['#8fbf4e', '#a8cb5a', '#79ab4a', '#c4c858'], jehlic: ['#4f9a5a', '#5fa862', '#458c54'], kvetouci: ['#fff0a0', '#ffffff', '#ffd98a'], ker: ['#9aa850', '#b0b65c', '#84964a'], kvety: ['#ffd84a', '#ffffff', '#ff9d5c'],
+      vrsek: [1.0, .86, .7], voda: ['#3a9fb8', '#8fdcd8'], obloha: ['#8fc0e8', '#ffe6bd'] },
+  }, {
+    nazev: 'Kinderdijk', mistni: ['Kontrola hráze'], typ: 'Země pod hladinou', pomnik: 'mlyn', popis: 'Rovné kanály, řada větrných mlýnů a pruhy tulipánů až k obzoru.', pravidlo: 'Tady rozhodují centimetry výšky: nivelace vydělává trojnásob a měřicí loď dvojnásob. Na rovině se chodí o 15 % rychleji.', mod: { niv: 3, lod: 2, chuze: 1.15 },
+    semeno: 1740, reka: [560, 0, 200, 0, 0, 90], cesta: [560, 0, 250, 0, 0, 120, 0], sikmo: [.42, -.12], lavka: 260, kancelar: 1480,
+    kopce: [[1180, 140, 7, 150]], lesy: [[90, 90, 52], [1500, 960, 58]], vody: [[1010, 890, 96, 0], [170, 380, 82, 0]],
+    pole: [[640, 90, '#ff4d6a'], [640, 172, '#ffd23e'], [640, 254, '#ff8fc4'], [860, 90, '#a56bf0'], [860, 172, '#ffffff'], [860, 254, '#ff7a3d'], [1200, 700, '#ff4d6a'], [1200, 782, '#ffd23e'], [1200, 864, '#a56bf0'], [180, 850, '#ff8fc4'], [180, 932, '#ffd23e']].map(([x, y, b]) => ({ r: [[x, y], [x + 190, y], [x + 190, y + 66], [x, y + 66]], puda: b, plodina: [b, b, b === '#ffffff' ? '#fff0c0' : '#ffffff', b], typ: 'kvet' })),
+    trig: [1180, 140], mlyny: [[330, 200], [330, 470], [450, 860], [820, 820], [660, 1010], [1290, 330], [1440, 260]], domy: [[960, -80], [1050, -80], [1140, -80], [250, 80], [160, 80], [1130, 80]], ovce: [[1050, 330], [1075, 345], [1100, 325], [90, 640], [600, 1000]],
+    barvy: { trava: '#74cc62', skvrny: ['#86d870', '#62bd58', '#98e07c', '#58b254'], tahy: ['#58b250', '#98de78', '#68c25c'], les: ['#50ab4c', '#449c44', '#62bc54'], breh: ['#a4d870', '#c8d890', '#8fa86a'], dvur: '#f0dba4', trs: ['#5cb850', '#80d45e'],
+      listnac: ['#5cc04a', '#78d050', '#4ab04e', '#98d654'], jehlic: ['#2fa565', '#3ab56c', '#27956a'], kvetouci: ['#ffffff', '#ff9ec4', '#ffd98a'], ker: ['#54b84c', '#6cc854', '#44a650'], kvety: ['#ff4d6a', '#ffd23e', '#ff8fc4', '#a56bf0', '#ffffff'],
+      vrsek: [1.04, 1.04, .84], voda: ['#3a9ed8', '#90dcf0'], obloha: ['#8cc8f2', '#f2f8ff'] },
+  }, {
+    nazev: 'Rýžové terasy', mistni: ['Rozdělení políček'], typ: 'Tropické hory', pomnik: 'chyse', popis: 'Zelené schody vytesané do hor na Filipínách. Každý schod je jedna vrstevnice.', pravidlo: 'Do svahu se chodí o 25 % pomaleji. Totální stanice a nivelace vydělávají dvaapůlnásob, drony o 60 % víc.', mod: { ts: 2.5, robot: 2.5, niv: 2.5, dron: 1.6, chuze: .75 },
+    semeno: 1995, reka: [900, 105, 190, 1.6, 14, 85], cesta: [520, 60, 230, 1.2, 14, 120, 0], sikmo: [.16, .14], lavka: 850, terasy: 17, terasBarvy: ['#7a6a3c', '#8fdc4e', '#6cc84a', '#b2e85a', '#52b850', '#7fd6b0'], palmy: true, zivot: 'terasy',
+    kopce: [[300, 960, 78, 210], [1350, 180, 84, 220], [420, 170, 44, 170], [1320, 960, 52, 180], [760, 1010, 24, 130]], lesy: [[660, 130, 66], [1500, 470, 60], [90, 700, 56]], pole: [],
+    trig: [1330, 170], domy: [], stavby: [['chyse', 250, 300, 26, .3, 1], ['chyse', 320, 345, 26, -.4, 1], ['chyse', 420, 690, 26, .2, 1.1], ['chyse', 500, 745, 26, -.6, 1], ['chyse', 1130, 770, 26, .5, 1.1], ['chyse', 1210, 820, 26, -.2, 1], ['chyse', 1180, 340, 26, .8, 1], ['chyse', 1500, 860, 26, 0, 1]], ovce: [],
+    barvy: { trava: '#7cd052', skvrny: ['#90dc5c', '#68bf4c', '#a6e468', '#5cb24a'], tahy: ['#5eb548', '#a4e268', '#70c652'], les: ['#3f9f48', '#358f42', '#52b050'], breh: ['#a6d060', '#d8c88a', '#9a8654'], dvur: '#dcc890', trs: ['#62bc48', '#8cd856'],
+      listnac: ['#48b04a', '#64c24c', '#38a052', '#86cc50'], jehlic: ['#2f9f62', '#3cae66', '#288f5c'], kvetouci: ['#ff7fb0', '#ff9a5c', '#ffd24a'], ker: ['#3fa84c', '#58ba50', '#349648'], kvety: ['#ff6f91', '#ffffff', '#ffb03a', '#c98bff'],
+      vrsek: [.98, 1.04, .8], voda: ['#3fa8b0', '#a0e6d0'], obloha: ['#7cc8d8', '#f0fbe0'] },
+  }, {
+    nazev: 'Island', mistni: ['Dýchání sopky'], typ: 'Sopky a gejzíry', pomnik: 'sopka', popis: 'Černá láva, horká jezírka a sopka, která se před výbuchem nafukuje.', pravidlo: 'Zem se tu hýbe: GNSS vydělává trojnásob a hledání sítí dvojnásob. Lávou se chodí o 15 % pomaleji.', mod: { gnss: 3, radar: 2, chuze: .85 },
+    semeno: 874, reka: [470, 80, 210, .4, 18, 85], cesta: [830, 40, 240, .6, 14, 120, 0], sikmo: [-.3, -.16], lavka: 330, kancelar: 1480, holo: true, zivot: 'sopka', gejziry: [[250, 640], [330, 720], [760, 340]],
+    kopce: [[1080, 300, 40, 220], [180, 200, 38, 190], [900, 1010, 24, 170]], lesy: [[130, 850, 50]], vody: [[880, 150, 62, 14], [700, 470, 48, 8], [140, 470, 70, 4]], bezLodi: true, pole: [],
+    trig: [180, 190], domy: [[1300, -80], [1210, -80], [1390, 80], [740, 80]], strechy: ['#ff5a4e', '#2f7df6', '#ffd043'], stavby: [['sopka', 1150, 280, 100, 0, 1.15], ['majak', 1530, 1010, 26, 0, 1]], ovce: [[560, 640], [585, 655], [1330, 900], [1355, 915], [1010, 960]],
+    barvy: { trava: '#6f7a6a', skvrny: ['#8fae5e', '#5a5e68', '#9cbc66', '#4e525e'], tahy: ['#4c505c', '#a4c86c', '#5e6470'], les: ['#6f9a54', '#628c4c', '#80ab5e'], breh: ['#4f5360', '#3f424e', '#2f323c'], dvur: '#8b8f9c', trs: ['#8cb458', '#a8cc66'],
+      listnac: ['#7fae52', '#98c05c', '#6a9c4c', '#b0c860'], jehlic: ['#4b8f62', '#5a9f6a', '#40805a'], kvetouci: ['#c8a0ff', '#ffffff', '#b48bff'], ker: ['#86a854', '#9cba60', '#70944c'], kvety: ['#b48bff', '#c8a0ff', '#ffffff', '#8b6fe0'],
+      vrsek: [1.0, 1.02, 1.04], voda: ['#2fb4c8', '#a8f4ee'], obloha: ['#7f9fd8', '#e6dcf4'] },
+  }, {
+    nazev: 'Kosmodrom', mistni: ['Osa rampy'], typ: 'Raketová základna', pomnik: 'raketa', popis: 'Rampa u oceánu. Každou chvíli odpočet, dým a raketa mizí v oblacích.', pravidlo: 'Skenery kontrolují rampu a vydělávají trojnásob, mobilní mapování dvojnásob. Drony mají kvůli startům poloviční výdělek.', mod: { sken: 3, mobil: 2, dron: .5 },
+    semeno: 1969, reka: [380, 30, 230, 0, 8, 80], cesta: [430, 24, 260, 2, 8, 120, 0], sikmo: [.1, .16], lavka: 800, zivot: 'raketa', vody: [[1560, 180, 330], [1730, 900, 250]],
+    kopce: [[150, 960, 14, 170], [700, 150, 12, 160]], lesy: [[620, 960, 72], [230, 130, 62]],
+    pole: [{ r: [[150, 760], [300, 756], [300, 870], [150, 874]], puda: '#d8a45a', plodina: ['#ffb03a', '#ff8f2e'], typ: 'kvet' }],
+    trig: [700, 150], domy: [[560, -80], [650, -80], [740, 80], [250, 80]], stavby: [['rampa', 1090, 230, 62, 0, 1], ['hangar', 940, 770, 42, 0, 1.25], ['hangar', 1050, 800, 42, 0, 1.25], ['ridiciVez', 850, 720, 24, 0, 1], ['terminal', 1180, 960, 88, 0, 1]], ovce: [], palmy: true,
+    barvy: { trava: '#a8d880', skvrny: ['#bce492', '#94ca70', '#cdeaa0', '#8ac068'], tahy: ['#8ac468', '#cdeea4', '#9ad276'], les: ['#6fbc5c', '#60ac50', '#82ca68'], breh: ['#f3e2b0', '#fff0c8', '#d8bc88'], dvur: '#d6dcea', trs: ['#88c466', '#aadc7c'],
+      listnac: ['#5cc65a', '#7fd65a', '#3fb56a'], jehlic: ['#46bf6a', '#62cf5e', '#36ab68'], kvetouci: ['#ff7fb0', '#ff9a5c', '#c98bff'], ker: ['#6fc95a', '#4fb86a', '#9ad65c'], kvety: ['#ff6f91', '#ffffff', '#ffb03a'],
+      vrsek: [1.0, 1.02, .9], voda: ['#1a8fe0', '#7fdcff'], obloha: ['#3f8fe8', '#ffe0d0'] },
+  }, {
+    nazev: 'Kjóto', mistni: ['Zahradní plán'], typ: 'Zahrady a chrámy', pomnik: 'pagoda', popis: 'Rozkvetlé třešně, rybníky a pagoda, která přežila každé zemětřesení.', pravidlo: 'Skenery památek vydělávají dvojnásob, jednočlenné čety s one-man totálkou trojnásob.', mod: { sken: 2, robot: 3 },
+    semeno: 794, reka: [1150, 55, 170, 1, 20, 75], cesta: [400, 45, 210, .8, 12, 110, 0], sikmo: [-.12, -.06], lavka: 760,
+    kopce: [[260, 960, 48, 190], [800, 130, 30, 160], [1460, 900, 36, 180]], lesy: [[300, 900, 112], [430, 1000, 70], [1450, 850, 92], [800, 120, 66]], vody: [[640, 730, 88, 2], [840, 860, 58, 2]],
+    pole: [{ r: [[150, 560], [330, 556], [330, 670], [150, 674]], puda: '#8a7a4a', plodina: ['#9be05c', '#7ccc4c'], typ: 'obili' }, { r: [[1290, 530], [1440, 530], [1440, 645], [1290, 645]], puda: '#8a7a4a', plodina: ['#9be05c', '#7ccc4c'], typ: 'obili' }],
+    trig: [800, 60], domy: [[300, -80], [390, -80], [650, -80], [900, 80], [1340, 80], [1430, 80]], strechy: ['#3f4a6e', '#4a5a80', '#5a6488'], stavby: [['pagoda', 480, 760, 34, 0, 1.15], ['torii', 640, 612, 20, 0, 1.15], ['torii', 210, 780, 20, .4, 1.1], ['torii', 1380, 720, 20, -.3, 1.1], ['torii', 960, 640, 20, 0, 1]], ovce: [],
+    barvy: { trava: '#a4d67c', skvrny: ['#b6e08c', '#8fc86c', '#ffd3e2', '#98d076'], tahy: ['#84c064', '#ffc2d8', '#9ad478'], les: ['#e6b4c4', '#d8a0b4', '#f2c8d6'], breh: ['#c8dca0', '#e8dcc0', '#a89a80'], dvur: '#f0e4d0', trs: ['#80c060', '#a4da78'],
+      listnac: ['#ff9ec4', '#ffb8d4', '#ff86b4', '#ffd0e2'], jehlic: ['#4aa86c', '#5ab878', '#3f9864'], kvetouci: ['#ffc2dc', '#ff9ec4', '#ffffff'], ker: ['#6cbc58', '#84ca64', '#58aa54'], kvety: ['#ffffff', '#ff9ec4', '#b48bff', '#ff6f91'],
+      vrsek: [1.06, 1.0, .94], voda: ['#3fa8c4', '#a8e8e4'], obloha: ['#9cb8f4', '#ffe0ec'] },
   },
 ];
 const RIMSKE = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
-const svet = (n = S.svet) => SVETY[n % SVETY.length];
-const nazevSveta = (n = S.svet) => svet(n).nazev + (RIMSKE[Math.floor(n / SVETY.length)] ?? ' ' + (Math.floor(n / SVETY.length) + 1));
+/* S.svet = kolikátou mapu hráč dělá (určuje ceny), S.mapa = které místo to je, S.byl = kolikrát ho už zmapoval. */
+const svet = (i = S.mapa) => SVETY[i], bylV = i => S.byl[i] || 0;
+const nazevSveta = (i = S.mapa) => svet(i).nazev + (RIMSKE[bylV(i)] ?? ' ' + (bylV(i) + 1));
+const navstiven = (s, i) => s.mapa === i || !!s.byl[i];
+/** Tři místa, kam se dá jet dál. Přednost mají ta, kde hráč ještě nebyl. */
+function nabidkaSvetu() {
+  const r = nahoda(S.svet * 97 + 13);
+  return SVETY.map((_, i) => [bylV(i) * 10 + r(), i]).filter(q => q[1] !== S.mapa).sort((a, b) => a[0] - b[0]).slice(0, 3).map(q => q[1]);
+}
 /** Kolik zakázek je potřeba k dokončení mapy ostrova. */
-const cilSveta = (n = S.svet) => Math.round(svet(n).cil * (1 + .5 * Math.floor(n / SVETY.length)));
+const cilSveta = (n = S.svet) => Math.round((n ? Math.min(2550, 1350 + 150 * n) : 900) * (1 + .5 * Math.floor(n / SVETY.length)));
 /** Na dalších ostrovech je všechno dražší, ale zakázky také lépe placené. */
 const cenaSveta = (n = S.svet) => Math.pow(3, n);
 const platSveta = (n = S.svet) => Math.pow(2.4, n);
@@ -889,6 +972,7 @@ function novyStav() {
     tymy, urovne, vybaveni: {}, fakta: {},      // fakta[id] = 1 odemčeno, 2 přečteno
     trig: false, float: false, dest: false, videl: {}, kroky: {}, porada: {}, prihody: 0, ruc: 0, smlouvy: 0,
     svet: 0, zakSvet: 0, smlSvet: 0, ukol: 0,   // postup na současném ostrově
+    mapa: 0, byl: {},
     razitka: 0, kancl: {},                      // prestiž: razítka a trvalá vylepšení
     cety: Object.fromEntries(Object.keys(METODY).map(m => [m, []])), pribeh: false,
     prijemIdle: 0, cas: Date.now(),
@@ -1096,7 +1180,7 @@ function vybavZacatek() {
   [...VYBAVENI].sort((a, b) => a.cena - b.cena).slice(0, kancl('technika')).forEach(v => { S.vybaveni[v.id] = true; });
   prijem = 0; vynulujTrzby(); toceno = { vse: 0, idle: 0 }; seznamUkolu = null; nabidka = smlouva = null; doNabidky = 40; pocasi = { typ: 'jasno', zbyva: 50, zataz: 0, mlha: 0, dest: 0 }; kava = { zbyva: 0, pauza: 0 }; tempo = { body: .25, zakazky: .05 };
 }
-function odevzdejMapu() { if (!mapaHotova()) return false; S.razitka += razitkaZaMapu(); S.svet++; vybavZacatek(); prepniSvet(); uloz(); return true; }
+function odevzdejMapu(kam = nabidkaSvetu()[0]) { if (!mapaHotova()) return false; S.razitka += razitkaZaMapu(); S.svet++; S.byl[S.mapa] = bylV(S.mapa) + 1; S.mapa = kam; vybavZacatek(); prepniSvet(); uloz(); return true; }
 const cenaKancl = k => kancl(k.id) + 1;
 function kupKancl(k) { const c = cenaKancl(k); if (S.razitka < c || kancl(k.id) >= k.max) return; S.razitka -= c; S.kancl[k.id] = kancl(k.id) + 1; uloz(); }
 
@@ -1117,8 +1201,8 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 /* Popis terénu současného ostrova; plní ho pripravMapu() podle SVETY. */
 const MAPA = {
   rekaSirka: 26,
-  rekaX: y => { const r = MAPA.sv.reka; return r[0] + r[1] * Math.sin(y / r[2] + r[3]) + r[4] * Math.sin(y / r[5]); },
-  cestaY: x => { const c = MAPA.sv.cesta; return c[0] + c[1] * Math.sin(x / c[2] + c[3]) + c[4] * Math.sin(x / c[5] + c[6]); },
+  rekaX: y => { const r = MAPA.sv.reka, k = MAPA.sv.sikmo; return (k ? k[0] * (y - H / 2) : 0) + r[0] + r[1] * Math.sin(y / r[2] + r[3]) + r[4] * Math.sin(y / r[5]); },
+  cestaY: x => { const c = MAPA.sv.cesta, k = MAPA.sv.sikmo; return (k ? k[1] * (x - W / 2) : 0) + c[0] + c[1] * Math.sin(x / c[2] + c[3]) + c[4] * Math.sin(x / c[5] + c[6]); },
   /** Nadmořská výška v metrech (Bpv) – pro výpočty a souřadnice. */
   vyska(x, y) {
     let h = 262 + x * 0.004 - y * 0.006;
@@ -1141,7 +1225,10 @@ const uPole = (x, y, m) => MAPA.pole.some(p => p.r.every((a, i) => { const b = p
 const PALETA_DOMU = [['#fff1d6', '#ff7d5c'], ['#d6f0ff', '#4f8ff0'], ['#ffe0e6', '#e0567c'], ['#fff6c9', '#35b39a'], ['#e8e0ff', '#8b5cf6'], ['#fff1d6', '#ff9d3d']];
 /* ---- Výšky 3D krajiny: převýšené kopce, vyhloubené koryto a srovnaná cesta ---- */
 const hladina = y => 1 - 9 * y / H;
-const surova = (x, y) => (MAPA.vyska(x, y) - 257) * 1.9;
+const surova = (x, y) => {
+  const h = (MAPA.vyska(x, y) - 257) * 1.9, k = MAPA.sv.terasy; if (!k) return h;
+  const t = h / k, z = Math.floor(t); return k * (z + hladce(t - z, .72, 1)); // stupně: terasy a lomové etáže
+};
 const KROK = 6.25, NX = W / KROK, NY = H / KROK;
 const vyskoveP = new Float32Array((NX + 1) * (NY + 1)), profil = new Float32Array(W / 10 + 9);
 /** Vyhlazená výška vozovky v místě x. */
@@ -1155,18 +1242,20 @@ const sirkaJezera = y => mix(215, 92, hladce(y, 0, MAPA.hraz.y));
 function pripravMapu(sv) {
   if (MAPA.sv === sv) return;
   // stavový řádek telefonu navazuje na barvu zdejší oblohy
+  MAPA.mistni = sv.mistni ? { zkratka: 'MZ', nazev: sv.mistni[0], tvar: sv.mistni[1] || 'pozemek', nasobek: 1.6 } : null; // zakázky, které jinde nejsou
   MAPA.sv = sv; obarviListu(); MAPA.pole = sv.pole; MAPA.trig = { x: sv.trig[0], y: sv.trig[1] };
   MAPA.kopce = sv.kopce.map(([x, y, v, s]) => ({ x, y, v, s })); MAPA.lesy = sv.lesy.map(([x, y, r]) => ({ x, y, r }));
-  MAPA.kancelar = { x: 104, y: MAPA.cestaY(104) - 74 }; MAPA.dvere = { x: 104, y: MAPA.cestaY(104) - 30 };
+  const kx = sv.kancelar || 104; MAPA.kancelar = { x: kx, y: MAPA.cestaY(kx) - 74 }; MAPA.dvere = { x: kx, y: MAPA.cestaY(kx) - 30 };
   // silniční most (průsečík řeky a cesty) a dřevěná lávka
   let x = sv.reka[0]; for (let i = 0; i < 40; i++) x = (x + MAPA.rekaX(MAPA.cestaY(x))) / 2;
   MAPA.mosty = [{ x, y: MAPA.cestaY(x) }, { x: MAPA.rekaX(sv.lavka), y: sv.lavka }];
-  MAPA.domy = sv.domy.map(([x, d], i) => ({ x, y: MAPA.cestaY(x) + d, a: 21 + i % 3 * 2, b: 18 + i % 2, zed: PALETA_DOMU[i % 6][0], strecha: PALETA_DOMU[i % 6][1], uhel: Math.atan2(MAPA.cestaY(x + 5) - MAPA.cestaY(x - 5), 10) }));
+  const PD = sv.strechy ? PALETA_DOMU.map((p, i) => [p[0], sv.strechy[i % sv.strechy.length]]) : PALETA_DOMU; MAPA.domy = sv.domy.map(([x, d], i) => ({ x, y: MAPA.cestaY(x) + d, a: 21 + i % 3 * 2, b: 18 + i % 2, zed: PD[i % 6][0], strecha: PD[i % 6][1], uhel: Math.atan2(MAPA.cestaY(x + 5) - MAPA.cestaY(x - 5), 10) }));
   MAPA.kostel = sv.kostel ? { x: sv.kostel, y: MAPA.cestaY(sv.kostel) - 104 } : null; MAPA.mlyn = sv.mlyn ? { x: sv.mlyn[0], y: sv.mlyn[1] } : null;
-  MAPA.stavby = (sv.stavby || []).map(([m, x, y, r, u, s]) => ({ m, x, y, r, u, s })); MAPA.more = sv.more ? { x: sv.more[0], y: sv.more[1], r: sv.more[2], h: -2 } : null; MAPA.hraz = sv.prehrada || null; MAPA.draha = sv.draha || null;
+  MAPA.stavby = (sv.stavby || []).map(([m, x, y, r, u, s]) => ({ m, x, y, r, u, s })); MAPA.vody = (sv.vody || (sv.more ? [sv.more] : [])).map(([x, y, r, h = -2]) => ({ x, y, r, h })); MAPA.hraz = sv.prehrada || null; MAPA.draha = sv.draha || null;
   // kruhové překážky: nestaví se na ně zakázky a postavy je obcházejí
   MAPA.prekazky = [{ ...MAPA.kancelar, r: 38 }, { x: MAPA.kancelar.x - 50, y: MAPA.kancelar.y + 20, r: 17 }, ...(MAPA.kostel ? [{ ...MAPA.kostel, r: 40 }] : []), ...(MAPA.mlyn ? [{ ...MAPA.mlyn, r: 30 }] : []), { ...MAPA.trig, r: 17 }, ...MAPA.stavby.map(s => ({ x: s.x, y: s.y, r: s.r })), ...MAPA.domy.map(d => ({ x: d.x, y: d.y, r: 33 }))];
-  if (MAPA.more) MAPA.prekazky.push({ ...MAPA.more, r: MAPA.more.r + 12, voda: true });
+  for (const m of MAPA.vody) MAPA.prekazky.push({ ...m, r: m.r + 12, voda: true });
+  for (const m of sv.mlyny || []) MAPA.prekazky.push({ x: m[0], y: m[1], r: 30 });
   if (MAPA.hraz) MAPA.prekazky.push({ x: MAPA.rekaX(70), y: 50, r: 232, voda: true });
   // plochy, kam se nestaví, ale chodit se přes ně dá
   MAPA.zakaz = []; if (MAPA.draha) for (let x = MAPA.draha.x1; x <= MAPA.draha.x2; x += 40) MAPA.zakaz.push({ x, y: MAPA.draha.y, r: MAPA.draha.s + 14 }, { x: omez(x, 440, 1090), y: 345, r: 34 });
@@ -1174,7 +1263,7 @@ function pripravMapu(sv) {
   const r = nahoda(sv.semeno), out = MAPA.stromy = [];
   const pridej = (x, y, druh, m = 1) => { if (out.every(q => Math.hypot(q.x - x, q.y - y) > 24)) out.push({ x, y, druh, m: m * (.8 + r() * .5), u: r() * TAU, o: r(), z: 1 }); };
   for (const f of MAPA.lesy) for (let i = 0; i < f.r * f.r / 60; i++) { const a = r() * TAU, d = Math.sqrt(r()) * f.r; pridej(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, sv.palmy ? 'palma' : r() > (sv.snih ? .1 : sv.listi ? .72 : .42) ? 'jehlic' : 'listnac'); }
-  for (let i = 0; i < 260; i++) { // osamělé stromy: na okrajích hustěji, uprostřed řidčeji
+  for (let i = 0; i < (sv.holo ? 40 : 260); i++) { // osamělé stromy: na okrajích hustěji, uprostřed řidčeji
     const x = 30 + r() * (W - 60), y = 30 + r() * (H - 60), dr = Math.abs(x - MAPA.rekaX(y)), dc = Math.abs(y - MAPA.cestaY(x));
     if (dr < 40 || dc < 46 || MAPA.les(x, y).d < 22 || vPoli(x, y) || MAPA.zakaz.some(p => Math.hypot(p.x - x, p.y - y) < p.r + 12) || MAPA.prekazky.some(p => Math.hypot(p.x - x, p.y - y) < p.r + 26) || MAPA.mosty.some(m => Math.hypot(m.x - x, m.y - y) < 70)) continue;
     if (r() > .42 && x > 70 && x < W - 70 && y > 70 && y < H - 70 && dr > 70) continue;
@@ -1185,11 +1274,11 @@ function pripravMapu(sv) {
   for (let i = 0; i < profil.length; i++) { const x = i * 10 - 40; let s = 0; for (let k = -6; k <= 6; k++) s += surova(x + k * 12, MAPA.cestaY(x + k * 12)); profil[i] = mix(hladina(MAPA.mosty[0].y) + 13, s / 13, hladce(Math.abs(x - bx), 34, 170)); }
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
     const x = i * KROK, y = j * KROK, dr = Math.abs(x - MAPA.rekaX(y)), dc = Math.abs(y - MAPA.cestaY(x)), L = hladina(y);
-    let h = mix(L + 3.5, surova(x, y), hladce(dr, 20, 130)); const hz = MAPA.hraz, D = MAPA.draha, M = MAPA.more;
+    let h = mix(L + 3.5, surova(x, y), hladce(dr, 20, 130)); const hz = MAPA.hraz, D = MAPA.draha;
     if (D) h = mix(8, h, hladce(Math.max(Math.abs(y - (D.y + 85)) - 150, D.x1 - 60 - x, x - D.x2 - 25), 0, 80)); // letištní rovina
     h = mix(cestaV(x), h, hladce(dc, 15, 80));
     for (const p of MAPA.prekazky) if (p.r > 20 && !p.voda) { const d = Math.hypot(p.x - x, p.y - y); if (d < p.r + 26) { p.v ??= surova(p.x, p.y); h = mix(p.v, h, hladce(d, p.r * .85, p.r + 26)); } } // rovná plocha pod domy
-    if (M) { const d = Math.hypot(x - M.x, y - M.y); h = d < M.r ? M.h - Math.min(11, (M.r - d) * .22) : mix(M.h + (d - M.r) * .08, h, hladce(d, M.r, M.r + 130)); }
+    for (const M of MAPA.vody) { const d = Math.hypot(x - M.x, y - M.y); h = d < M.r ? M.h - Math.min(11, (M.r - d) * .22) : mix(M.h + (d - M.r) * .08, h, hladce(d, M.r, M.r + 130)); }
     if (hz && y < patahraze(dr)) { // jezero nad hrází
       const s = sirkaJezera(y); vyskoveP[j * (NX + 1) + i] = dr < s ? hz.h - Math.min(14, (s - dr) * .5) : mix(hz.h + (dr - s) * .25, Math.max(h, hz.h + 6), hladce(dr, s, s + 120)); continue;
     }
@@ -1220,6 +1309,9 @@ function texturaKrajiny() {
   c.fillStyle = b.trava; c.fillRect(0, 0, W, H);
   const skvrna = (x, y, q, barva, a) => { const g = c.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, barva + a); g.addColorStop(.6, barva + a); g.addColorStop(1, barva + '00'); c.fillStyle = g; c.fillRect(x - q, y - q, 2 * q, 2 * q); };
   for (let i = 0; i < 90; i++) skvrna(r() * W, r() * H, 50 + r() * 130, b.skvrny[r() * 4 | 0], '66');
+  // stupně krajiny: svah tmavší hlína, plošina podle výšky střídá odstín
+  if (MAPA.sv.terasy) { const k = MAPA.sv.terasy, t = MAPA.sv.terasBarvy; for (let j = 0; j < 2 * NY; j++) for (let i = 0; i < 2 * NX; i++) {
+    const K = KROK / 2, x = i * K, y = j * K, q = surova(x, y), sv = 2 * (Math.abs(surova(x + K, y) - q) + Math.abs(surova(x, y + K) - q)); c.fillStyle = sv > k * .16 ? t[0] : t[1 + ((Math.floor(q / k + .001) % (t.length - 1)) + t.length - 1) % (t.length - 1)]; c.globalAlpha = .82; c.fillRect(x, y, K + .5, K + .5); } c.globalAlpha = 1; }
   // drobné tahy trávy
   for (let i = 0; i < 5200; i++) { c.fillStyle = b.tahy[r() * 3 | 0]; c.globalAlpha = .55; const x = r() * W, y = r() * H; c.beginPath(); c.ellipse(x, y, 1.2 + r() * 1.6, .9 + r() * 3, r() * .8, 0, TAU); c.fill(); } c.globalAlpha = 1;
   // lesní půda
@@ -1236,7 +1328,7 @@ function texturaKrajiny() {
   cara(y => [MAPA.rekaX(y), y], 62, b.breh[0], -10, H + 10); cara(y => [MAPA.rekaX(y), y], 51, b.breh[1], -10, H + 10); cara(y => [MAPA.rekaX(y), y], 38, b.breh[2], -10, H + 10);
   cara(x => [x, MAPA.cestaY(x)], 40, b.skvrny[0], -10, W + 10); cara(x => [x, MAPA.cestaY(x)], 31, b.breh[1], -10, W + 10);
   // moře a jezero s písčitým břehem, letištní dráha, hradní příkop
-  if (MAPA.more) for (const [d, q] of [[34, b.breh[0]], [22, b.breh[1]], [-14, b.breh[2]], [-60, '#2aa9c4']]) { c.fillStyle = q; c.beginPath(); c.arc(MAPA.more.x, MAPA.more.y, MAPA.more.r + d, 0, TAU); c.fill(); }
+  for (const m of MAPA.vody) for (const [d, q] of [[34, b.breh[0]], [22, b.breh[1]], [-14, b.breh[2]], [-60, '#2aa9c4']]) { c.fillStyle = q; c.beginPath(); c.arc(m.x, m.y, Math.max(1, m.r + d), 0, TAU); c.fill(); }
   if (MAPA.hraz) for (const [d, q] of [[26, b.breh[0]], [10, b.breh[1]], [-12, b.breh[2]]]) { c.fillStyle = q; c.beginPath(); for (const o of [-1, 1]) for (let i = 0; i <= 20; i++) { const y = MAPA.hraz.y * (o < 0 ? i : 20 - i) / 20; c.lineTo(MAPA.rekaX(y) + o * (sirkaJezera(y) + d), y); } c.fill(); }
   if (MAPA.draha) {
     const d = MAPA.draha, l = d.x2 - d.x1; c.fillStyle = '#c3cbe0'; c.fillRect(d.x1 - 10, d.y - d.s - 8, l + 20, 2 * d.s + 16); c.fillRect(440, 290, 650, 118); c.fillRect(480, d.y, 54, 120); c.fillRect(990, d.y, 54, 120); c.fillStyle = '#6d749b'; c.fillRect(d.x1, d.y - d.s, l, 2 * d.s); c.fillStyle = '#8b92b5'; c.fillRect(448, 298, 634, 104); c.fillRect(488, d.y + d.s, 38, 80); c.fillRect(998, d.y + d.s, 38, 80);
@@ -1264,7 +1356,7 @@ function novaZakazka() {
   const zive = zakazky.filter(z => !z.hotova), lesni = zive.filter(z => z.lesni).length;
   const lesniMax = (ma('lidar') ? 4 : 1 + (S.tymy.ts + S.tymy.robot > 2)) + (svet().mod.les || 0);
   for (let pokus = 0; pokus < 160; pokus++) {
-    let druh = ZAKAZKY[Math.random() * ZAKAZKY.length | 0]; if (svet().mod.stavba && Math.random() < .7) druh = ZAKAZKY.find(z => z.tvar === 'stavba');
+    let druh = ZAKAZKY[Math.random() * ZAKAZKY.length | 0]; if (svet().mod.stavba && Math.random() < .7) druh = ZAKAZKY.find(z => z.tvar === 'stavba'); if (MAPA.mistni && Math.random() < .3) druh = MAPA.mistni;
     let s = { x: rnd(90, W - 90), y: rnd(90, H - 80) }, stavba = null, pole = null; const body = [];
     // parcely i domy se natáčejí podle cesty, jen občas jinak
     const uhel = Math.atan2(MAPA.cestaY(s.x + 20) - MAPA.cestaY(s.x - 20), 40) + (Math.random() < .75 ? rnd(-.12, .12) : rnd(-.8, .8));
@@ -2358,6 +2450,32 @@ const POMNIKY = {
   plachetnice: t => { t.koule(0, 2, 0, 6, '#ffffff', { od: .5, s: [1, .9, 2.6], nx: 12, ny: 6 }); t.kvadr(0, 1.6, 0, 9.4, 1.2, 26, '#ff8a3d', { uz: .9 }); t.tyc([0, 2, 1], [0, 40, 1], .8, .5, '#8d5a35'); const a = [0, 38, 0], b = [0, 6, 0], c = [3, 6, -14], d = [0, 34, 2], e = [0, 6, 2.6], f = [2, 6, 13]; for (const [q, w] of [[[a, b, c], '#ffffff'], [[d, f, e], '#ff6f91']]) t.pridej([q, [q[0], q[2], q[1]]], w); },
   pyramida: t => { const n = 11; for (let i = 0; i < n; i++) { const w = 150 * (1 - i / n); t.kvadr(0, i * 8.6 - 3, 0, w, 8.7, w, i % 2 ? '#f0cd84' : '#f7d995', { uz: .965 }); } t.valec(0, 91, 0, 11, 0, 12, 4, '#fff3cf', { m: RY(Math.PI / 4) }); t.kvadr(0, -1, 74, 14, 14, 3, '#8a6436'); },
   sfinga: t => { const B = '#efc77d', C = '#dca95c'; t.kvadr(0, -4, -12, 26, 25, 62, B, { uz: .84 }); t.koule(0, 9, -40, 15, B, { s: [1, 1, .9] }); for (const s of [-1, 1]) { t.kvadr(s * 9.6, -4, 34, 8, 12, 40, B, { uz: .9 }); t.koule(s * 14, 5, -34, 10, C, { s: [.7, 1, 1.4] }); } t.kvadr(0, 14, 17, 17, 22, 13, B); t.koule(0, 41, 18, 10, B, { s: [.95, 1.1, 1] }); t.kvadr(0, 26, 14, 30, 24, 11, C, { uz: .66 }); t.kvadr(0, 48, 16, 19, 5, 18, C, { uz: .7 }); for (const s of [-1, 1]) t.koule(s * 3.8, 43, 27, 1.7, '#5a3f28', { nx: 7, ny: 5, bezObrysu: true }); t.koule(0, 39, 28, 1.8, C, { nx: 7, ny: 5 }); t.kvadr(0, 34.6, 27, 7, 1.1, 1.4, '#a8743c', { bezObrysu: true }); t.kvadr(0, 25, 26, 3.4, 8, 3, C); },
+  /** Pražský hrad: chrám se dvěma věžemi nad dlouhým palácem. */
+  hrad: t => {
+    t.kvadr(0, -14, 6, 176, 22, 74, '#b9a58c', { uz: .95 }); t.kvadr(-4, 8, 26, 160, 24, 20, '#fff0d0'); t.kvadr(-4, 32, 26, 162, 2.4, 23, '#ffffff'); t.kvadr(-4, 34, 26, 160, 9, 21, '#e8643c', { uz: .86 }); for (let i = 0; i < 13; i++) for (const y of [13, 22]) t.kvadr(-76 + i * 12, y, 36.4, 4.4, 6, .7, '#6d8fc0', { bezObrysu: true });
+    t.kvadr(6, 8, -12, 74, 44, 26, '#d8cbb8'); t.kvadr(6, 52, -12, 74, 20, 27, '#5f8f86', { uz: .3 }); for (let i = 0; i < 6; i++) { t.kvadr(-24 + i * 12, 8, 2.4, 3, 42, 3, '#c2b29c'); t.kvadr(-18 + i * 12, 20, 1.4, 5, 24, .6, '#4f6fa8', { bezObrysu: true }); }
+    for (const z of [-20, -4]) { t.kvadr(-38, 8, z, 14, 70, 14, '#cdbfa9'); t.valec(-38, 78, z, 9.6, 0, 38, 4, '#4d7a72'); } t.kvadr(16, 8, 4, 17, 82, 17, '#cdbfa9'); t.valec(16, 90, 4, 11, 8, 9, 8, '#5f8f86'); t.valec(16, 99, 4, 5, 0, 26, 8, '#5f8f86'); t.koule(16, 126, 4, 2, '#ffd043', { nx: 7, ny: 5 });
+    for (const [x, z] of [[-84, 22], [80, 22]]) { t.valec(x, -6, z, 11, 10, 46, 10, '#f3e3c4', { hladke: true }); t.valec(x, 40, z, 13, 0, 22, 10, '#e8643c'); }
+  },
+  /** Rypadlo s kolesem; koleso samo se točí zvlášť. */
+  rypadlo: t => { for (const x of [-15, 15]) { t.kvadr(x, -1, 0, 11, 9, 46, '#3a4268', { uz: .9 }); } t.kvadr(0, 8, 0, 34, 6, 34, '#ff8a3d'); t.valec(0, 14, 0, 13, 13, 5, 14, '#5b6a94'); t.kvadr(0, 19, -8, 22, 20, 30, '#ffd043'); t.kvadr(0, 26, -8, 22.6, 7, 24, '#8fdcff'); t.kvadr(0, 38, -8, 24, 2, 32, '#ff8a3d'); t.kvadr(9, 18, 10, 9, 12, 9, '#ffffff'); t.kvadr(9, 22, 11, 9.4, 5, 8, '#8fdcff');
+    for (const s of [-6, 6]) { t.tyc([s, 26, 4], [s * .6, 26, 60], 2, 1.6, '#ff8a3d'); t.tyc([s, 66, -8], [s * .6, 28, 58], 1, 1, '#4a5688'); t.tyc([s, 38, -8], [s, 68, -8], 2, 1.4, '#ff8a3d'); t.tyc([s, 66, -8], [s, 28, -50], 1, 1, '#4a5688'); } t.kvadr(0, 22, -52, 24, 13, 16, '#5b6a94'); t.tyc([0, 28, -22], [0, 28, -48], 3, 3, '#ff8a3d'); t.kvadr(34, 18, -14, 60, 3, 8, '#5b6a94'); t.kvadr(60, -2, -14, 4, 20, 6, '#ff8a3d'); },
+  koleso: t => { t.valec(0, 0, 0, 15, 15, 5, 18, '#e9edf8', { m: kr(T(2.5, 0, 0), RZ(Math.PI / 2)) }); t.valec(0, 0, 0, 5, 5, 8, 10, '#ff5a4e', { m: kr(T(4, 0, 0), RZ(Math.PI / 2)) }); for (let i = 0; i < 9; i++) t.kvadr(0, 13, 0, 9, 7, 7, '#ff8a3d', { m: RX(i / 9 * TAU) }); },
+  nakladak: t => { t.kvadr(0, 5, -3, 18, 5, 30, '#5b6a94'); t.kvadr(0, 10, -6, 21, 12, 25, '#ffd043', { uz: 1.14 }); t.koule(0, 21, -6, 9.6, '#a5744a', { nx: 9, ny: 6, s: [1, .6, 1.2] }); t.kvadr(0, 9, 11, 17, 12, 9, '#ffd043'); t.kvadr(0, 15, 12, 15, 5, 8, '#8fdcff'); for (const x of [-9, 9]) for (const z of [-11, 9]) t.valec(0, 0, 0, 6, 6, 5, 12, '#38395c', { m: kr(T(x - 2.5, 6, z), RZ(-Math.PI / 2)) }); },
+  /** Dům na kůlech s doškovou střechou, jak ho stavějí Ifugaové. */
+  chyse: t => { for (const x of [-9, 9]) for (const z of [-9, 9]) { t.valec(x, -5, z, 1.7, 1.5, 19, 7, '#8a5a34'); t.valec(x, 10, z, 3.6, 3.6, 1.4, 9, '#b98a5a'); } t.kvadr(0, 13, 0, 25, 3, 25, '#b07a45'); t.kvadr(0, 16, 0, 22, 12, 22, '#c9935a', { uz: 1.08 }); t.kvadr(0, 17, 11.4, 6, 10, 1.4, '#6b4427'); t.valec(0, 25, 0, 27, 2, 31, 4, '#d9b25c', { m: RY(Math.PI / 4) }); t.valec(0, 22, 0, 28, 27, 3.4, 4, '#b98d3e', { m: RY(Math.PI / 4) }); t.tyc([0, 18, 13], [0, -2, 21], 1, 1, '#8a5a34'); },
+  /** Sopka s kráterem, ve kterém svítí láva. */
+  sopka: t => { const n = 22, vr = [[84, -8], [62, 22], [42, 56], [27, 92], [21, 100]], b = (i, k) => { const a = i / n * TAU, q = 1 + .09 * Math.sin(i * 2.4 + k) * (k < 4 ? 1 : .4); return [Math.sin(a) * vr[k][0] * q, vr[k][1], Math.cos(a) * vr[k][0] * q]; };
+    for (let k = 0; k < 4; k++) for (let i = 0; i < n; i++) { const A = b(i, k), B = b(i + 1 === n ? 0 : i + 1, k), C = b(i + 1 === n ? 0 : i + 1, k + 1), E = b(i, k + 1), l = [3, 11, 17].includes(i) && k > 0; t.pridej([[A, B, C], [A, C, E]], l ? '#ff7a2e' : k === 3 ? '#e8edf5' : ['#4c4a5e', '#57546a', '#656178'][(i + k) % 3], l ? { bezObrysu: true } : {}); }
+    t.valec(0, 92, 0, 20, 20, 2, n, '#ff9a3d'); for (let i = 0; i < n; i++) { const p = q => [Math.sin(q / n * TAU) * 20, 94, Math.cos(q / n * TAU) * 20], A = b(i, 4), B = b((i + 1) % n, 4); t.pridej([[A, B, p(i + 1)], [A, p(i + 1), p(i)]], '#3a3648'); } },
+  rampa: t => { t.kvadr(0, -4, 0, 70, 8, 58, '#c3cbe0', { uz: .94 }); t.kvadr(0, 4, 0, 40, 3, 34, '#8b92b5'); for (const x of [-24, -12]) for (const z of [-6, 6]) t.kvadr(x, 4, z, 2, 112, 2, '#ff5a4e'); for (let y = 12; y < 114; y += 14) { t.kvadr(-18, y, 0, 15, 1.8, 15, '#ff8a3d'); } for (const y of [48, 82]) t.kvadr(-6, y, 0, 13, 3, 4, '#e9edf8'); t.tyc([-18, 116, 0], [-18, 142, 0], 1.2, .4, '#4a5688'); for (const [x, z] of [[48, -20], [52, 16]]) { t.koule(x, 14, z, 12, '#ffffff'); t.valec(x, -3, z, 6, 6, 8, 10, '#8b92b5'); } },
+  raketa: t => { t.valec(0, 0, 0, 7, 7, 78, 16, '#ffffff', { hladke: true }); t.valec(0, 78, 0, 7, 0, 22, 16, '#ff5a4e', { hladke: true }); t.valec(0, 40, 0, 7.2, 7.2, 5, 16, '#29386b', { hladke: true }); for (const x of [-9.4, 9.4]) { t.valec(x, 0, 0, 3.6, 3.6, 46, 12, '#ff8a3d', { hladke: true }); t.valec(x, 46, 0, 3.6, 0, 9, 12, '#ffffff', { hladke: true }); } t.valec(0, -4, 0, 5, 3.4, 5, 12, '#4a5688'); for (const z of [-1, 1]) t.kvadr(0, 0, z * 8, 1.4, 14, 7, '#29386b', { uz: .6 }); t.koule(0, 66, 6.4, 2.2, '#8fdcff', { nx: 9, ny: 6 }); },
+  /** Pětipatrová pagoda. */
+  pagoda: t => { t.kvadr(0, -6, 0, 46, 9, 46, '#c3cbdc', { uz: .95 }); for (let i = 0; i < 5; i++) { const y = 3 + i * 18, w = 32 - i * 3.6; t.kvadr(0, y, 0, w, 13, w, '#e0483c'); t.kvadr(0, y + 3, 0, w * .5, 7, w + .8, '#fff3dc'); t.kvadr(0, y + 3, 0, w + .8, 7, w * .5, '#fff3dc'); t.kvadr(0, y + 11.500, 0, w + 19, 2, w + 19, '#ffd9a0'); t.kvadr(0, y + 13.5, 0, w + 20, 5, w + 20, '#3f4a6e', { uz: .62 }); } t.valec(0, 94, 0, 1.6, .6, 26, 7, '#ffd043'); for (let i = 0; i < 5; i++) t.valec(0, 99 + i * 3.6, 0, 3.4 - i * .4, 3.4 - i * .4, 1.2, 9, '#ffd043'); },
+  torii: t => { for (const x of [-14, 14]) { t.valec(x, -5, 0, 2.6, 2.2, 37, 10, '#f0502e', { hladke: true }); t.valec(x, -5, 0, 3.4, 3.4, 8, 10, '#38395c'); } t.kvadr(0, 24, 0, 36, 3, 3, '#f0502e'); t.kvadr(0, 32, 0, 46, 3.6, 4.6, '#f0502e', { uz: 1.05 }); t.kvadr(0, 35.6, 0, 50, 2.4, 6, '#38395c', { uz: 1.05 }); t.kvadr(0, 27, 0, 5, 5, 2, '#ffd043'); },
+  /** Kamenný most se sochami, stejně klenutý jako lávka. */
+  karluv: t => { for (let i = -7; i <= 7; i++) { const x = i * 4.1, y = 7 * Math.cos(x / 30 * Math.PI / 2); t.kvadr(x, y - 5, 0, 4.2, 5, 23, i % 2 ? '#d8c7a6' : '#cdb994'); for (const z of [-11, 11]) { t.kvadr(x, y - 1, z, 4.3, 5, 2.2, '#e6d8bb'); if (i % 3 === 0) { t.kvadr(x, y + 4, z, 3, 3, 3, '#cdb994'); t.valec(x, y + 7, z, 1.5, .8, 7, 7, '#5d5a6b'); t.koule(x, y + 15, z, 1.3, '#5d5a6b', { nx: 6, ny: 5 }); } } } for (const x of [-11, 11]) t.kvadr(x, -16, 0, 6, 16, 28, '#bfa983', { uz: .9 }); for (const s of [-1, 1]) { t.kvadr(s * 38, -4, -17, 11, 38, 11, '#b9a27c'); t.valec(s * 38, 34, -17, 8.4, 0, 20, 4, '#4a5268'); } },
+  tramvaj: t => { t.kvadr(0, 2, 0, 11, 5, 38, '#e0322e'); t.kvadr(0, 7, 0, 11, 7, 37, '#fff0d0'); t.kvadr(0, 8, 0, 11.4, 5, 33, '#6fb4e0'); t.kvadr(0, 14, 0, 10, 2, 35, '#e8edf5'); t.tyc([0, 16, -3], [0, 24, 4], .5, .5, '#38395c'); t.kvadr(0, 23.6, 4, 9, .8, 1, '#38395c'); for (const z of [-12, 12]) for (const x of [-5, 5]) t.valec(0, 0, 0, 2.4, 2.4, 1.6, 10, '#38395c', { m: kr(T(x - .8, 2.4, z), RZ(-Math.PI / 2)) }); },
   obelisk: t => { t.kvadr(0, -3, 0, 17, 9, 17, '#dca95c'); t.kvadr(0, 6, 0, 10, 62, 10, '#f3cf8d', { uz: .68 }); t.valec(0, 68, 0, 4.9, 0, 8, 4, '#ffd043', { m: RY(Math.PI / 4) }); for (const y of [16, 28, 40]) t.kvadr(0, y, 4.6 - y * .02, 4, 5, .8, '#b98040', { bezObrysu: true }); },
   velbloud: t => { const B = '#e0a45c'; t.koule(0, 14, 0, 6, B, { s: [.9, .85, 1.7] }); t.koule(0, 19.6, -1, 4.4, '#cf9049', { s: [.8, 1, 1] }); t.tyc([0, 14, 9], [0, 25, 14], 2.1, 1.7, B); t.koule(0, 26, 16, 2.7, B, { s: [.9, .9, 1.5] }); t.kvadr(0, 15.4, 0, 11.6, 5, 9, '#e0567c', { uz: .9 }); for (const s of [-1, 1]) { t.koule(s * 1.9, 27, 17, .7, '#2a2540', { nx: 5, ny: 4 }); for (const z of [-6, 6]) t.valec(s * 3, 0, z, 1.1, 1.4, 12, 7, B); } },
 };
@@ -2577,8 +2695,10 @@ function postavKrajinu() {
   for (let y = MAPA.hraz ? MAPA.hraz.y - 5 : 0; y < H; y += 10) pas(rez(y, hladina(y), 0), rez(y + 10, hladina(y + 10), 0));
   // moře a přehradní jezero; přes okraj ostrova přepadají jako vodopád
   const plocha = (...b) => { for (const [x, h, y, u, v, p] of b) vo.push(x, h, y, u, v, p, 0); }, prepad = (x1, y1, x2, y2, h, nx, ny) => { const l = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(l / 14), P = [[0, 0], [4, -3], [9, -14], [12, -60], [14, -150]]; for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const b = (t, q) => [mix(x1, x2, t) + nx * P[q][0], h + P[q][1], mix(y1, y2, t) + ny * P[q][0], .72 * Math.sin(t * l * .06), -P[q][1] + t * 60, 1], A = b(i / n, k), B = b(i / n, k + 1), C = b((i + 1) / n, k + 1), E = b((i + 1) / n, k); plocha(A, B, C, A, C, E); } };
-  if (MAPA.more) { const m = MAPA.more, kq = [0, .2, .4, .6, .8, .945, .975, 1], ku = [0, .15, .3, .45, .62, .79, .87, 1], b = (i, k) => { const q = kq[k], a = i / 90 * TAU, x = m.x + Math.sin(a) * m.r * q, y = m.y + Math.cos(a) * m.r * q; return [omez(x, 0, W), m.h, omez(y, 0, H), ku[k], a * 160 + q * 90, 0]; }; for (let i = 0; i < 90; i++) for (let k = 0; k < 7; k++) plocha(b(i, k), b(i, k + 1), b(i + 1, k + 1), b(i, k), b(i + 1, k + 1), b(i + 1, k));
-    prepad(W, m.y - Math.sqrt(m.r ** 2 - (W - m.x) ** 2), W, H, m.h, 1, 0); prepad(m.x - Math.sqrt(m.r ** 2 - (H - m.y) ** 2), H, W, H, m.h, 0, 1); }
+  for (const m of MAPA.vody) { const kq = [0, .2, .4, .6, .8, .945, .975, 1], ku = [0, .15, .3, .45, .62, .79, .87, 1], b = (i, k) => { const q = kq[k], a = i / 90 * TAU, x = m.x + Math.sin(a) * m.r * q, y = m.y + Math.cos(a) * m.r * q; return [omez(x, 0, W), m.h, omez(y, 0, H), ku[k], a * 160 + q * 90, 0]; }; for (let i = 0; i < 90; i++) for (let k = 0; k < 7; k++) plocha(b(i, k), b(i, k + 1), b(i + 1, k + 1), b(i, k), b(i + 1, k + 1), b(i + 1, k));
+    for (const [d, nx, ny, f] of [[W - m.x, 1, 0, t => [W, t]], [m.x, -1, 0, t => [0, t]], [H - m.y, 0, 1, t => [t, H]], [m.y, 0, -1, t => [t, 0]]]) { // přepad přes každý okraj, na který voda dosáhne
+      if (Math.abs(d) >= m.r) continue; const q = Math.sqrt(m.r ** 2 - d * d), c = nx ? m.y : m.x, L = nx ? H : W, a = omez(c - q, 0, L), b = omez(c + q, 0, L); if (b - a > 4) prepad(...f(a), ...f(b), m.h, nx, ny);
+    } }
   if (MAPA.hraz) { const z = MAPA.hraz, u5 = [-1, -.95, -.6, 0, .6, .95, 1], uB = [-1, -.8, -.5, 0, .5, .8, 1], b = (y, k) => { const dx = u5[k] * (sirkaJezera(y) + 2); return [MAPA.rekaX(y) + dx, z.h, y * patahraze(Math.abs(dx)) / z.y, uB[k], y * .4 + dx * .5, 0]; }; for (let y = 0; y < z.y; y += z.y / 16) for (let k = 0; k < 6; k++) { const q = y + z.y / 16, A = b(y, k), B = b(q, k), C = b(q, k + 1), E = b(y, k + 1); plocha(A, B, C, A, C, E); }
     prepad(MAPA.rekaX(0) - 214, 0, MAPA.rekaX(0) + 214, 0, z.h, 0, -1); const x0 = MAPA.rekaX(z.y), L = hladina(z.y); // výpust uprostřed hráze
     for (const s of [-13, 13]) for (let k = 0; k < 6; k++) { const v = (t, u) => [x0 + s + u * 8, mix(L + 47, L, t), z.y + mix(-16, 7, t) + Math.sin(t * Math.PI) * 5, u, t * 70, 1]; for (const [u1, u2] of [[-1, 0], [0, 1]]) { const A = v(k / 6, u1), B = v((k + 1) / 6, u1), C = v((k + 1) / 6, u2), E = v(k / 6, u2); plocha(A, B, C, A, C, E); } } }
@@ -2602,7 +2722,7 @@ function postavKulisy() {
   for (let i = 0; i < 120; i++) { const x = 12 + r() * (W - 24), y = 12 + r() * (H - 24); if (volno(x, y)) poloz('ker', x, y, bv.ker[r() * 3 | 0], .6 + r() * .7); }
   for (let i = 0; i < 2600; i++) { const x = 8 + r() * (W - 16), y = 8 + r() * (H - 16); if (volno(x, y)) poloz('trs', x, y, bv.trs[r() * 2 | 0], .7 + r() * .8); }
   for (let i = 0; i < 70; i++) { const y = 10 + r() * (H - 20), x = i < 46 ? MAPA.rekaX(y) + (r() > .5 ? 1 : -1) * (21 + r() * 9) : 20 + r() * (W - 40); if (i < 46 ? !(MAPA.hraz && y < MAPA.hraz.y + 20) && MAPA.mosty.every(m => Math.hypot(m.x - x, m.y - y) > 48) : volno(x, y)) poloz('kamen', x, y, null, .5 + r() * .9); }
-  if (!sv.snih && !sv.palmy && !sv.mesto && !sv.draha && !sv.prehrada) for (const [x, y] of [[250, 580], [282, 590], [470, 470], [1300, 1015], [1140, 880]]) if (volno(x, y)) poloz('balik', x, y);
+  if (!sv.snih && !sv.palmy && !sv.mesto && !sv.draha && !sv.prehrada && !sv.terasy && !sv.holo) for (const [x, y] of [[250, 580], [282, 590], [470, 470], [1300, 1015], [1140, 880]]) if (volno(x, y)) poloz('balik', x, y);
   // cesta: pás s čárkovanou středovou čarou
   const ce = new Tvar(), usek = (od, po, s, b, dh) => { const a = [], n = MAPA.cestaY; for (let x = od; x < po; x += 8) { const q = Math.min(po, x + 8), h1 = cestaV(x) + dh, h2 = cestaV(q) + dh; const A = [x, h1, n(x) - s], B = [x, h1, n(x) + s], C = [q, h2, n(q) + s], E = [q, h2, n(q) - s]; a.push([A, B, C], [A, C, E]); } ce.pridej(a, b, { hladke: true }); };
   usek(0, W, 12.5, '#7f86a8', .9); usek(0, W, 13.8, '#f3ead2', .55); for (let x = 12; x < W; x += 44) usek(x, x + 20, .9, '#fff3b8', 1.25);
@@ -2613,7 +2733,7 @@ function postavKulisy() {
   for (let k = 0; k + 1 < vrstvy.length; k++) { const a = []; for (let i = 0; i < obvod.length; i++) a.push([bo(i, k), bo(i + 1, k + 1), bo(i, k + 1)], [bo(i, k), bo(i + 1, k), bo(i + 1, k + 1)]); os.pridej(a, vrstvy[k][2]); }
   for (const [t, o] of [[ce, { stin: false, obrys: false }], [os, { stin: false, obrys: false }]]) { const d = new Davka(new Float32Array(t.v), o); d.pridej(T(0, 0, 0), BILA); d.nahraj(true); G.stat.push(d); }
   // stavby
-  const [m1, m2] = MAPA.mosty; K('most', kr(T(m1.x, cestaV(m1.x) - .2, m1.y), RY(-Math.atan2(MAPA.cestaY(m1.x + 5) - MAPA.cestaY(m1.x - 5), 10)))); K('lavka', T(m2.x, hladina(m2.y) + 5, m2.y));
+  const [m1, m2] = MAPA.mosty; K('most', kr(T(m1.x, cestaV(m1.x) - .2, m1.y), RY(-Math.atan2(MAPA.cestaY(m1.x + 5) - MAPA.cestaY(m1.x - 5), 10)))); K(sv.mostek || 'lavka', T(m2.x, hladina(m2.y) + 5, m2.y));
   for (const q of MAPA.stavby) { const m = kr(T(q.x, teren(q.x, q.y), q.y), RY(q.u), Sc(q.s)); K(q.m, m, q.m === 'mrakodrap' ? ['#8ea6e8', '#ffb38a', '#9fd8c8'][q.x % 3 | 0] : null); }
   if (MAPA.hraz) K('hraz', T(MAPA.rekaX(MAPA.hraz.y), hladina(MAPA.hraz.y), MAPA.hraz.y));
   if (sv.lanovka) { const [[x1, y1], [x2, y2]] = sv.lanovka, n = 4, b = i => { const x = mix(x1, x2, i / n), y = mix(y1, y2, i / n); return [x, teren(x, y) + 45, y]; }; MAPA.lano = [...Array(n + 1)].map((_, i) => b(i)); MAPA.lano.forEach((p, i) => { K('sloupL', kr(T(p[0], p[1] - 45, p[2]), RY(Math.PI / 2))); const q = MAPA.lano[i + 1]; if (q) for (const s of [-9, 9]) { const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d); K('usek', kr(T((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 2, (p[2] + q[2]) / 2 + s), RY(Math.atan2(d[0], d[2])), RX(-Math.asin(d[1] / l)), Sc(1.1, 1.1, l)), '#4a5688'); } }); } else MAPA.lano = null;
@@ -2631,6 +2751,7 @@ function postavKulisy() {
     const z = kr(T(x, h, y), RY(x), Sc(m)); K('ostruvek', z); K('drn', z, bv.trava);
     for (let i = 0; i < 6; i++) { const a = r() * TAU, d = 12 + r() * 40, l = r() > .5; K(sv.palmy ? 'palma' : l && !sv.snih ? 'listnac' : 'jehlic', kr(z, T(Math.cos(a) * d, 4, Math.sin(a) * d), RY(a), Sc(.7 + r() * .5)), (sv.palmy || (l && !sv.snih) ? bv.listnac : bv.jehlic)[r() * 3 | 0]); }
   }
+  for (const [x, y] of sv.mlyny || []) K('mlyn', T(x, teren(x, y), y));
   if (MAPA.mlyn) K('mlyn', T(MAPA.mlyn.x, teren(MAPA.mlyn.x, MAPA.mlyn.y), MAPA.mlyn.y)); K('vez', kr(T(MAPA.trig.x, teren(MAPA.trig.x, MAPA.trig.y), MAPA.trig.y), RY(.3)));
   for (const m in stat) { stat[m].nahraj(true); G.stat.push(stat[m]); }
 }
@@ -2867,7 +2988,7 @@ function pripravSnimek() {
     } else if (t instanceof TymLod) {
       const h = hladina(t.y), kym = Math.sin(casHry * 1.7 + t.i) * .05, m = kr(T(t.x, h + 1 + Math.sin(casHry * 2 + t.i) * .5, t.y), RY((t.smer < 0 ? Math.PI : 0) + omez(t.u, -.9, .9) * (t.smer < 0 ? -1 : 1)), RZ(kym), Sc(posta * 1.05)), K = (d, q, b, z) => D(d, kr(m, q), b, z);
       D('merLod', m, v.o.vesta || '#ffffff'); K('gnss', kr(T(0, -19, -3), Sc(.8))); figurka((d, q, b, z) => K(d, kr(T(0, 3.4, 2.6), Sc(.78), q), b, z), 0, 0, 0, OR, '#3f8cff', null, v);
-      for (const q of t.stopy) { const a = Math.min(1, q.t / 5), k = omez((q.h - 1) / 4.4, 0, 1), b = bar(['#ff6b4a', '#ffd043', '#35cf6b', '#19c3d6', '#2f55d6'][Math.min(4, k * 5 | 0)]), y = hladina(q.y) + 1.1, e = 4.6; const p = [[q.x - e, q.y - e], [q.x + e, q.y - e], [q.x + e, q.y + e], [q.x - e, q.y + e]]; for (const i of [0, 1, 2, 0, 2, 3]) plochy.push(p[i][0], y, p[i][1], ...b, .5 * a); }
+      for (const q of t.stopy) { const a = Math.min(1, q.t / 5), k = omez((q.h - 1) / 4.4, 0, 1), b = bar(['#ff6b4a', '#ffd043', '#35cf6b', '#19c3d6', '#2f55d6'][Math.min(4, k * 5 | 0)]), y = hladina(q.y) + 1.1, e = 6.5, d = 9; const p = [[q.x - e, q.y - d], [q.x + e, q.y - d], [q.x + e, q.y + d], [q.x - e, q.y + d]]; for (const i of [0, 1, 2, 0, 2, 3]) plochy.push(p[i][0], y, p[i][1], ...b, .72 * a); }
       if (t.stav === 'profil') { const b = bar('#dffbff'); for (const s of [-1, 1]) plochy.push(t.x, h + 5, t.y, ...b, .5, t.x + s * 12, h + 1.3, t.y - 6, ...b, .12, t.x + s * 12, h + 1.3, t.y + 6, ...b, .12); }
     } else if (t instanceof TymMobil) {
       const s = t.smer, x = t.x, y = t.y, h = zem(x, y), u = Math.atan2(s * 10, t.jizdni(x + s * 10) - y), sk = Math.atan2(zem(x + s * 8, y) - zem(x - s * 8, y), 16), m = kr(T(x, h, y), RY(u), RX(-sk), Sc(1.12)); D('auto', m, v.o.vesta || (v.ur >= 7 ? '#5b4fc0' : v.ur >= 4 ? '#b9a5ff' : '#ffffff'));
@@ -2911,6 +3032,18 @@ function pripravSnimek() {
   // oživení krajiny
   const cas = e ? casHry : 0, ml = MAPA.mlyn; if (ml) D('krila', kr(T(ml.x, teren(ml.x, ml.y) + 45, ml.y + 19), RZ(cas * .7)));
   MAPA.sv.ovce.forEach(([x, y], i) => { const f = cas * .25 + i * 2.1, k = Math.sin(f), px = x + k * 16, py = y + Math.cos(f * .8) * 9; D(MAPA.sv.zvire || 'ovce', kr(T(px, teren(px, py) + Math.abs(Math.sin(cas * 5 + i)) * .8, py), RY((Math.cos(f) > 0 ? 1 : -1) * 1.4 + Math.sin(f * 2) * .3))); });
+  const ziv = MAPA.sv.zivot, stav = m => MAPA.stavby.find(q => q.m === m);
+  for (const [x, y] of MAPA.sv.mlyny || []) D('krila', kr(T(x, teren(x, y) + 45, y + 19), RZ(cas * .6 + x)));
+  if (ziv === 'dul') { const q = stav('rypadlo'); D('koleso', kr(T(q.x, teren(q.x, q.y), q.y), RY(q.u), T(0, 25 + Math.sin(cas * .3) * 5, 62), RX(cas * .9))); }
+  if (ziv === 'raketa') { // odpočet, start a nová raketa na rampě
+    const q = stav('rampa'), t = cas % 75, g = teren(q.x, q.y) + 7, v = Math.max(0, t - 58), h = 5.5 * v * v; if (t < 72) D('raketa', kr(T(q.x + 6, g + h, q.y), Sc(t < 5 && cas > 75 ? hladce(t, 0, 5) : 1)));
+    if (e && t > 55 && t < 74) for (let i = 0; i < 26; i++) { const f = (cas * .9 + i / 26) % 1, a = i * 2.4; D('castice', kr(T(q.x + 6 + Math.cos(a) * f * 46, g + 3 + f * 13, q.y + Math.sin(a) * f * 46), Sc((4 + 11 * f) * (1 - f) * 1.6 * Math.min(1, (74 - t) / 3))), '#ffffff', .4); if (v > 0 && i < 12) D('castice', kr(T(q.x + 6 + Math.sin(i * 9 + cas * 30) * 1.6, g + h - 2 - f * 34, q.y), Sc(4.6 * (1 - f))), i % 2 ? '#ffd043' : '#ff6b2e', 1); }
+  }
+  if (e && ziv === 'sopka') {
+    const q = stav('sopka'), g = teren(q.x, q.y); for (let i = 0; i < 16; i++) { const f = (cas * .13 + i / 16) % 1; D('castice', kr(T(q.x + Math.sin(i * 5 + cas * .4) * (6 + f * 16) + f * 60, g + 104 * q.s + f * 120, q.y + Math.cos(i * 3) * 8), Sc((9 + 26 * f) * Math.min(1, (1 - f) * 2.4))), i % 3 ? '#8d86a0' : '#b9b2c6', .1); }
+    for (let i = 0; i < 9; i++) { const f = (cas * .5 + i / 9) % 1, a = i * 2.1; D('castice', kr(T(q.x + Math.cos(a) * f * 40, g + (100 + 60 * f - 110 * f * f) * q.s, q.y + Math.sin(a) * f * 40), Sc(4 * (1 - f * .6))), '#ff7a2e', 1); }
+    MAPA.sv.gejziry.forEach(([x, y], i) => { const t = (cas + i * 5) % 14, k = t < 4 ? Math.sin(t / 4 * Math.PI) : 0, z = teren(x, y); for (let j = 0; j < 16; j++) { const f = (cas * 1.4 + j / 16) % 1; if (k > .05) D('castice', kr(T(x + Math.sin(j * 7) * f * 12 * k, z + k * 74 * Math.sin(f * 2.6), y + Math.cos(j * 5) * f * 12 * k), Sc(3.4 + 5 * f)), '#eafcff', .5); else if (j < 3) D('castice', kr(T(x + Math.sin(j + cas) * 4, z + f * 22, y), Sc(5 * (1 - f))), '#ffffff', .3); } });
+  }
   if (e) {
     // balon, ptáci, lodička, kouř z komína a počasí světa
     const ba = cas * .012 + 1.2, bx = W / 2 + Math.cos(ba) * W * .42, by = H / 2 + Math.sin(ba) * H * .44; D('balon', kr(T(bx, 190 + Math.sin(cas * .5) * 7, by), RY(cas * .1), Sc(.9)));
@@ -2921,7 +3054,8 @@ function pripravSnimek() {
       const u = cas % 27 / 27, x = mix(-1500, 3300, u), h = Math.max(0, (260 - x) * .16, (x - 1010) * .2) , g = teren(x, MAPA.draha.y), n = x < 260 ? .1 : x > 1010 ? -.2 : 0; if (x > -1200 && x < 2900) D('letadlo', kr(T(x, (x < 0 || x > W ? 8 : g) + h, MAPA.draha.y), RY(Math.PI / 2), RX(n), Sc(1.05)));
     }
     if (MAPA.lano) for (const f of [0, 1]) { const l = MAPA.lano, n = l.length - 1, q = (cas * .02 + f * .5) % 1, t = (q < .5 ? q * 2 : 2 - q * 2) * n * .9999, i = t | 0, k = t - i, a = l[i], b = l[i + 1]; D('kabina', kr(T(mix(a[0], b[0], k), mix(a[1], b[1], k) + 2, mix(a[2], b[2], k) + (q < .5 ? 9 : -9)), RY(Math.PI / 2), RX(Math.sin(cas * 1.4 + f) * .05))); }
-    if (MAPA.more) for (let i = 0; i < 4; i++) { const f = cas * .05 + i * 1.7, m = MAPA.more, x = W - 40 - (i * 67 + 30) % 190 + Math.cos(f) * 26, y = H - 40 - (i * 53) % 150 + Math.sin(f) * 22; D('plachetnice', kr(T(x, m.h + .6 + Math.sin(cas * 1.7 + i) * .7, y), RY(-f + Math.PI), RZ(Math.sin(cas * 1.3 + i) * .07), Sc(1.15))); }
+    MAPA.vody.forEach((m, k) => { if (MAPA.sv.bezLodi) return; for (let i = 0; i < (m.r > 200 ? 4 : 1); i++) { // plachetnice krouží po vodě, ale jen na mapě
+      const f = cas * .05 + i * 1.6 + k, R = m.r > 200 ? m.r * (.3 + .13 * i) : m.r * .45, x = m.x + Math.cos(f) * R, y = m.y + Math.sin(f) * R, q = Math.min(1, x / 40, y / 40, (W - x) / 40, (H - y) / 40); if (q > 0) D('plachetnice', kr(T(x, m.h + .6 + Math.sin(cas * 1.7 + i) * .7, y), RY(-f + Math.PI), RZ(Math.sin(cas * 1.3 + i) * .07), Sc(1.15 * q))); } });
     const po = MAPA.sv, ks = po.snih ? 210 : po.listi ? 90 : po.palmy ? 0 : 34, rz = Math.min(900, kamera.d * 1.1), vy = 240;
     for (let i = 0; i < ks; i++) { const a = i * 12.9898, q = n => { const v = Math.sin(a * n) * 43758.5453; return v - Math.floor(v); }, v = po.snih ? 30 : 17, X = q(1) * rz + cas * (6 + q(4) * 8) + Math.sin(cas + i) * 5, Y = q(2) * rz, x = kamera.x - rz / 2 + (((X - kamera.x) % rz) + rz) % rz, y = kamera.y - rz * .5 + (((Y - kamera.y) % rz) + rz) % rz, h = vy - (cas * v * (.7 + q(3) * .6) + q(5) * vy) % vy; if (x < 0 || x > W || y < 0 || y > H) continue; const g = teren(x, y); if (h < g) continue;
       if (po.snih) D('castice', kr(T(x, h, y), Sc(1.1 * posta)), '#ffffff', .8); else D('list', kr(T(x, h, y), RY(cas * 1.5 + i), RX(Math.sin(cas * 2 + i)), Sc((po.listi ? 1.5 : 1) * posta)), (po.listi ? po.barvy.listnac : ['#ffc2dc', '#ffffff', '#ff9ec4'])[i % 3], .3); }
@@ -2930,7 +3064,7 @@ function pripravSnimek() {
       const h = vy - (cas * (po.snih ? 45 : 330) * (.8 + q(3) * .4) + q(5) * vy) % vy; if (h < g) continue;
       if (po.snih) D('castice', kr(T(x, h, y), Sc(1.7)), '#ffffff', .8); else D('castice', kr(T(x, h, y), RX(.12), Sc(.5, 11, .5)), '#e6f3ff', .9);
     }
-    [['#ff5470', 1, 34, 0], ['#4f8ff0', -1, 28, 700], ['#ffd043', 1, 41, 1150]].forEach(([b, s, v, o]) => { const q = (cas * v + o) % (W + 60) - 30, x = s > 0 ? q : W - q, y = MAPA.cestaY(x) + s * 6; if (x < 4 || x > W - 4) return; const r = Math.min(1, Math.min(x, W - x) / 40), u = Math.atan2(s * 10, (MAPA.cestaY(x + s * 10) - MAPA.cestaY(x))), sk = Math.atan2(cestaV(x + s * 10) - cestaV(x), 10); D('auto', kr(T(x, cestaV(x) + 1, y), RY(u), RX(-sk), Sc(r * .82)), b);
+    [['#ff5470', 1, 34, 0], ['#4f8ff0', -1, 28, 700], ['#ffd043', 1, 41, 1150]].forEach(([b, s, v, o]) => { const q = (cas * v + o) % (W + 60) - 30, x = s > 0 ? q : W - q, y = MAPA.cestaY(x) + s * 6; if (x < 4 || x > W - 4) return; const r = Math.min(1, Math.min(x, W - x) / 40), u = Math.atan2(s * 10, (MAPA.cestaY(x + s * 10) - MAPA.cestaY(x))), sk = Math.atan2(cestaV(x + s * 10) - cestaV(x), 10); D(MAPA.sv.tramvaj && o === 700 ? 'tramvaj' : MAPA.sv.zivot === 'dul' && o < 1000 ? 'nakladak' : 'auto', kr(T(x, cestaV(x) + 1, y), RY(u), RX(-sk), Sc(r * .82)), b);
       if (doba.svetla > .05) { const c = Math.sin(u), d = Math.cos(u), P = (v, w, a) => { const X = x + c * v + d * w, Y = y + d * v - c * w; return [X, zem(X, Y) + 2.4, Y, 1, .9, .6, -a]; }, k = .55 * r * doba.svetla, A = P(11, -4, k), B = P(11, 4, k), E = P(62, 19, .0001), F = P(62, -19, .0001); plochy.push(...A, ...B, ...E, ...A, ...E, ...F); } });
     for (const c of castice) { c.t -= snimek; c.vh -= 95 * snimek; c.x += c.vx * snimek; c.y += c.vy * snimek; c.h += c.vh * snimek; const d = teren(c.x, c.y) + 1; if (c.h < d) { c.h = d; c.vh *= -.45; } D('castice', kr(T(c.x, c.h, c.y), Sc(c.r * posta * Math.min(1, c.t * 3))), c.b, .4); } castice = castice.filter(c => c.t > 0);
   } else castice = [];
@@ -3736,8 +3870,13 @@ function listAtlas(o, jenPrehled) {
   const w = prvek(o, 'div', 'obsah');
   prvek(w, 'div', 'misto', `<h2>${nazevSveta()}</h2><b>${Math.min(100, pr)} %</b><span class="pruh"><i style="width:${Math.min(100, pr)}%"></i></span><p>${hot ? 'Mapa je kompletní! Když budeš měřit dál, dostaneš až 10 razítek navíc.' : `${fmt(S.zakSvet)} z ${fmt(c)} zakázek. Za hotovou mapu dostaneš ${razitkaZaMapu()} ${tvarPoctu(razitkaZaMapu(), 'razítko', 'razítka', 'razítek')} a pojedeš dál.`}</p>`);
   if (hot && !jenPrehled) {
-    const b = prvek(w, 'button', 'koupit hlavni mam', `<i></i><span class="co">Odevzdat mapu a vyjet</span><span class="za">+${razitkaZaMapu()} razítek</span>`); b.dataset.co = 'odevzdat'; let jiste = false;
-    b.onclick = () => { if (!jiste) { jiste = true; b.querySelector('.co').textContent = 'Opravdu vyjet?'; return; } odevzdejMapu(); };
+    prvek(w, 'h3', '', 'Kam pojedeš dál?');
+    const vyber = prvek(w, 'div', 'vyber'); let jiste = null;
+    for (const i of nabidkaSvetu()) {
+      const q = svet(i), b = prvek(vyber, 'button', 'cil', `${obrazky['svet' + i] ? `<img src="${obrazky['svet' + i]}" alt="">` : ''}<span><b>${nazevSveta(i)}</b><i>${q.typ}</i><p>${q.pravidlo.replace(/\.$/, '')}.</p><em>Vyjet, +${razitkaZaMapu()} razítek</em></span>`);
+      b.dataset.co = 'odevzdat'; b.style.cssText = `--o1:${q.barvy.obloha[0]};--o2:${q.barvy.obloha[1]}`;
+      b.onclick = () => { if (jiste !== b) { vyber.querySelectorAll('em').forEach(e => { e.textContent = `Vyjet, +${razitkaZaMapu()} razítek`; }); jiste = b; b.querySelector('em').textContent = 'Klepni znovu a jedeme'; return; } odevzdejMapu(i); };
+    }
     prvek(w, 'p', 'drobne', 'S sebou jedou čety se zkušenostmi, razítka a deník. Peníze, úrovně a vybavení tu zůstanou.');
   }
   if (!jenPrehled) {
@@ -3748,11 +3887,11 @@ function listAtlas(o, jenPrehled) {
       if (u >= k.max) prvek(e, 'span', 'mamTo', 'Plné'); else koupit(e, { cls: 'raz', mena: 'raz', cena: () => cenaKancl(k), klik: () => { kupKancl(k); UI.obnov(true); } });
     }
   }
-  prvek(w, 'h3', '', `Osm míst v atlasu<span>${Math.min(SVETY.length, S.svet)} z ${SVETY.length}</span>`);
-  const l = prvek(w, 'div', 'ostrovy'), kolo = Math.floor(S.svet / SVETY.length) * SVETY.length;
+  prvek(w, 'h3', '', `Místa v atlasu<span>${Object.keys(S.byl).length} z ${SVETY.length}</span>`);
+  const l = prvek(w, 'div', 'ostrovy');
   for (let i = 0; i < SVETY.length; i++) {
-    const n = kolo + i, s = svet(n), zam = n > S.svet && kolo === 0, e = prvek(l, 'div', 'ostrov' + (n === S.svet ? ' tady' : zam ? ' zamceny' : '')); e.style.cssText = `--o1:${s.barvy.obloha[0]};--o2:${s.barvy.obloha[1]}`;
-    e.innerHTML = `${obrazky['svet' + i] ? `<img src="${obrazky['svet' + i]}" alt="">` : ''}<b>${nazevSveta(n)}</b><i>${n < S.svet ? 'Zmapováno' : n === S.svet ? 'Tady jsi' : s.typ}</i>${zam ? '' : `<p>${s.pravidlo.replace(/\.$/, '')}.</p>`}`;
+    const s = svet(i), tady = i === S.mapa, zam = !tady && !bylV(i), e = prvek(l, 'div', 'ostrov' + (tady ? ' tady' : zam ? ' zamceny' : '')); e.style.cssText = `--o1:${s.barvy.obloha[0]};--o2:${s.barvy.obloha[1]}`;
+    e.innerHTML = `${obrazky['svet' + i] ? `<img src="${obrazky['svet' + i]}" alt="">` : ''}<b>${tady ? nazevSveta(i) : s.nazev}</b><i>${tady ? 'Tady jsi' : zam ? s.typ : 'Zmapováno' + (bylV(i) > 1 ? ' ' + bylV(i) + '×' : '')}</i>${zam ? '' : `<p>${s.pravidlo.replace(/\.$/, '')}.</p>`}`;
   }
 }
 
@@ -3797,7 +3936,7 @@ function postavPodklad() {
   for (let y = 0; y + k <= H; y += k) for (let x = 0; x + k <= W; x += k) { const h = [teren(x, y), teren(x + k, y), teren(x + k, y + k), teren(x, y + k)], r = [[x, y], [x + k, y], [x + k, y + k], [x, y + k]]; for (let l = Math.ceil(Math.min(...h) / 9.5) * 9.5; l < Math.max(...h); l += 9.5) { const p = []; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; if ((h[i] < l) !== (h[j] < l)) { const t = (l - h[i]) / (h[j] - h[i]); p.push([mix(r[i][0], r[j][0], t), mix(r[i][1], r[j][1], t)]); } } for (let i = 0; i + 1 < p.length; i += 2) { c.moveTo(...p[i]); c.lineTo(...p[i + 1]); } } } c.stroke();
   const car = (b, s, f) => { c.strokeStyle = b; c.lineWidth = s; c.beginPath(); f(); c.stroke(); };
   car(MAPA.sv.barvy.voda[0], 40, () => { for (let y = 0; y <= H; y += 10) c.lineTo(MAPA.rekaX(y), y); }); const cesta = () => { for (let x = 0; x <= W; x += 10) c.lineTo(x, MAPA.cestaY(x)); }; car('#29386b', 26, cesta); car('#ffd043', 17, cesta);
-  if (MAPA.more) { c.fillStyle = MAPA.sv.barvy.voda[0]; c.beginPath(); c.arc(MAPA.more.x, MAPA.more.y, MAPA.more.r, 0, TAU); c.fill(); }
+  for (const m of MAPA.vody) { c.fillStyle = MAPA.sv.barvy.voda[0]; c.beginPath(); c.arc(m.x, m.y, m.r, 0, TAU); c.fill(); }
   if (MAPA.hraz) { c.fillStyle = MAPA.sv.barvy.voda[0]; c.beginPath(); for (const o of [-1, 1]) for (let i = 0; i <= 20; i++) { const y = MAPA.hraz.y * (o < 0 ? i : 20 - i) / 20; c.lineTo(MAPA.rekaX(y) + o * sirkaJezera(y), y); } c.fill(); car('#29386b', 14, () => { c.lineTo(MAPA.rekaX(MAPA.hraz.y) - 116, MAPA.hraz.y); c.lineTo(MAPA.rekaX(MAPA.hraz.y) + 116, MAPA.hraz.y); }); }
   for (const q of MAPA.stavby) { const v = Math.max(16, q.r * .55); c.fillStyle = '#29386b'; c.beginPath(); c.arc(q.x, q.y, v + 5, 0, TAU); c.fill(); c.fillStyle = '#ffd043'; c.beginPath(); c.arc(q.x, q.y, v, 0, TAU); c.fill(); }
   for (const s of MAPA.stromy) { c.fillStyle = s.druh === 'jehlic' ? MAPA.sv.barvy.jehlic[0] : MAPA.sv.barvy.listnac[0]; c.beginPath(); c.arc(s.x, s.y, 10, 0, TAU); c.fill(); }
@@ -3807,7 +3946,7 @@ function postavPodklad() {
 function kresliMapku(cv) {
   if (!podklad || podklad.sv !== MAPA.sv) postavPodklad(); cv.width = 960; cv.height = 660; const c = cv.getContext('2d'), N = 24, M = 16, a = 40, b = 660 / M; c.drawImage(podklad.cv, 0, 0);
   // nezmapovaná místa zůstávají prázdným papírem; pořadí je náhodné, ale pro ostrov stálé
-  const r = nahoda(5 + S.svet), poradi = [...Array(N * M).keys()].map(i => [Math.hypot(i % N - 1.5, (i / N | 0) - 8) * .035 + r(), i]).sort((p, q) => p[0] - q[0]), zbyva = poradi.slice(Math.floor(Math.min(1, S.zakSvet / cilSveta()) * N * M));
+  const r = nahoda(5 + S.mapa), poradi = [...Array(N * M).keys()].map(i => [Math.hypot(i % N - 1.5, (i / N | 0) - 8) * .035 + r(), i]).sort((p, q) => p[0] - q[0]), zbyva = poradi.slice(Math.floor(Math.min(1, S.zakSvet / cilSveta()) * N * M));
   for (const [, i] of zbyva) { const x = i % N * a, y = (i / N | 0) * b; c.fillStyle = '#fdf3d8'; c.fillRect(x, y, a + .5, b + .5); c.strokeStyle = '#ead9ae'; c.lineWidth = 1.5; c.strokeRect(x, y, a, b); }
 }
 /** Atlas z úvodní obrazovky je jen k prohlížení, ve hře je to záložka panelu. */
@@ -3830,7 +3969,7 @@ function otevriPribeh() {
 function prepniSvet(tise) {
   sledovana = prelet = navodCil = null; const hotovo = () => { postavSvet(); if (G) postavKrajinu(); if (!uvod) { kamera.d = maxOdstup(); omezKameru(); letNa(W * .42, H * .52, maxOdstup() * .62); } UI.obnov(true); };
   if (tise) return hotovo();
-  const p = document.createElement('div'), h = document.createElement('h2'), q = document.createElement('p'); p.id = 'prechod'; h.textContent = nazevSveta(); q.textContent = (S.svet === SVETY.length ? 'Dědův atlas je kompletní, gratulujeme! Začíná nové, náročnější vydání. ' : '') + svet().popis + ' ' + svet().pravidlo + '.'; q.textContent = q.textContent.replace('..', '.'); p.append(h, q); document.body.append(p);
+  const p = document.createElement('div'), h = document.createElement('h2'), q = document.createElement('p'); p.id = 'prechod'; h.textContent = nazevSveta(); q.textContent = (S.svet === SVETY.length && SVETY.every((_, i) => i === S.mapa || S.byl[i]) ? 'Dědův atlas je kompletní, gratulujeme! Začíná nové, náročnější vydání. ' : '') + svet().popis + ' ' + svet().pravidlo + '.'; q.textContent = q.textContent.replace('..', '.'); p.append(h, q); document.body.append(p);
   setTimeout(hotovo, 700); setTimeout(() => { p.remove(); zkontrolujFakta(); if (S.razitka) UI.hlaska('Máš nová razítka', 'Utrať je v Atlasu za trvalá vylepšení.', () => UI.otevriAtlas()); }, 3400);
 }
 $('dlgPribeh').addEventListener('close', () => { if (ceka) { ceka(); ceka = null; } });
@@ -3865,6 +4004,9 @@ function nacti() {
   if (d.vybaveni?.robot && d.tymy?.robot === undefined) { n.tymy.robot = 1; n.urovne.robot = n.urovne.ts; n.vybaveni.radio = true; } // one-man byl dřív jen vybavení
   for (const v of VYBAVENI) if (d.vybaveni?.[v.id]) n.vybaveni[v.id] = true;
   for (const f of FAKTA) if (d.fakta?.[f.id]) n.fakta[f.id] = d.fakta[f.id] === 2 ? 2 : 1;
+  // starší uložení mělo osm míst v pevném pořadí
+  if (d.mapa === undefined) { const k = Math.floor(n.svet); n.mapa = k % 8; n.byl = {}; for (let i = 0; i < 8; i++) { const q = Math.floor((k - i + 7) / 8); if (q > 0) n.byl[i] = q; } }
+  else { n.mapa = Math.floor(cislo(d.mapa, 0, SVETY.length - 1)); n.byl = {}; SVETY.forEach((_, i) => { const q = Math.floor(cislo(d.byl?.[i], 0)); if (q) n.byl[i] = q; }); }
   if (d.zakSvet === undefined) n.zakSvet = Math.min(n.zakazky, cilSveta(0)); // uložení z verze bez ostrovů
   for (const k of KANCL) { const u = Math.floor(cislo(d.kancl?.[k.id], 0, k.max)); if (u) n.kancl[k.id] = u; }
   for (const m in n.cety) if (Array.isArray(d.cety?.[m])) n.cety[m] = d.cety[m].slice(0, METODY[m].max).map(c => { const q = novaCeta(); q.ur = Math.max(1, Math.floor(cislo(c?.ur, 1, CETA_MAX))); q.xp = cislo(c?.xp, 0); for (const k in DOVEDNOSTI) q[k] = Math.floor(cislo(c?.[k], 0, DOV_MAX)); q.sp = Math.floor(cislo(c?.sp, 0, 2)); return q; });
