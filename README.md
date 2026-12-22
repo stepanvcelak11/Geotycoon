@@ -7,7 +7,7 @@ Relaxační kreslená 3D idle/tycoon hra o zeměměřičích. Čisté HTML, CSS 
 Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Josefov, Matterhorn, Paříž, Hooverova přehrada, letiště, Sydney a Gíza. Každá dokončená zakázka vybarví kousek mapy. Hotová mapa se odevzdá, přibudou razítka a jede se dál.
 
 - **Úkol vlevo nahoře** vždy říká, co dělat dál, a po klepnutí ukáže kam.
-- **Pět metod:** totální stanice (ve dvou, s vybavením One-man stanice v jednom), nivelace, GNSS, laserový skener a dron.
+- **Šest metod:** totálka ve dvou (geodet a figurant), one-man totálka (geodet sám), nivelace, GNSS, laserový skener a dron.
 - **Spodní lišta** má čtyři záložky: Čety, Kancelář, Smlouvy a Atlas. Zelené tlačítko znamená, že na nákup máš; šedé se plní a ukazuje, za jak dlouho našetříš.
 - **Metoda má jednu úroveň.** Každá zvedne cenu bodu o 12 % (cena roste 1,15× za úroveň) a každá pátá je milník: rychlejší měření, rychlejší chůze, nebo dvojnásobná cena.
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
