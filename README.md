@@ -8,7 +8,9 @@ Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Jo
 
 - **Úkol vlevo nahoře** vždy říká, co dělat dál, a po klepnutí ukáže kam.
 - **Pět metod:** totální stanice (ve dvou, s vybavením One-man stanice v jednom), nivelace, GNSS, laserový skener a dron.
-- **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají specializaci. Jezdí s hráčem na všechna místa.
+- **Spodní lišta** má čtyři záložky: Čety, Kancelář, Smlouvy a Atlas. Zelené tlačítko znamená, že na nákup máš; šedé se plní a ukazuje, za jak dlouho našetříš.
+- **Metoda má jednu úroveň.** Každá zvedne cenu bodu o 12 % (cena roste 1,15× za úroveň) a každá pátá je milník: rychlejší měření, rychlejší chůze, nebo dvojnásobná cena.
+- **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
 - **Smlouvy na čas** a **káva** odměňují aktivní hru.
 - **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
 - Každé místo má vlastní terén a pravidlo, které mění výhodnost metod.
@@ -58,7 +60,8 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 
 ## Jak hru rozšířit
 
-- **Ceny a rychlosti:** objekty `METODY`, `STOPY` a `VYBAVENI` v sekci 1.
+- **Ceny a rychlosti:** objekty `METODY` a `VYBAVENI` v sekci 1, milníky `MILNIK` a `popisMilniku`.
+- **Nový nákup v panelu:** funkce `polozka()` (řádek) a `koupit()` (tlačítko s cenou).
 - **Nová zajímavost:** záznam v poli `FAKTA`.
 - **Nová metoda měření:** záznam v `METODY`, třída s metodou `update(dt)` v sekci 5, řádek v `TRIDY` a vykreslení v `pripravSnimek()`.
 - **Nové místo:** objekt v poli `SVETY` (řeka, cesta, kopce, lesy, stavby, barvy, pravidlo `mod`). Památka je model v `POMNIKY`.
