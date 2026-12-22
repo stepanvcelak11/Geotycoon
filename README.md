@@ -12,6 +12,8 @@ Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Jo
 - **Metoda má jednu úroveň.** Každá zvedne cenu bodu o 12 % (cena roste 1,15× za úroveň) a každá pátá je milník: rychlejší měření, rychlejší chůze, nebo dvojnásobná cena.
 - **Postup jako v praxi:** každá zakázka začíná dvěma body měřické sítě. Totálka pak stojí na jednom z nich, centruje, orientuje se na druhý a na konci orientaci zkontroluje. Nivelace krokuje stejně dlouhé záměry.
 - **Denní doba:** den, zlatá hodina, soumrak a svítání (`DEN` = délka v sekundách); jen vzhled, na měření vliv nemá. Kancelář na mapě roste podle nakoupeného vybavení (`kresliKancelar`).
+- **Vzhled čet:** obor mění oblečení (`OBLECENI`), úroveň přidává opasek, čelovku a zlatou helmu, dovednosti mění boty, přístroj a doplňky (`vzhled`, `ustroj`). Stejně vypadá i portrét v obchodě (`portret`).
+- **Méně klikání:** čety s oborem se učí samy, přepínač „Učí se samy“ to zapne všem; „Vylepšovat samo“ (od úrovně 10) kupuje levné úrovně metod.
 - **Počasí a příhody:** déšť, mlha, vítr nebo vedro některým metodám pomůžou a jiným uškodí (`POCASI`). Drobné příhody v terénu (`PRIHODY`) vyřeší klepnutí a četa pak chvíli pracuje dvakrát rychleji.
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
 - **Smlouvy na čas** a **káva** odměňují aktivní hru.
