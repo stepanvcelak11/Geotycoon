@@ -6,7 +6,7 @@
 <title>Topograf – geodetická idle hra</title>
 <meta name="claude:search" content="Topograf je relaxační 3D idle a tycoon hra v češtině o zeměměřičích. Hráč v barevné kreslené krajině na létajícím ostrově sleduje animované měřické týmy, klepáním pomáhá zaměřovat body, kupuje totální stanice, nivelaci, GNSS a drony a odemyká deník zajímavostí z geodézie.">
 <meta name="description" content="Relaxační kreslená 3D idle/tycoon hra o zeměměřičích: totální stanice, nivelace, GNSS a drony.">
-<meta name="theme-color" content="#8fd6ff">
+<meta name="theme-color" content="#66c2ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Topograf">
@@ -45,6 +45,9 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--modra); outline-offset: 2px; }
 [hidden] { display: none !important; }
+/* iOS 26+ rozmaže horní okraj aplikace na ploše, pokud tam nenajde pevný plnobarevný prvek přes celou šířku.
+   Proužek sám není vidět (barva se ořízne na neexistující text), systém si z něj ale vezme barvu stavového řádku. */
+#listaIOS { position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: 12px; pointer-events: none; background-color: #66c2ff; -webkit-background-clip: text; background-clip: text; }
 
 /* --- Mapa a plovoucí ukazatele --- */
 #mapa { grid-area: mapa; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
@@ -296,6 +299,7 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
 </style>
 </head>
 <body class="uvodni">
+<div id="listaIOS" aria-hidden="true"></div>
 
 <main id="mapa">
   <canvas id="platno" aria-label="3D krajina s měřickými týmy. Klepnutím na šedý bod pomůžeš s měřením."></canvas>
@@ -940,6 +944,8 @@ const sirkaJezera = y => mix(215, 92, hladce(y, 0, MAPA.hraz.y));
 /** Sestaví ostrov podle popisu světa: stavby, stromy a výškové pole. */
 function pripravMapu(sv) {
   if (MAPA.sv === sv) return;
+  // stavový řádek telefonu navazuje na barvu zdejší oblohy
+  $('listaIOS').style.backgroundColor = document.body.style.backgroundColor = sv.barvy.obloha[0]; document.querySelector('meta[name=theme-color]').content = sv.barvy.obloha[0];
   MAPA.sv = sv; MAPA.pole = sv.pole; MAPA.trig = { x: sv.trig[0], y: sv.trig[1] };
   MAPA.kopce = sv.kopce.map(([x, y, v, s]) => ({ x, y, v, s })); MAPA.lesy = sv.lesy.map(([x, y, r]) => ({ x, y, r }));
   MAPA.kancelar = { x: 104, y: MAPA.cestaY(104) - 74 }; MAPA.dvere = { x: 104, y: MAPA.cestaY(104) - 30 };
