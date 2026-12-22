@@ -94,19 +94,23 @@ header > * { pointer-events: auto; }
 @keyframes prijezd { from { opacity: 0; transform: translateY(-16px) scale(.94); } }
 #bezGL { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 30px; background: #bfe9ff; font-size: 17px; }
 
-/* --- Panel: list s obsahem a pod ním tmavá lišta se záložkami --- */
-aside { grid-area: panel; min-height: 0; display: flex; flex-direction: column; background: var(--inkoust); position: relative; z-index: 2; }
+/* --- Panel: list s obsahem a pod ním lišta se záložkami --- */
+aside { grid-area: panel; min-height: 0; display: flex; flex-direction: column; background: var(--bila); position: relative; z-index: 2; }
 #list { flex: 1; min-height: 0; background: #fff; position: relative; display: flex; flex-direction: column; overflow: hidden; }
 #uchyt { display: none; }
 #obchod { overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; outline: none; scrollbar-width: thin; }
-/* obrázek každé záložky leží na dlaždici, vybraná je žlutá; --spod = okraj pod popisky (na iPhonu jen část místa pro spodní proužek) */
-#lista { --spod: max(9px, calc(env(safe-area-inset-bottom) - 15px)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 9px 8px var(--spod); flex: none; }
-#lista button { position: relative; border: 0; background: none; color: #dbe4fb; font: 600 13.5px/1 var(--nadpis); padding: 0; display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 63px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#lista button::before { content: ""; position: absolute; top: 0; left: 50%; width: 68px; height: 44px; margin-left: -34px; border-radius: 16px; background: #3a4b86; transition: background .18s; }
-#lista img { position: relative; width: 50px; height: 50px; margin: -4px 0 -2px; transition: transform .18s cubic-bezier(.2,1.6,.5,1); }
-#lista button:active::before { background: #4a5da0; }
-#lista button[aria-selected=true] { color: var(--zluta); } #lista button[aria-selected=true]::before { background: var(--zluta); } #lista button[aria-selected=true] img { transform: translateY(-4px) scale(1.12); }
-#lista .odznak { top: -5px; right: calc(50% - 40px); } .odznak.tecka { min-width: 16px; width: 16px; height: 16px; padding: 0; background: #35c274; border: 2px solid var(--inkoust); }
+/* bílá lišta jako zbytek ukazatelů; každá záložka má svou barvu (--k světlá dlaždice, --s sytá), vybraná se vysune nahoru.
+   --spod = okraj pod popisky (na iPhonu jen část místa pro spodní proužek) */
+#lista { --spod: max(9px, calc(env(safe-area-inset-bottom) - 15px)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 9px 8px var(--spod); flex: none; background: var(--bila); position: relative; box-shadow: 0 -2px 0 #d5dfee; }
+#lista button { --k: #ffe6bd; --s: #ffb52e; position: relative; border: 0; background: none; color: #55628c; font: 600 13.5px/1 var(--nadpis); padding: 0; display: grid; justify-items: center; align-content: start; gap: 7px; min-height: 64px; white-space: nowrap; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+#lista #zalKancl { --k: #d3eaff; --s: #58b4ff; } #lista #zalSml { --k: #e8dfff; --s: #a98bf5; } #lista #zalAtlas { --k: #d3f3c6; --s: #6fd06a; }
+#lista button::before { content: ""; position: absolute; top: 5px; left: 50%; width: 62px; height: 39px; margin-left: -31px; border-radius: 20px; background: var(--k); transition: background .18s, transform .24s cubic-bezier(.2,1.5,.5,1), box-shadow .18s; }
+#lista img { position: relative; width: 52px; height: 52px; margin: -5px 0 -3px; filter: drop-shadow(0 2px 1px rgba(41,56,107,.22)); transition: transform .24s cubic-bezier(.2,1.6,.5,1); }
+#lista button:active img { transform: scale(.9); } #lista button:active::before { transform: scale(.94); }
+#lista button[aria-selected=true] { color: var(--inkoust); } #lista button[aria-selected=true]::before { background: var(--s); transform: scale(1.1, 1.12); box-shadow: inset 0 -3px 0 rgba(41,56,107,.16); } #lista button[aria-selected=true] img { transform: translateY(-5px) scale(1.16); }
+#lista .odznak { top: -2px; right: calc(50% - 40px); box-shadow: 0 0 0 2.5px var(--bila); } #lista .tecka { min-width: 20px; width: 20px; height: 20px; padding: 0; background: #1f9d55; } #lista .tecka::before { content: ""; position: absolute; left: 6px; top: 7.500px; width: 6px; height: 6px; border: solid #fff; border-width: 2.5px 0 0 2.5px; border-radius: 1px; transform: rotate(45deg); }
+/* postup mapy a zbývající čas smlouvy */
+#lista .pruh { position: absolute; top: 36px; left: 50%; width: 46px; height: 7px; margin-left: -23px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1.5px rgba(41,56,107,.22); overflow: hidden; } #lista .pruh[hidden] { display: none; } #lista .pruh b { display: block; height: 100%; background: #1f9d55; transform-origin: 0 0; } #zalSml .pruh b { background: #8a63ee; }
 .obsah { padding: 14px 16px 22px; }
 .obsah h3 { margin: 22px 0 9px; font: 600 18px/1.2 var(--nadpis); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .obsah h3 span { font-size: 14.5px; color: var(--tlumeny); } .obsah h3.vyzva span { background: #d92f55; color: #fff; border-radius: 10px; padding: 3px 11px; }
@@ -286,7 +290,7 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
   aside { background: none; margin-top: -20px; }
   #list { position: absolute; left: 0; right: 0; bottom: calc(100% - 20px); height: var(--list); border-radius: 24px 24px 0 0; transition: transform .28s cubic-bezier(.2,.9,.3,1), visibility 0s; will-change: transform; }
   body.sbaleno #list { transform: translateY(100%); visibility: hidden; transition: transform .24s ease-in, visibility 0s .24s; } #list.tahne { transition: none !important; visibility: visible !important; }
-  #lista { background: var(--inkoust); position: relative; touch-action: none; border-radius: 22px 22px 0 0; padding-top: 11px; }
+  #lista { position: relative; touch-action: none; border-radius: 24px 24px 0 0; padding-top: 11px; box-shadow: 0 -3px 0 rgba(41,56,107,.13); }
   #obchod { padding-bottom: 20px; }
   #uchyt { display: grid; place-items: center; position: relative; flex: none; width: 100%; border: 0; background: none; padding: 0; height: 26px; touch-action: none; } #uchyt i { width: 52px; height: 6px; border-radius: 3px; background: #b4c3d8; }
   .metody { padding-top: 0; }
@@ -321,8 +325,8 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
   #list { position: absolute; top: 0; bottom: 0; right: 100%; width: var(--list); flex-direction: row; border-radius: 24px 0 0 24px; transition: transform .28s cubic-bezier(.2,.9,.3,1), visibility 0s; will-change: transform; }
   body.sbaleno #list { transform: translateX(100%); visibility: hidden; transition: transform .24s ease-in, visibility 0s .24s; } #list.tahne { transition: none !important; visibility: visible !important; }
   #uchyt { display: grid; place-items: center; flex: none; width: 24px; height: 100%; border: 0; background: none; padding: 0; touch-action: none; } #uchyt i { width: 6px; height: 52px; border-radius: 3px; background: #b4c3d8; }
-  #lista { position: relative; flex: 1; background: var(--inkoust); touch-action: none; grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr); padding: 6px max(0px, env(safe-area-inset-right) - 14px) max(6px, env(safe-area-inset-bottom)) 0; }
-  #lista button { min-height: 0; height: 58px; align-self: center; gap: 4px; font-size: 12px; } #lista button::before { width: 58px; height: 42px; margin-left: -29px; } #lista img { width: 46px; height: 46px; margin: -3px 0 -1px; } #lista .odznak { right: calc(50% - 34px); }
+  #lista { position: relative; flex: 1; touch-action: none; box-shadow: -3px 0 0 rgba(41,56,107,.13); grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr); padding: 6px max(0px, env(safe-area-inset-right) - 14px) max(6px, env(safe-area-inset-bottom)) 0; }
+  #lista button { min-height: 0; height: 58px; align-self: center; gap: 4px; font-size: 12px; } #lista button::before { width: 54px; height: 36px; margin-left: -27px; } #lista img { width: 46px; height: 46px; margin: -3px 0 -1px; } #lista button[aria-selected=true] img { transform: translateY(-3px) scale(1.1); } #lista .pruh { top: 32px; } #lista .odznak { right: calc(50% - 34px); }
   .metody { padding: 8px 6px 0 0; } .metody img { width: 42px; height: 42px; } .metody button { font-size: 12px; }
   .zahlavi { min-height: 96px; padding: 10px 112px 10px 14px; } .zahlavi > img { width: 108px; height: 108px; } .obsah { padding: 12px 14px 18px; } .obsah h3 { margin-top: 16px; }
   header { gap: 6px; } body:not(.sbaleno) header .udaj:not(.penize) { display: none; } .udaj { height: 38px; font-size: 15px; padding: 4px 11px 4px 4px; gap: 6px; } .udaj.penize { font-size: 17px; } .udaj svg { width: 27px; height: 27px; } .hlava-tl .kolo { width: 38px; height: 38px; } .udaj.pocetB, #souradnice { display: none; }
@@ -399,8 +403,8 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
   <nav id="lista" role="tablist">
     <button id="zalTymy" role="tab" aria-selected="true"><img alt="" data-o="ts"><span>Čety</span><em class="odznak" id="odznakC" hidden></em></button>
     <button id="zalKancl" role="tab" aria-selected="false"><img alt="" data-o="kancelar"><span>Kancelář</span><em class="odznak tecka" id="odznakK" hidden></em></button>
-    <button id="zalSml" role="tab" aria-selected="false"><img alt="" data-o="smlouva"><span id="smlS">Smlouvy</span><em class="odznak tecka" id="odznakS" hidden></em></button>
-    <button id="zalAtlas" role="tab" aria-selected="false"><img alt="" data-o="atlas"><span id="mapaS">Atlas</span><em class="odznak tecka" id="odznakA" hidden></em></button>
+    <button id="zalSml" role="tab" aria-selected="false"><img alt="" data-o="smlouva"><i class="pruh" id="smlP" hidden><b></b></i><span id="smlS">Smlouvy</span><em class="odznak tecka" id="odznakS" hidden></em></button>
+    <button id="zalAtlas" role="tab" aria-selected="false"><img alt="" data-o="atlas"><i class="pruh" id="mapaP"><b></b></i><span id="mapaS">Atlas</span><em class="odznak tecka" id="odznakA" hidden></em></button>
   </nav>
 </aside>
 
@@ -2651,6 +2655,7 @@ const uzky = innerWidth <= 440;
     const nove = FAKTA.filter(f => S.fakta[f.id] === 1).length; $('odznak').hidden = !nove; text($('odznak'), String(nove));
     const cb = cekajiciBody(); $('odznakC').hidden = !cb; text($('odznakC'), String(cb)); obnovVedeni();
     $('odznakK').hidden = !VYBAVENI.some(v => !v.potreba && !ma(v.id) && S.penize >= cenaVybaveni(v)); $('odznakS').hidden = !nabidka; text($('smlS'), smlouva ? Math.ceil(smlouva.zbyva) + ' s' : 'Smlouvy');
+    $('smlP').hidden = !smlouva; if (smlouva) $('smlP').firstChild.style.transform = `scaleX(${omez(smlouva.zbyva / smlouva.cas, 0, 1)})`; $('mapaP').firstChild.style.transform = `scaleX(${omez(S.zakSvet / cilSveta(), 0, 1)})`;
     $('odznakA').hidden = !(mapaHotova() || KANCL.some(k => kancl(k.id) < k.max && S.razitka >= cenaKancl(k))); text($('mapaS'), mapaHotova() ? 'Atlas hotov' : `Atlas ${Math.floor(S.zakSvet / cilSveta() * 100)} %`);
   },
 
