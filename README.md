@@ -10,6 +10,7 @@ Po dědovi zbyl hráči starý atlas s osmi bílými místy: vesnice, pevnost Jo
 - **Šest metod:** totálka ve dvou (geodet a figurant), one-man totálka (geodet sám), nivelace, GNSS, laserový skener a dron.
 - **Spodní lišta** má čtyři záložky: Čety, Kancelář, Smlouvy a Atlas. Zelené tlačítko znamená, že na nákup máš; šedé se plní a ukazuje, za jak dlouho našetříš.
 - **Metoda má jednu úroveň.** Každá zvedne cenu bodu o 12 % (cena roste 1,15× za úroveň) a každá pátá je milník: rychlejší měření, rychlejší chůze, nebo dvojnásobná cena.
+- **Postup jako v praxi:** každá zakázka začíná dvěma body měřické sítě. Totálka pak stojí na jednom z nich, centruje, orientuje se na druhý a na konci orientaci zkontroluje. Nivelace krokuje stejně dlouhé záměry.
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
 - **Smlouvy na čas** a **káva** odměňují aktivní hru.
 - **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
