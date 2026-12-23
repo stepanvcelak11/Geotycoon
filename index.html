@@ -643,6 +643,8 @@ const FAKTA = [
     text: 'Podrobné body se neměří jen tak odkudkoli. Nejdřív vznikne měřická síť: několik bodů s ověřenými souřadnicemi, zatlučených do země jako trubka, kolík nebo hřeb v asfaltu. Teprve z nich se měří všechno ostatní, od velkého k malému, aby se chyby nehromadily.' },
   { id: 'orientace', kdy: s => s.sit >= 12, napoveda: 'Založ dvanáct bodů měřické sítě', nazev: 'Kde má přístroj nulu',
     text: 'Totální stanice po postavení neví, kam se dívá. Proto se nejdřív zacílí na jiný známý bod a jeho směr se nastaví jako orientace. Na konci měření se cílení opakuje: když čtení nesedí, někdo do stativu strčil a měří se znovu.' },
+  { id: 'porad', kdy: s => s.sit >= 24, napoveda: 'Založ čtyřiadvacet bodů měřické sítě', nazev: 'Jak se měří v lese',
+    text: 'Totální stanice potřebuje na hranol přímý výhled, skrz strom ani křoví nezměří. V lese se proto postupuje polygonovým pořadem: z jednoho stanoviska se zaměří další, na které je vidět, přístroj se přenese a pokračuje se. Každé přestavení přidá malou chybu, a tak se pořad na konci připojí zase na známý bod, aby se dala vyrovnat.' },
   { id: 'kroky', kdy: s => s.porady >= 1, napoveda: 'Dokonči nivelační pořad', nazev: 'Proč nivelák počítá kroky',
     text: 'Vzdálenost od lati k přístroji se odkrokuje a stejný počet kroků se udělá i na druhou stranu. Při stejně dlouhých záměrách se vyruší zakřivení Země, vliv ovzduší i to, že záměrná přímka přístroje není dokonale vodorovná.' },
   { id: 'destnik', kdy: s => s.dest, napoveda: 'Počkej na první déšť', nazev: 'Deštník není pro geodeta',
@@ -1410,15 +1412,49 @@ function novaZakazka() {
   return null;
 }
 
+/* ---- Výhled: totálka ani skener nevidí skrz strom nebo dům ---- */
+const CLONA = { jehlic: 10.5, listnac: 11, kvetouci: 10, palma: 3.5 };   // jak široko strom zakrývá záměru
+/** Zmenšení stromu kvůli zakázkám: na staveništi se pokácí, těsně u měřeného bodu je jen nízké mlází. */
+function mlazi(t, zak) {
+  let c = 1; for (const z of zak) if (vzd(z.s, t) < z.polomer + 24) { if (z.stavba && vzd(z.s, t) < z.polomer + 6) return 0; for (const b of z.body) if (Math.abs(b.x - t.x) < 21 && b.y - t.y < 14 && b.y - t.y > -34) c = .3; }
+  return c;
+}
+/** Stromy a domy v okolí místa, které brání ve výhledu. */
+function prekazkyVyhledu(s, R, z) {
+  const zak = z && !zakazky.includes(z) ? [...zakazky, z] : zakazky, l = [];
+  for (const t of MAPA.stromy) if (vzd(t, s) < R + 14 && mlazi(t, zak) > .5) l.push({ x: t.x, y: t.y, r: CLONA[t.druh] * t.m });
+  for (const p of MAPA.prekazky) if (!p.voda && vzd(p, s) < R + p.r) l.push({ x: p.x, y: p.y, r: p.r * .75 });
+  return l;
+}
+/** Je z místa a vidět na místo b? */
+function vyhled(a, b, l) {
+  const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy || 1;
+  for (const q of l) { const t = omez(((q.x - a.x) * dx + (q.y - a.y) * dy) / d2, 0, 1), x = a.x + dx * t - q.x, y = a.y + dy * t - q.y; if (x * x + y * y < q.r * q.r) return false; }
+  return true;
+}
+/** Dá se tu postavit stativ? */
+const lzeStat = (p, z, l) => p.x > 34 && p.x < W - 34 && p.y > 44 && p.y < H - 34 && Math.abs(p.x - MAPA.rekaX(p.y)) > 28 && MAPA.stranaReky(p) === MAPA.stranaReky(z.s) && Math.abs(p.y - MAPA.cestaY(p.x)) > 24 &&
+  MAPA.zakaz.every(q => vzd(p, q) > q.r + 4) && MAPA.prekazky.every(q => vzd(p, q) > q.r + 8) && l.every(q => vzd(p, q) > q.r + 3) && !(z.stavba && vzd(p, z.s) < z.polomer + 14);
+/** Místa kolem zakázky, kde by mohl stát přístroj: na kružnicích a poblíž jednotlivých bodů. */
+function mistaStativu(z, l) {
+  const out = [], a0 = rnd(0, TAU), zkus = (s, d, n) => { for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n, p = { x: s.x + Math.cos(a) * d, y: s.y + Math.sin(a) * d }; if (lzeStat(p, z, l) && out.every(q => vzd(p, q) > 9)) out.push(p); } };
+  if (!z.stavba) { zkus(z.s, 0, 1); zkus(z.s, z.polomer * .3, 6); zkus(z.s, z.polomer * .62, 9); } zkus(z.s, z.polomer + 18, 14);
+  for (const b of z.body) if (!b.hotovo) { zkus(b, 27, 6); zkus(b, 44, 8); } return out;
+}
+
 /* ---- Měřická síť: dva pevné body vedle zakázky. Dokud nejsou zaměřené, podrobné body se měřit nedají. ---- */
 let cisloBodu = 4000;
 const sitHotova = z => z.sit.every(b => b.hotovo);
 /** Body, na kterých se právě dá pracovat: nejdřív síť, potom podrobné body. */
 const kPraci = z => sitHotova(z) ? z.body : z.sit;
 function navrhniSit(z) {
-  const lze = p => p.x > 34 && p.x < W - 34 && p.y > 44 && p.y < H - 34 && Math.abs(p.x - MAPA.rekaX(p.y)) > 28 && MAPA.stranaReky(p) === MAPA.stranaReky(z.s) && Math.abs(p.y - MAPA.cestaY(p.x)) > 24 &&
-    MAPA.zakaz.every(q => vzd(p, q) > q.r + 4) && MAPA.prekazky.every(q => vzd(p, q) > q.r + 8) && zakazky.every(q => q.hotova || vzd(p, q.s) > q.polomer + 5);
+  const l = prekazkyVyhledu(z.s, z.polomer + 40, z), lze = p => lzeStat(p, z, l) && zakazky.every(q => q.hotova || vzd(p, q.s) > q.polomer + 5);
   const a0 = rnd(0, TAU), body = [];
+  // dvojice, ze které je vidět na sebe navzájem a na co nejvíc podrobných bodů
+  const K = []; for (const d of [z.polomer + 15, z.polomer + 24, ...(z.stavba ? [] : [z.polomer * .45, z.polomer * .7])]) for (let i = 0; i < 12; i++) { const a = a0 + i * TAU / 12, p = { x: z.s.x + Math.cos(a) * d, y: z.s.y + Math.sin(a) * d }; if (lze(p)) K.push({ x: p.x, y: p.y, v: z.body.map(b => vyhled(p, b, l)) }); }
+  let nej = -1; for (let i = 0; i < K.length; i++) for (let j = 0; j < i; j++) if (vzd(K[i], K[j]) > z.polomer * .8) {
+    const n = (vyhled(K[i], K[j], l) ? 3 : 0) + z.body.filter((_, k) => K[i].v[k] || K[j].v[k]).length + (vzd(K[i], z.s) > z.polomer ? .3 : 0) + (vzd(K[j], z.s) > z.polomer ? .3 : 0) + Math.random() * .2; if (n > nej) { nej = n; body[0] = { x: K[i].x, y: K[i].y }; body[1] = { x: K[j].x, y: K[j].y }; }
+  }
   for (const d of [z.polomer + 15, z.polomer + 24, z.polomer * .45]) for (let i = 0; i < 18 && body.length < 2; i++) {
     const a = a0 + i * TAU / 18, p = { x: z.s.x + Math.cos(a) * d, y: z.s.y + Math.sin(a) * d };
     if (lze(p) && body.every(q => vzd(p, q) > z.polomer * .8)) body.push(p);
@@ -1549,7 +1585,7 @@ const PRISTROJ_KROKY = [
   ['sit', 'Síť', 'Rekognoskace', 'Četa obchází místo a hledá, kam dát body měřické sítě.', 'Ze sítě se pak měří všechno ostatní. Body musí být na pevné zemi, vidět na sebe a mít výhled na celou zakázku.', 'chuze'],
   ['sit2', 'Síť', 'Stabilizace bodu', 'Hřeb nebo kolík se zatluče do země a označí číslem.', 'Bod se nesmí pohnout, dokud práce neskončí. Vrací se k němu každé další měření.', 'hreb', 0, 'drep'],
   ['sit2', 'Síť', 'Zaměření bodu sítě', 'Souřadnice bodu se určí z okolních známých bodů, dnes nejčastěji pomocí GNSS.', 'Chyba v síti by se přenesla do všech bodů, které se z ní zaměří. Proto se měří nadvakrát.', 'druzice', 0, 'drep'],
-  ['presun', 'Přesun', 'Cesta na stanovisko', 'Geodet nese stativ s přístrojem k bodu sítě.', 'Místo, kde přístroj stojí, se jmenuje stanovisko. Musí mít známé souřadnice.', 'chuze'],
+  ['presun', 'Přesun', 'Cesta na stanovisko', 'Geodet nese stativ s přístrojem tam, odkud je vidět na body i na síť.', 'Místo, kde přístroj stojí, se jmenuje stanovisko. Vybírá se tak, aby na body nestínily stromy ani domy.', 'chuze'],
   ['stavi', 'Postavení', 'Rozložení stativu', 'Nohy se vysunou do výšky brady a stativ se rozkročí nad bodem. Hlava má být zhruba vodorovně.', 'Do dalekohledu se pak dá dívat bez ohýbání a urovnání jde rychle.', 'nohy', .4, 'sklon'],
   ['stavi', 'Postavení', 'Zašlápnutí nohou', 'Každá noha se zašlápne pevně do země.', 'Kdyby stativ během práce sedl jen o milimetry, posunula by se všechna měření.', 'nohy2', .2, 'slape'],
   ['stavi', 'Postavení', 'Nasazení přístroje', 'Totální stanice se vyndá z kufru a hned se přitáhne upínacím šroubem.', 'Přístroj za stovky tisíc se nepouští z ruky, dokud není přišroubovaný.', 'nasazeni', .25, 'ruce'],
@@ -1711,7 +1747,7 @@ class TymTotalka {
   vyberBod(od = this.chodec) {
     let nej = null, sk = Infinity;
     for (const b of this.zakazka.body) {
-      if (b.hotovo || b.kdo) continue;
+      if (b.hotovo || b.kdo || !this.vidi(b)) continue;
       const s = vzd(od, b) - (b.priorita ? 5000 : 0);
       if (s < sk) { sk = s; nej = b; }
     }
@@ -1726,18 +1762,29 @@ class TymTotalka {
     if (this.stav !== 'sit') f.krok(dt, v);
   }
   pustB() { if (this.cilB?.kdo === this) this.cilB.kdo = null; this.cilB = null; }
-  /** Stanoviskem je bod měřické sítě, na kterém ještě nikdo nestojí. Když jsou oba obsazené, volné stanovisko vedle. */
+  /** Kam se postavit: na bod sítě nebo volně tam, odkud je vidět nejvíc bodů i něco známého pro orientaci.
+      Když takové místo není, jde se k bodům polygonovým pořadem přes pomocná stanoviska. */
   mistoStanice(z) {
-    const b = z.sit.filter(b => !tymy.some(t => t !== this && t.misto && t.misto.bod === b && t.zakazka === z)).sort((a, c) => vzd(this.geodet, a) - vzd(this.geodet, c))[0];
-    if (b) return { x: b.x, y: b.y, bod: b };
-    const a0 = rnd(0, TAU);
-    for (let i = 0; i < 12; i++) {
-      const a = a0 + i * .7, d = z.druh.tvar === 'stavba' ? z.polomer + 26 : rnd(4, z.polomer * .25);
-      const p = { x: z.s.x + Math.cos(a) * d, y: z.s.y + Math.sin(a) * d };
-      if (p.x > 30 && p.x < W - 30 && p.y > 40 && p.y < H - 30 && Math.abs(p.x - MAPA.rekaX(p.y)) > 24 && MAPA.stranaReky(p) === MAPA.stranaReky(z.s)) return p;
+    const l = this.okoli = prekazkyVyhledu(z.s, z.polomer + 60, z), znama = [...z.sit, ...(z.stan ||= [])], cizi = tymy.filter(t => t !== this && t.zakazka === z && t.misto).map(t => t.misto);
+    const zbyva = z.body.filter(b => !b.hotovo && (!b.kdo || b.kdo === this)), volno = p => cizi.every(q => vzd(p, q) > 14);
+    const mista = [...znama.map(b => ({ x: b.x, y: b.y, bod: b })), ...mistaStativu(z, l).map(p => ({ x: p.x, y: p.y, bod: null }))].filter(volno);
+    const orient = p => znama.filter(b => b !== p.bod && vzd(b, p) > 12 && vyhled(p, b, l)).sort((a, b) => vzd(b, p) - vzd(a, p))[0]; // čím dál, tím přesnější směr
+    let nej = null, sk = -1e9;
+    for (const p of mista) { p.n = zbyva.filter(b => vyhled(p, b, l)).length; p.o = orient(p); if (p.n && p.o) { const q = p.n * 60 + (p.bod ? 45 : 0) - vzd(this.geodet, p) * .3; if (q > sk) { sk = q; nej = p; } } }
+    if (nej) return nej;
+    // polygonový pořad: nejkratší řada stanovisek, která na sebe navzájem vidí
+    const fronta = mista.filter(p => p.o), byl = new Set(fronta);
+    for (let i = 0; i < fronta.length; i++) {
+      const p = fronta[i]; if (p.n) { let q = p; while (q.pred) q = q.pred; q.porad = true; return q; }
+      if (!p.bod || p.pred) for (const q of mista) if (!byl.has(q) && !q.bod && vzd(p, q) > 16 && vyhled(p, q, l)) { byl.add(q); q.pred = p; fronta.push(q); }
     }
-    return { ...z.s };
+    // odnikud známého sem vidět není: souřadnice stanoviska se určí jinak, třeba družicemi
+    for (const p of mista) if (p.n && (!nej || p.n > nej.n)) nej = p; const cil = zbyva[0] || z.s;
+    if (nej) { const o = mista.filter(q => vzd(q, nej) > 16 && vyhled(nej, q, l)).sort((a, b) => vzd(b, nej) - vzd(a, nej))[0]; let k = null; if (o) z.stan.push(k = { x: o.x, y: o.y, cislo: ++cisloBodu, vek: .1 }); return { ...nej, o: k, druzice: true }; } // i orientační bod určí družice
+    return { x: cil.x + 13, y: cil.y + 9, bod: null, o: null, vse: true, druzice: true };
   }
+  /** Vidí přístroj ze svého stanoviska na bod? */
+  vidi(b) { return !this.misto || this.misto.vse || vyhled(this.misto, b, this.okoli); }
   uvolni() { if (this.cil && this.cil.kdo === this) this.cil.kdo = null; this.cil = null; this.zamereni = 0; if (this.kk === 'meri') this.kk = null; }
   naStanovisko() {
     const p = this.misto = this.mistoStanice(this.zakazka);
@@ -1745,7 +1792,7 @@ class TymTotalka {
     this.stav = 'presun';
   }
   /** Druhý bod sítě, na který se přístroj orientuje. */
-  get orientacni() { if (!this.zakazka) return this.stanice; const s = this.zakazka.sit; return s.find(b => b !== this.misto.bod && vzd(b, this.stanice) > 12) || s[0]; }
+  get orientacni() { if (!this.zakazka) return this.stanice; const s = this.zakazka.sit; return this.stanice?.o || s.find(b => b !== this.misto.bod && vzd(b, this.stanice) > 12) || s[0]; }
   otoc(k, dt, rychle) { const u = Math.atan2(k.y - this.stanice.y, k.x - this.stanice.x), du = Math.atan2(Math.sin(u - this.stanice.uhel), Math.cos(u - this.stanice.uhel)); this.stanice.uhel += du * Math.min(1, dt * rychle); return u; }
   figurantNapred(dt, v) { if (!this.figurant) return; if (!this.cil || this.cil.hotovo) this.dalsiCil(); if (this.cil) this.figurant.krok(dt, v); else this.figurant.jde = false; }
   dalsiCil() {
@@ -1783,7 +1830,8 @@ class TymTotalka {
         break;
       case 'orientace': {
         this.figurantNapred(dt, v); const o = this.orientacni; this.otoc(o, dt, 7); this.geodet.smer = o.x >= this.stanice.x ? 1 : -1;
-        if (prace(this, 'orientace', dt * m * METODY[this.m].cas, dt)) { napis(o.x, o.y, 'orientace', smernik(this.stanice, o), '#29386b', .8); this.stanice.hotova = true; this.stav = 'meri'; }
+        if (prace(this, 'orientace', dt * m * METODY[this.m].cas, dt)) { napis(o.x, o.y, 'orientace', smernik(this.stanice, o), '#29386b', .8); this.stanice.hotova = true; this.stav = 'meri';
+          const p = this.misto, z = this.zakazka; if (!p.bod) { p.bod = { x: p.x, y: p.y, cislo: ++cisloBodu, vek: .1 }; z.stan.push(p.bod); napis(p.x, p.y - 26, p.porad ? 'polygonový pořad' : 'pomocné stanovisko', 'bod ' + p.bod.cislo, '#29386b', .85); } }
         break;
       }
       case 'meri': {
@@ -1798,7 +1846,7 @@ class TymTotalka {
         this.stanice.uhel += du * Math.min(1, dt * (this.figurant ? 5 : 12));
         if (c !== this.geodet) this.geodet.smer = Math.cos(u) >= 0 ? 1 : -1;
         if (!c.krok(dt, v)) { // všesměrový hranol: body u cesty se změří za chůze
-          if (!this.figurant && ma('hranol')) for (const b of this.zakazka.body) if (!b.hotovo && b !== this.cil && (!b.kdo || b.kdo === this) && vzd(c, b) < 34) zamer(b, this.m, { tym: this, st: { x: this.stanice.x, y: this.stanice.y }, presnost: 'za chůze' });
+          if (!this.figurant && ma('hranol')) for (const b of this.zakazka.body) if (!b.hotovo && b !== this.cil && (!b.kdo || b.kdo === this) && vzd(c, b) < 34 && this.vidi(b)) zamer(b, this.m, { tym: this, st: { x: this.stanice.x, y: this.stanice.y }, presnost: 'za chůze' });
           break;
         }
         this.paprsek = true;
@@ -1811,7 +1859,7 @@ class TymTotalka {
       }
       case 'kontrola': { // na konci se znovu zacílí na orientační bod, jestli se přístroj nepohnul
         for (const o of this.lide) o.krok(dt, v); const o = this.orientacni; this.otoc(o, dt, 9);
-        if (prace(this, 'kontrola', dt * m * METODY[this.m].cas, dt)) { napis(o.x, o.y, 'orientace sedí', null, '#17864a', .75); this.zakazka.cetnost--; this.zakazka = null; this.stav = 'bali'; }
+        if (prace(this, 'kontrola', dt * m * METODY[this.m].cas, dt)) { napis(o.x, o.y, 'orientace sedí', null, '#17864a', .75); { const n = this.zakazka.body.filter(b => !b.hotovo && !b.kdo && !this.vidi(b)).length; if (n) napis(this.stanice.x, this.stanice.y - 26, 'odtud není vidět', `${n} ${tvarPoctu(n, 'bod', 'body', 'bodů')}, přestavuje se`, '#b4530a', .9); } this.zakazka.cetnost--; this.zakazka = null; this.stav = 'bali'; }
         break;
       }
       case 'bali': {
@@ -2080,6 +2128,13 @@ class TymSkener {
   }
   /** Stanoviska: u pozemku jedno uprostřed, u stavby dvě proti sobě. */
   naplanuj(z) {
+    const plan = this.zaklad(z), l = prekazkyVyhledu(z.s, z.polomer + 60, z), R = this.dosah * (z.lesni ? .65 : 1), videt = (p, b) => vzd(p, b) < R && vyhled(p, b, l);
+    // co z obvyklých stanovisek zakrývají stromy, dostane další stanovisko
+    let zb = z.body.filter(b => !b.hotovo), mista = null; const out = plan.filter(p => { const n = zb.length; if (!lzeStat(p, z, l)) return false; zb = zb.filter(b => !videt(p, b)); return zb.length < n; });
+    while (zb.length && out.length < 5) { mista ||= mistaStativu(z, l); let nej = null, n = 0; for (const p of mista) { const k = zb.filter(b => videt(p, b)).length; if (k > n) { n = k; nej = p; } } if (!nej) break; out.push(nej); zb = zb.filter(b => !videt(nej, b)); }
+    return out.length ? out : [{ x: zb[0].x + 13, y: zb[0].y + 9, vse: true }];
+  }
+  zaklad(z) {
     if (!z.stavba) return [{ x: z.s.x + rnd(-8, 8), y: z.s.y + rnd(-8, 8) }];
     const d = z.polomer + 24, lze = p => p.x > 30 && p.x < W - 30 && p.y > 40 && p.y < H - 30 && Math.abs(p.x - MAPA.rekaX(p.y)) > 24 && MAPA.stranaReky(p) === MAPA.stranaReky(z.s), a0 = rnd(0, TAU);
     for (let i = 0; i < 16; i++) { const a = a0 + i * .4, p = [0, Math.PI].map(o => ({ x: z.s.x + Math.cos(a + o) * d, y: z.s.y + Math.sin(a + o) * d })); if (p.every(lze)) return p.sort((q, w) => vzd(this.g, q) - vzd(this.g, w)); }
@@ -2088,6 +2143,7 @@ class TymSkener {
   /** Je bod z tohoto stanoviska vidět? U stavby jen přivrácená polovina, dokud zbývá druhé stanovisko. */
   vidi(b) {
     const st = this.stanice; if (b.hotovo || vzd(b, st) > this.dosah * (MAPA.les(b.x, b.y).d < 0 ? .65 : 1) && b.z !== this.zakazka) return false;
+    if (!st.vse && !vyhled(st, b, this.okoli)) return false;
     return !(b.z.stavba && this.plan.length && b.z === this.zakazka && vzd(b, st) > vzd(b, this.plan[0]) + 1);
   }
   update(dt) {
@@ -2106,7 +2162,7 @@ class TymSkener {
         break;
       case 'jde':
         if (this.zakazka.hotova) return this.konec();
-        if (g.krok(dt, v)) { this.stanice = this.misto; this.stav = 'stavi'; }
+        if (g.krok(dt, v)) { this.stanice = this.misto; this.okoli = prekazkyVyhledu(this.stanice, this.dosah + 20); this.stav = 'stavi'; }
         break;
       case 'stavi':
         if (prace(this, 'stavi', dt * m * METODY.sken.cas, dt)) { this.stav = 'skenuje'; this.mer = 0; this.uhel = this.od = rnd(0, TAU); }
@@ -2803,6 +2859,7 @@ let snimek = 0, castice = [];
 const OR = '#ff7a1f', ZL = '#ffe02b';
 /** Poloha pro kreslení: překážky (domy) postava plynule obejde. */
 function mimoDomy(p) {
+  for (const t of MAPA.stromy) { const dx = p.x - t.x, r = 8.5 * t.m; if (dx > r || dx < -r || t.z < .6) continue; const dy = p.y - t.y, d = Math.hypot(dx, dy); if (d < r && d > .01) { p = { x: t.x + dx / d * r, y: t.y + dy / d * r }; break; } } // stromy taky
   for (const o of MAPA.prekazky) { const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy); if (d < o.r) { const q = o.r / (d || 1); return d ? { x: o.x + dx * q, y: o.y + dy * q } : { x: o.x, y: o.y + o.r }; } } return p;
 }
 /** Pózy při práci: o kolik níž, předklon, ruce, levá a pravá noha. */
@@ -2918,6 +2975,8 @@ function kresliZakazku3D(z, plochy) {
     const h = b.priorita && !b.hotovo ? Math.abs(Math.sin(casHry * 5)) * 3 : 0;
     D('bodSite', kr(T(b.x, zem(b.x, b.y) + h, b.y), RY(.5), Sc(Math.max(.001, posta * .95 * odraz(b.vek / .45) * pryc * (1 + .4 * b.puls)))), b.hotovo ? '#e8364a' : b.priorita ? '#ff8a3d' : '#a3adc4', b.hotovo ? .25 : .1);
   }
+  // pomocná stanoviska: vyznačený kolík, na který se dá později orientovat
+  if (z.stan) for (const b of z.stan) { b.vek = Math.min(1, b.vek + snimek); const m = kr(T(b.x, zem(b.x, b.y), b.y), Sc(posta * .8 * odraz(b.vek / .45) * pryc)); D('kolik', m); D('hlavicka', m, '#e8364a', .25); }
   z.jas = mix(z.jas ?? +sitHotova(z), +sitHotova(z), 1 - Math.exp(-snimek * 6));
   for (const b of z.body) {
     if (b.vek < 0) continue; const s = posta * .95 * (.5 + .5 * z.jas) * odraz(b.vek / .45) * pryc * (1 + (b.hotovo ? .55 : .3) * b.puls), h = b.priorita && !b.hotovo ? Math.abs(Math.sin(casHry * 5)) * 3 : 0, m = kr(T(b.x, zem(b.x, b.y), b.y), Sc(Math.max(.001, s)));
@@ -2962,7 +3021,7 @@ function pripravSnimek() {
   // stromy: u bodů v lese se udělá místo, aby bylo vidět na měření
   const kolikaty = G.snimku = (G.snimku || 0) + 1 | 0; let poradi = 0;
   for (const t of MAPA.stromy) {
-    if (t.c === undefined || (poradi++ + kolikaty) % 8 === 0) { let c = 1; for (const z of zakazky) if (vzd(z.s, t) < z.polomer + 24) { if (z.stavba && vzd(z.s, t) < z.polomer + 6) c = 0; else for (const b of z.body) if (Math.abs(b.x - t.x) < 21 && b.y - t.y < 14 && b.y - t.y > -34) c = Math.min(c, .3); } t.c = c; }
+    if (t.c === undefined || (poradi++ + kolikaty) % 8 === 0) t.c = mlazi(t, zakazky);
     const c = t.c;
     t.z += (c - t.z) * (1 - Math.exp(-snimek * 4)); if (t.z < .02 || !vZaberu(t.x, teren(t.x, t.y), t.y, 95)) continue;
     const bv = MAPA.sv.barvy, b = t.druh === 'kvetouci' ? bv.kvetouci : t.druh === 'jehlic' ? bv.jehlic : bv.listnac;

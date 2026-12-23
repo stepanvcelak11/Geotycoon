@@ -73,6 +73,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Ceny a rychlosti:** objekty `METODY` a `VYBAVENI` v sekci 1, milníky `MILNIK` a `popisMilniku`.
 - **Nový nákup v panelu:** funkce `polozka()` (řádek) a `koupit()` (tlačítko s cenou).
 - **Nová zajímavost:** záznam v poli `FAKTA`.
+- **Výhled přes stromy:** funkce `vyhled()` a tabulka `CLONA`; stanovisko vybírá `mistoStanice()`.
 - **Nová metoda měření:** záznam v `METODY`, třída s metodou `update(dt)` v sekci 5, řádek v `TRIDY` a vykreslení v `pripravSnimek()`.
 - **Nové místo:** objekt v poli `SVETY` (řeka, cesta a jejich sklon `sikmo`, kopce, stupně `terasy`, voda `vody`, lesy, stavby, barvy, pravidlo `mod`, místní zakázka `mistni`). Památka je model v `POMNIKY`.
 - **Nový úkol:** řádek v `ukolySveta()`.
