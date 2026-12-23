@@ -67,6 +67,8 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - Klepnutí na šedý bod pomůže s měřením, klepnutí na četu otevře její kartu
 - **Panel:** jde schovat tahem za úchyt nebo klepnutím na otevřenou záložku (telefon na výšku dolů, na šířku, tablet a počítač doprava)
 - **Detailní režim:** četa, na kterou se díváš, pracuje pomaleji a předvede každý pohyb; ostatní jedou normálně (tabulky `DELKY` a `FAZE`, kreslení `pristrojDetail()`). Tažením se kolem ní obchází, dvěma prsty nebo kolečkem se přibližuje, křížek na kartě sledování ukončí
+- Ostatní čety sledované četě uhýbají (`uvolniMisto()`), krok jde zopakovat, pozastavit nebo přeskočit.
+- **Výkon:** v klidu na dotykových a slabších zařízeních 30 snímků za sekundu, s otevřeným oknem 15; pod panelem se nekreslí (`setriSnimky()`, `gl.scissor` v `kresli()`).
 - **Slabší zařízení:** hra začne podle zařízení a při trhání sama ubírá rozlišení a stíny (tabulka `KVALITA`); ručně to jde v Nastavení přepínačem „Úsporná grafika“
 
 ## Jak hru rozšířit
