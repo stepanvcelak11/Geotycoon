@@ -3804,7 +3804,7 @@ platno.addEventListener('pointermove', e => {
   if (prsty.size === 1) {
     if (!tazeno && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 7) return;
     tazeno = true; prelet = null; platno.classList.add('tahne');
-    if (otaci || sledovana) { rozhlizel = casHry; cilU = kamera.u -= (m.x - p.x) * .006; if (sledovana) kamera.skl = omez(kamera.skl + (m.y - p.y) * .004, -.42, .75); nastavKameru(); } // u sledované čety se prstem obchází kolem ní else posunKameru(p, m);
+    if (otaci || sledovana) { rozhlizel = casHry; cilU = kamera.u -= (m.x - p.x) * .006; if (sledovana) kamera.skl = omez(kamera.skl + (m.y - p.y) * .004, -.42, .75); nastavKameru(); } else posunKameru(p, m); // u sledované čety se tažením obchází kolem ní
     p.x = m.x; p.y = m.y;
   } else if (prsty.size === 2) {
     prelet = null;
