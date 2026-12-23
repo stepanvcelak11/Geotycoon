@@ -26,7 +26,7 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Přesnost:** každá zakázka má odchylku (`overPresnost`). Počítají se jen přesné zakázky, takže nepovedené začátky nevadí. Bronz je za hotovou mapu, stříbro a zlato za jejich počet (`MEDAILE`), a na mapy se dá vracet.
 - **Moje město:** trvalá mapa (`S.mesto`, `STAVBY_M`, `PARCELY`). Povolení nosí hotové zakázky ze všech map, každá stavba projde vytyčením, stavbou a zaměřením a dává trvalý bonus. Kreslí se stejně jako zakázka na dny.
 - **Zvláštní profese:** každá mapa má jednu četu, která jinde není (`MISTNI`, 15 map; budova, tunel, koleje a důl mají svou vlastní).
-- **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
+- **Razítka** se utrácejí v Kanceláři v části Výhody.
 - Každé místo má vlastní terén, místní druh zakázky a pravidlo, které mění výhodnost metod.
 - **Dron s pilotem:** pilot dron donese, zkontroluje, pustí, sleduje ho z ovladače, po přistání ho sbalí a jde dál.
 - **Učení pohledem:** každá metoda pracuje podle skutečných kroků z terénu. U sledované čety karta ukazuje, co se právě dělá, proč, co je vidět na přístroji a živá čísla ze souřadnic.
@@ -100,6 +100,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 ## Jak hru rozšířit
 
 - **Ceny a rychlosti:** objekty `METODY` a `VYBAVENI` v sekci 1, milníky `MILNIK` a `popisMilniku`.
+- **Stavba panelu:** přehled → podrobnosti. `listPrehled()` má řádek na obor s nákupem, `listMetoda()` části Vylepšení, Čety a Technika, `listCety()` části Dovednosti, Práce a Kariéra. Části přepíná `casti()`, vybraná je v `UI.cast`; vysvětlivky k rozbalení dělá `vic()`.
 - **Nový nákup v panelu:** funkce `polozka()` (řádek) a `koupit()` (tlačítko s cenou).
 - **Nová zajímavost:** záznam v poli `FAKTA`.
 - **Výhled přes stromy:** funkce `vyhled()` a tabulka `CLONA`; stanovisko vybírá `mistoStanice()`.
