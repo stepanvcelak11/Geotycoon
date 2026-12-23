@@ -78,6 +78,8 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Kancelář po měření:** spisy v `S.spisy` nosí `prinesSpis()` z hotových zakázek, druhy úkolů jsou v `SPISY` (každý má `hraj(o, r, q)`), okno otevírá `otevriSpis()`
 - **Zvuky z terénu:** `hlidejTeren()` řídí vrstvy (vítr, déšť, stroj, dron) podle blízkosti kamery `slyset()`, zvuk ke kroku výkladu je v `ZVUK_KROKU`
 - **Slovníček:** `SLOVNIK`, `sPojmy()` udělá odborná slova v textu klepací, seznam je v Deníku
+- **Nádraží:** `vnitrek.typ = 'nadrazi'`, četa `TymKoleje`: hleda → jde → priprava → (jede → meri)× → podbij → kontrola; řezy v `rezy` nesou rozchod, posun a převýšení, podbíječka jede podle `ps`
+- **Důl:** `vnitrek.typ = 'dul'`, řez okrajem ostrova (model `dulRez`), patra po 84 pod povrchem; četa `TymUvnitr` s vlastními cestami v `VNITREK.dul`, svisle ji vozí klec (`o.klec` = cílová výška). U okraje se pohled sám skloní (`nastavKameru`)
 - **Finišer:** `TymFinis` (stavy hleda, jde, priprava, poklada, konec), kreslí ho `kresliFinis()`, auta stavbu objíždějí přes `objizdka()`; pět totálek: vedoucí dvojice, nachystaná dvojice vepředu a kontrolní vzadu (`kon`), každá strana má svého pomocníka v `pomoc` (`misto(x, b)`, −1 vlevo, 1 vpravo), dvojici, která právě navádí, vrací `vede`, řídicí box je model `box3d`
 - **Nácvik („Vyzkoušej si to“):** stav drží `cv`, úkony čekají v `prace()` přes `cvPrace()`, ovládání určuje `UKONY`, otázky `ROZHODNUTI`, kreslí `kresliCvic()`, hodnotí `cvKonec()`
 - **Měření uvnitř:** místo má `vnitrek` (`dum` nebo `tunel`), četa `TymUvnitr`, cesty a měřené body `VNITREK`; postavy uvnitř mají výšku `h` a kreslí se přes `sPatrem()`, patra nad sledovanou četou odklápí `kresliVnitrek()`
