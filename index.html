@@ -469,6 +469,7 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
   <div class="dtelo">
     <label class="nast"><span>Zvuky<small>Tiché pípnutí při zaměření bodu</small></span><input type="checkbox" id="nZvuk"></label>
     <label class="nast"><span>Živá krajina<small>Střídání dne, vítr, auta a konfety. Vypnutí šetří baterii.</small></span><input type="checkbox" id="nEfekty"></label>
+    <label class="nast"><span>Úsporná grafika<small>Hrubší obraz a stíny pro slabší zařízení. Hra je pak plynulejší.</small></span><input type="checkbox" id="nUspora"></label>
     <div class="nast"><span>Instalace na plochu<small id="instText"></small></span><button class="tl" id="btnInst" hidden>Instalovat</button></div>
     <div class="nast"><span>Začít znovu<small>Smaže peníze, čety, atlas i deník</small></span><button class="tl pozor" id="btnReset">Smazat postup</button></div>
     <p id="statistiky"></p>
@@ -991,7 +992,7 @@ function novyStav() {
     razitka: 0, kancl: {},                      // prestiž: razítka a trvalá vylepšení
     cety: Object.fromEntries(Object.keys(METODY).map(m => [m, []])), pribeh: false,
     prijemIdle: 0, cas: Date.now(),
-    nastaveni: { vyklad: true, sami: false, nakup: false, zvuk: false, efekty: !matchMedia('(prefers-reduced-motion: reduce)').matches },
+    nastaveni: { vyklad: true, uspora: false, sami: false, nakup: false, zvuk: false, efekty: !matchMedia('(prefers-reduced-motion: reduce)').matches },
   };
 }
 let S = novyStav(), uvod = true;                 // uvod = zobrazuje se úvodní obrazovka
@@ -2514,9 +2515,9 @@ const model = m => MODELY[m] || (TVARY[m] ||= BARVY_VYBAVY[m] ? prebarvi(m) : tv
 /* ---- 6c. Shadery a dávky ------------------------------------------------ */
 const SVETLO_DEN = (() => { const v = [-.5, .82, .42], l = Math.hypot(...v); return v.map(q => q / l); })();
 const GLSL_SVETLO = `
-uniform highp sampler2DShadow uStin; uniform vec3 uSvetlo; uniform vec3 uOko; uniform float uCas; uniform vec3 uOpar; uniform vec2 uPocasi; uniform vec3 uDen;
+uniform highp sampler2DShadow uStin; uniform vec3 uSvetlo; uniform vec3 uOko; uniform float uCas; uniform vec3 uOpar; uniform vec2 uPocasi; uniform vec3 uDen; uniform float uKval;
 float stin(vec4 s, float nl){ vec3 p = s.xyz * .5 + .5; if (any(greaterThan(abs(p - .5), vec3(.499)))) return 1.; p.z -= .0011 + .0016 * (1. - nl);
-  float t = 1. / float(textureSize(uStin, 0).x), a = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += texture(uStin, vec3(p.xy + vec2(i, j) * t * 1.15, p.z)); return a / 9.; }
+  float t = 1. / float(textureSize(uStin, 0).x), a = 0.; if (uKval > 0.) { for (int i = 0; i < 4; i++) a += texture(uStin, vec3(p.xy + (vec2(i & 1, i >> 1) - .5) * t * 1.5, p.z)); return a * .25; } for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += texture(uStin, vec3(p.xy + vec2(i, j) * t * 1.15, p.z)); return a / 9.; }
 float mraky(vec2 p){ p = p * .0042 + vec2(uCas * .012, uCas * .004); float v = sin(p.x * 1.7 + sin(p.y * 1.3)) + sin(p.y * 2.1 + 1.3 * sin(p.x * .9 + 2.)); return 1. - .16 * smoothstep(.75, 1.35, v); }
 /* Kreslené světlo: měkký přechod mezi teplým sluncem a modrofialovým stínem */
 vec3 osvetli(vec3 c, vec3 n, float s, vec3 w){ float d = dot(n, uSvetlo), k = smoothstep(-.12, .55, d) * mix(.12, 1., s) * mraky(w.xz);
@@ -2573,7 +2574,7 @@ void main(){ float jas = 1. - smoothstep(.1, .6, uPocasi.x); vec3 c = mix(uOpar,
   c = mix(c, mix(vec3(.60, .68, .78), vec3(.80, .85, .90), 1. - v.y) * mix(vec3(1.), vec3(.40, .45, .68), uDen.y), max(uPocasi.x, 0.) * .75); c = mix(c, uOpar, uPocasi.y * .5); o = vec4(c, 1.); }`;
 
 let G = null;                       // vše, co žije na grafické kartě
-const STIN_R = 2048, KUS = 16;      // rozlišení stínů, čísel na jeden kus
+let STIN_R = 2048; const KUS = 16;  // rozlišení stínů, čísel na jeden kus
 function program(vs, fs) {
   const p = gl.createProgram();
   for (const [t, z] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, z); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
@@ -2585,6 +2586,7 @@ function program(vs, fs) {
 class Davka {
   constructor(model, o = {}) {
     this.n = model.length / 13; this.o = { stin: true, obrys: true, vitr: 0, ...o }; this.ks = 0; this.data = new Float32Array(KUS * 8);
+    let q = 0; for (let i = 0; i < model.length; i += 13) q = Math.max(q, model[i] ** 2 + model[i + 1] ** 2 + model[i + 2] ** 2); this.r = Math.sqrt(q); // poloměr pro ořez
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     this.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, model, gl.STATIC_DRAW);
     [[0, 3, 0], [1, 3, 12], [2, 3, 24], [3, 4, 36]].forEach(([l, k, of]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 52, of); });
@@ -2597,12 +2599,31 @@ class Davka {
     const o = this.ks++ * KUS, d = this.data; for (let i = 0; i < 12; i++) d[o + i] = m[i]; d[o + 12] = b[0]; d[o + 13] = b[1]; d[o + 14] = b[2]; d[o + 15] = zar;
   }
   nahraj(stat) { gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, this.ks * KUS), stat ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW); }
+  /** Nehybná dávka: na kartu pošle jen kusy, které jsou v záběru. */
+  vyber(dal) {
+    this.vse ||= this.data.slice(0, this.ks * KUS); const a = this.vse, n = a.length, d = this.data, o = kamera.oko, jen = this.o.drobne && dal < 1e8 ? dal * dal : 0; let k = 0;
+    for (let i = 0; i < n; i += KUS) {
+      const x = a[i + 3], h = a[i + 7], y = a[i + 11]; if (jen && (x - o[0]) ** 2 + (h - o[1]) ** 2 + (y - o[2]) ** 2 > jen) continue;
+      if (!vZaberu(x, h, y, this.r * meritko(a, i) + 40, this.o.stin)) continue; if (k !== i || d !== a) for (let j = 0; j < KUS; j++) d[k + j] = a[i + j]; k += KUS;
+    }
+    this.ks = k / KUS; if (this.ks) this.nahraj(true);
+  }
   smaz() { gl.deleteVertexArray(this.vao); gl.deleteBuffer(this.vb); gl.deleteBuffer(this.buf); }
   kresli() { if (!this.ks) return; gl.bindVertexArray(this.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, this.n, this.ks); }
 }
+/* Čtyři boční stěny záběru; co leží mimo ně, se vůbec nekreslí. */
+const STENY = new Float32Array(16);
+function spoctiSteny(P) { for (let i = 0; i < 4; i++) { const r = i >> 1, z = i & 1 ? -1 : 1, a = P[3] + z * P[r], b = P[7] + z * P[4 + r], c = P[11] + z * P[8 + r], l = Math.hypot(a, b, c); STENY.set([a / l, b / l, c / l, (P[15] + z * P[12 + r]) / l], i * 4); } }
+/** Je koule o poloměru r v záběru? Počítá se i se stínem, který věc vrhá směrem od slunce. */
+function vZaberu(x, h, y, r, stin = true) {
+  const q = stin ? 2.4 * r / SVETLO[1] : 0;
+  for (let i = 0; i < 16; i += 4) { const a = STENY[i], b = STENY[i + 1], c = STENY[i + 2]; if (a * x + b * h + c * y + STENY[i + 3] + Math.max(0, -q * (a * SVETLO[0] + b * SVETLO[1] + c * SVETLO[2])) < -r - 25) return false; }
+  return true;
+}
+const meritko = (m, o = 0) => Math.sqrt(Math.max(m[o] ** 2 + m[o + 4] ** 2 + m[o + 8] ** 2, m[o + 1] ** 2 + m[o + 5] ** 2 + m[o + 9] ** 2, m[o + 2] ** 2 + m[o + 6] ** 2 + m[o + 10] ** 2));
 const BILA = [1, 1, 1];
 /** Přidá pohyblivý kus do aktuálního snímku. */
-const D = (typ, m, barva, zar) => (G.dyn[typ] ||= new Davka(model(typ))).pridej(m, barva ? bar(barva) : BILA, zar);
+const D = (typ, m, barva, zar) => { const d = G.dyn[typ] ||= new Davka(model(typ)); if (vZaberu(m[3], m[7], m[11], d.r * meritko(m), d.o.stin)) d.pridej(m, barva ? bar(barva) : BILA, zar); };
 function sit(vrcholy, kroky, indexy) { // obecná síť s pevnými atributy
   const v = gl.createVertexArray(); gl.bindVertexArray(v); const b = [gl.createBuffer()]; gl.bindBuffer(gl.ARRAY_BUFFER, b[0]); gl.bufferData(gl.ARRAY_BUFFER, vrcholy, gl.STATIC_DRAW);
   const kr_ = kroky.reduce((a, b) => a + b) * 4; let of = 0; kroky.forEach((k, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, k, gl.FLOAT, false, kr_, of); of += k * 4; });
@@ -2614,7 +2635,7 @@ const smazSit = q => { gl.deleteVertexArray(q.v); q.b.forEach(b => gl.deleteBuff
 
 /* ---- 6d. Kamera ------------------------------------------------------------ */
 const FOV = 1 / Math.tan(34 * Math.PI / 360);
-const kamera = { zakryto: 0, zakrytoX: 0, karta: 0, kartaX: 0, x: W * .4, y: H * .5, d: 1200, u: 0, sirka: 1, vyska: 1, dpr: 1, n: 0, oko: [0, 0, 0], PV: null };
+const kamera = { zakryto: 0, zakrytoX: 0, karta: 0, kartaX: 0, x: W * .4, y: H * .5, d: 1200, u: 0, sirka: 1, vyska: 1, dpr: 1, dprP: 1, n: 0, oko: [0, 0, 0], PV: null };
 const posta = 1.1;                   // velikost postav a značek vůči krajině (stálá při každém přiblížení)
 const maxOdstup = () => omez(W * .62 * FOV / Math.min(1.6, kamera.sirka / kamera.vyska), 1500, 3400);
 function omezKameru() { const k = kamera; k.d = omez(k.d, 230, maxOdstup()); 
@@ -2669,8 +2690,8 @@ function zoomuj(q, sx = (kamera.sirka - kamera.zakrytoX) / 2, sy = (kamera.vyska
 }
 function zmenVelikost() {
   const r = document.getElementById('mapa').getBoundingClientRect(), k = kamera; if (!r.width || !r.height) return;
-  const poprve = k.sirka === 1; k.sirka = r.width; k.vyska = r.height; k.dpr = Math.min(kvalita ? 1.2 : 2, devicePixelRatio || 1);
-  for (const c of [platno, popisky]) { c.width = Math.round(r.width * k.dpr); c.height = Math.round(r.height * k.dpr); }
+  const poprve = k.sirka === 1; k.sirka = r.width; k.vyska = r.height; k.dpr = Math.min(2, devicePixelRatio || 1, Math.max(.8, Math.sqrt(KVALITA[kvalita].px * 1e6 / (r.width * r.height)))); k.dprP = Math.min(kvalita ? 1.5 : 2, devicePixelRatio || 1); // popisky zůstávají ostré
+  for (const [c, q] of [[platno, k.dpr], [popisky, k.dprP]]) { c.width = Math.round(r.width * q); c.height = Math.round(r.height * q); }
   if (poprve) k.d = maxOdstup() * (k.sirka < k.vyska * 1.1 ? .52 : .62);
   omezKameru(); kresli(0);
 }
@@ -2680,7 +2701,7 @@ function postavGL() {
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   G = { kus: program(VS_KUS, FS_KUS), hloubka: program(VS_KUS, FS_STIN), teren: program(VS_TEREN, FS_TEREN), plocha: program(VS_PLOCHA, FS_PLOCHA), voda: program(VS_PLOCHA, FS_VODA), obloha: program(VS_OBLOHA, FS_OBLOHA), prazdne: gl.createVertexArray(), dyn: {}, stat: [] };
   // stínová mapa
-  G.stin = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, G.stin); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, STIN_R, STIN_R);
+  G.stin = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, G.stin); velikostStinu();
   for (const [a, b] of [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
   G.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, G.stin, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   // plochy, které se mění každý snímek (záhony zakázek, pásy dronů)
@@ -2693,7 +2714,7 @@ function postavGL() {
 }
 /** Krajina současného světa: terén, textura, voda a kulisy. Při cestě na další místo se postaví znovu. */
 function postavKrajinu() {
-  if (G.terenSit) { for (const q of [G.terenSit, G.vodaSit]) smazSit(q); gl.deleteTexture(G.tex); for (const d of G.stat) d.smaz(); G.stat = []; }
+  if (G.terenSit) { for (const q of [G.terenSit, G.vodaSit]) smazSit(q); gl.deleteTexture(G.tex); for (const d of G.stat) d.smaz(); G.stat = []; } G.vyrez = null; G.sv = null;
   // terén
   const n = (NX + 1) * (NY + 1), v = new Float32Array(n * 6), ix = new Uint32Array(NX * NY * 6);
   for (let j = 0, k = 0; j <= NY; j++) for (let i = 0; i <= NX; i++, k += 6) {
@@ -2725,7 +2746,7 @@ function postavKrajinu() {
 const TEPLA = [1, .72, .34];
 function postavKulisy() {
   MAPA.svetla = [];
-  const r = nahoda(11), sv = MAPA.sv, bv = sv.barvy, stat = {}, nast = { trs: { obrys: false, stin: false, vitr: 9 }, kvet: { obrys: false, stin: false, vitr: 6 }, obili: { obrys: false, stin: false, vitr: 3 }, plot: { obrys: false }, ker: { vitr: 1 } }; for (const m of ['listnac', 'jehlic', 'palma', 'kaktus', 'cypris', 'bambus', 'sakura']) nast[m] = { ...nast[m], strom: true };
+  const r = nahoda(11), sv = MAPA.sv, bv = sv.barvy, stat = {}, nast = { trs: { obrys: false, stin: false, drobne: true, vitr: 9 }, kvet: { obrys: false, stin: false, drobne: true, vitr: 6 }, obili: { obrys: false, stin: false, vitr: 3 }, plot: { obrys: false }, ker: { vitr: 1 } }; for (const m of ['listnac', 'jehlic', 'palma', 'kaktus', 'cypris', 'bambus', 'sakura']) nast[m] = { ...nast[m], strom: true };
   const K = (m, mat, b) => { (stat[m] ||= new Davka(model(m), nast[m])).pridej(mat, b ? bar(b) : BILA); };
   const poloz = (m, x, y, b, s = 1, u = r() * TAU) => K(m, kr(T(x, teren(x, y), y), RY(u), Sc(s)), b);
   const volno = (x, y) => Math.abs(x - MAPA.rekaX(y)) > 31 && Math.abs(y - MAPA.cestaY(x)) > 24 && !vPoli(x, y) && MAPA.zakaz.every(p => Math.hypot(p.x - x, p.y - y) > p.r) && MAPA.prekazky.every(p => Math.hypot(p.x - x, p.y - y) > p.r);
@@ -2939,9 +2960,11 @@ function kresliKancelar() {
 function pripravSnimek() {
   const plochy = [], e = S.nastaveni.efekty; G.paprsky = [];
   // stromy: u bodů v lese se udělá místo, aby bylo vidět na měření
+  const kolikaty = G.snimku = (G.snimku || 0) + 1 | 0; let poradi = 0;
   for (const t of MAPA.stromy) {
-    let c = 1; for (const z of zakazky) if (vzd(z.s, t) < z.polomer + 24) { if (z.stavba && vzd(z.s, t) < z.polomer + 6) c = 0; else for (const b of z.body) if (Math.abs(b.x - t.x) < 21 && b.y - t.y < 14 && b.y - t.y > -34) c = Math.min(c, .3); }
-    t.z += (c - t.z) * (1 - Math.exp(-snimek * 4)); if (t.z < .02) continue;
+    if (t.c === undefined || (poradi++ + kolikaty) % 8 === 0) { let c = 1; for (const z of zakazky) if (vzd(z.s, t) < z.polomer + 24) { if (z.stavba && vzd(z.s, t) < z.polomer + 6) c = 0; else for (const b of z.body) if (Math.abs(b.x - t.x) < 21 && b.y - t.y < 14 && b.y - t.y > -34) c = Math.min(c, .3); } t.c = c; }
+    const c = t.c;
+    t.z += (c - t.z) * (1 - Math.exp(-snimek * 4)); if (t.z < .02 || !vZaberu(t.x, teren(t.x, t.y), t.y, 95)) continue;
     const bv = MAPA.sv.barvy, b = t.druh === 'kvetouci' ? bv.kvetouci : t.druh === 'jehlic' ? bv.jehlic : bv.listnac;
     D(t.druh === 'kvetouci' ? 'listnac' : t.druh, kr(T(t.x, teren(t.x, t.y) - 1, t.y), RY(t.u), Sc(t.m * t.z)), b[t.o * b.length | 0]);
   }
@@ -3115,32 +3138,39 @@ function nastavSpolecne(p, PV, SV, oko) {
   const b = MAPA.sv.barvy; if (u.uOpar) gl.uniform3fv(u.uOpar, barvaOblohy(1).map((q, i) => mix(q, [.78, .83, .89][i] * mix(1, [.42, .46, .68][i], doba.noc), Math.max(0, pocasi.zataz) * .7))); if (u.uObl1) gl.uniform3fv(u.uObl1, barvaOblohy(0)); if (u.uVrsek) gl.uniform3fv(u.uVrsek, b.vrsek); if (u.uVoda1) { gl.uniform3fv(u.uVoda1, bar(b.voda[0])); gl.uniform3fv(u.uVoda2, bar(b.voda[1])); } if (u.uPomer) gl.uniform2f(u.uPomer, kamera.sirka / kamera.vyska, 1);
   if (u.uDen) gl.uniform3f(u.uDen, doba.zlata, doba.noc, doba.svetla);
   if (u.uPocasi) gl.uniform2f(u.uPocasi, pocasi.zataz, pocasi.mlha);
-  if (u.uTex) gl.uniform1i(u.uTex, 1);
+  if (u.uTex) gl.uniform1i(u.uTex, 1); if (u.uKval) gl.uniform1f(u.uKval, kvalita);
 }
 const kouk = [0, 0, 0];
 function vykresliDavky(p, davky, obrys) { for (const d of davky) { if (!d.ks) continue; if (p.u.uVitr) gl.uniform1f(p.u.uVitr, S.nastaveni.efekty ? d.o.vitr : 0); if (p.u.uStrom) gl.uniform1f(p.u.uStrom, d.o.strom ? 1 : 0); if (obrys && !d.o.obrys) continue; d.kresli(); } }
 /** Vykreslí scénu z pohledu slunce do stínové mapy a vrátí její matici. */
+/** Paměť na stíny podle stupně kvality. */
+function velikostStinu() {
+  STIN_R = KVALITA[kvalita].stin; G.sv = null; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.stin); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, STIN_R, STIN_R, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+}
 function stinovyPruchod(davky, x, h, y, r) {
+  if (G.sv && ++G.svKolik < KVALITA[kvalita].krat) return G.sv; G.svKolik = 0;
   const e = 2 * r / STIN_R; x = Math.round(x / e) * e; y = Math.round(y / e) * e; // zarovnání na texel brání blikání stínů
   const SV = kr4(orto(r, 100, 3400), pohledNa([x + SVETLO[0] * 1700, h + SVETLO[1] * 1700, y + SVETLO[2] * 1700], [x, h, y]));
   gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.viewport(0, 0, STIN_R, STIN_R); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
-  nastavSpolecne(G.hloubka, SV, SV, [0, 0, 0]); if (G.hloubka.u.uObrys) gl.uniform1f(G.hloubka.u.uObrys, 0); vykresliDavky(G.hloubka, davky.filter(d => d.o.stin)); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return SV;
+  nastavSpolecne(G.hloubka, SV, SV, [0, 0, 0]); if (G.hloubka.u.uObrys) gl.uniform1f(G.hloubka.u.uObrys, 0); vykresliDavky(G.hloubka, davky.filter(d => d.o.stin)); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return G.sv = SV;
 }
-function kusy(davky, PV, SV, oko, obrys) {
+function kusy(davky, PV, SV, oko, obrys, sObrysem = true) {
   nastavSpolecne(G.kus, PV, SV, oko); { const c = sledovana && !uvod ? sledovana.g && sledovana.m === 'dron' ? sledovana.g : polohaTymu(sledovana) : null; if (c) { kouk[0] = c.x; kouk[1] = c.y; } kouk[2] += ((c ? 1 : 0) - kouk[2]) * (1 - Math.exp(-snimek * 6)); if (kouk[2] < .01) kouk[2] = 0; gl.uniform3fv(G.kus.u.uKouk, kouk); } gl.uniform1f(G.kus.u.uObrys, 0); vykresliDavky(G.kus, davky);
-  gl.cullFace(gl.FRONT); gl.uniform1f(G.kus.u.uObrys, obrys); vykresliDavky(G.kus, davky, true); gl.cullFace(gl.BACK);
+  if (!sObrysem) return; gl.cullFace(gl.FRONT); gl.uniform1f(G.kus.u.uObrys, obrys); vykresliDavky(G.kus, davky, true); gl.cullFace(gl.BACK);
 }
 function kresli(dt = 0) {
   const k = kamera; nastavKameru(); if (!G || gl.isContextLost()) return;
   snimek = Math.min(dt, .1); hodiny += snimek; nastavDobu(); if ((listaCas -= dt) <= 0) { listaCas = .7; obarviListu(); }
   if (frontaPortretu.size) nakresliPortret();
   for (const m in G.dyn) G.dyn[m].ks = 0;
+  spoctiSteny(k.PV); const Q = KVALITA[kvalita], vz = G.vyrez; // nehybné věci stačí přebrat, až když se záběr znatelně pohne
+  if (!vz || vz.d !== kvalita || Math.abs(vz.s - SVETLO[1]) > .015 || Math.hypot(vz.o[0] - k.oko[0], vz.o[1] - k.oko[1], vz.o[2] - k.oko[2]) > 14 || Math.abs(vz.u - k.u) > .015 || Math.abs(vz.n - k.n) > .02 || Math.abs(vz.a - k.sirka / k.vyska) > .01 || Math.abs(vz.z - k.zakryto - k.karta) > 20 || Math.abs(vz.zx - k.zakrytoX + k.kartaX) > 20) { for (const d of G.stat) d.vyber(Q.dal); G.vyrez = { d: kvalita, s: SVETLO[1], o: [...k.oko], u: k.u, n: k.n, a: k.sirka / k.vyska, z: k.zakryto + k.karta, zx: k.zakrytoX - k.kartaX }; }
   const plochy = pripravSnimek(), dyn = Object.values(G.dyn); for (const d of dyn) if (d.ks) d.nahraj();
   const davky = [...G.stat, ...dyn], SV = stinovyPruchod(davky, k.x, 20, k.y - k.d * .06, omez(k.d * .72, 240, 1080));
   gl.viewport(0, 0, platno.width, platno.height); gl.clearColor(.5, .8, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.stin);
+  kusy(davky, k.PV, SV, k.oko, (k.d < 900 ? .95 : .7) / (k.vyska * FOV * .5), k.d < Q.obrys);
   nastavSpolecne(G.teren, k.PV, SV, k.oko); gl.uniform2f(G.teren.u.uRozmer, W, H); gl.bindVertexArray(G.terenSit.v); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); gl.drawElements(gl.TRIANGLES, G.terenSit.n, gl.UNSIGNED_INT, 0); gl.disable(gl.POLYGON_OFFSET_FILL);
-  kusy(davky, k.PV, SV, k.oko, (k.d < 900 ? .95 : .7) / (k.vyska * k.dpr * FOV * .5) * k.dpr);
   gl.disable(gl.CULL_FACE); nastavSpolecne(G.voda, k.PV, SV, k.oko); gl.bindVertexArray(G.vodaSit.v); gl.drawArrays(gl.TRIANGLES, 0, G.vodaSit.n);
   nastavSpolecne(G.obloha, k.PV, SV, k.oko); gl.bindVertexArray(G.prazdne); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
   if (plochy.length) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); nastavSpolecne(G.plocha, k.PV, SV, k.oko); gl.bindVertexArray(G.plochyVao); gl.bindBuffer(gl.ARRAY_BUFFER, G.plochyBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(plochy), gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLES, 0, plochy.length / 7); gl.depthMask(true); gl.disable(gl.BLEND); }
@@ -3161,7 +3191,7 @@ function bublina(t, x, y, barva, pismo = '#ffffff', a = 1, sipka = true) {
 }
 /** Vrstva nad 3D scénou: laser, bubliny a vyskakující částky. */
 function kresliPopisky() {
-  const c = ctx, k = kamera; c.setTransform(k.dpr, 0, 0, k.dpr, 0, 0); c.clearRect(0, 0, k.sirka, k.vyska); bubliny = []; if (uvod) return;
+  const c = ctx, k = kamera; c.setTransform(k.dprP, 0, 0, k.dprP, 0, 0); c.clearRect(0, 0, k.sirka, k.vyska); bubliny = []; if (uvod) return;
   const m = omez(k.sirka / 700, .82, 1); // na telefonu menší písmo
   for (const [a, b, p, barva] of G.paprsky) {
     const A = naObraz(...a), B = naObraz(...b), f = barva || (p > .62 ? '#1fd268' : '#ff2f3f'), bl = S.nastaveni.efekty ? .65 + .35 * Math.sin(casHry * 30) : 1;
@@ -3274,6 +3304,7 @@ function nakresliPortret() {
 }
 /** Nakreslí jeden náhled do levého dolního rohu plátna. */
 function obrazek(f, R) {
+  STENY.fill(0); // tady se neořezává podle záběru krajiny
   for (const m in G.dyn) G.dyn[m].ks = 0; const v = f(D), d = Object.values(G.dyn).filter(q => q.ks); d.forEach(q => q.nahraj());
   const SV = new Float32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 1]), oko = [0, v + 34, 118], PV = kr4(perspektiva(4.3, 1, 20, 400), pohledNa(oko, [0, v, 0]));
   gl.viewport(0, 0, R, R); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); kusy(d, PV, SV, oko, .0032);
@@ -3294,8 +3325,30 @@ function udelejNahledy() {
   }
   for (const e of document.querySelectorAll('[data-o]')) e.src = obrazky[e.dataset.o]; UI.podpis = '';
 }
+/* Stupně kvality: 0 = plná, 3 = nejúspornější. Hra začne podle zařízení a při trhání sama ubere.
+   px = nejvíc milionů vykreslovaných bodů, stin = rozlišení stínů, krat = po kolika snímcích se stíny obnoví,
+   dal = od jaké dálky zmizí drobná tráva a květiny, obrys = do jakého odstupu kamery se kreslí obrysy. */
+const KVALITA = [
+  { px: 6, stin: 2048, krat: 1, dal: 1e9, obrys: 1e9 },
+  { px: 2.4, stin: 1536, krat: 2, dal: 2000, obrys: 1e9 },
+  { px: 1.5, stin: 1024, krat: 2, dal: 1300, obrys: 1700 },
+  { px: 1, stin: 1024, krat: 3, dal: 800, obrys: 900 },
+];
+const KLIC_KVALITY = 'topograf-kvalita';
+const velkyDotyk = () => matchMedia('(pointer: coarse)').matches && innerWidth * innerHeight > 6e5; // tablet: hodně bodů, slabší čip
+let kvalita = 0, kvalitaStop = false, minulyPrumer = 0, doKvality = 5;
+function vychoziKvalita() {
+  let k = velkyDotyk() ? 1 : 0; try { const q = JSON.parse(localStorage.getItem(KLIC_KVALITY)); if (q && Date.now() - q.kdy < 3 * 864e5) k = Math.max(k, omez(q.k | 0, 0, 3)); } catch { }
+  return S.nastaveni.uspora ? Math.max(2, k) : k;
+}
+function nastavKvalitu(n) { kvalita = omez(n, 0, 3); if (G) { velikostStinu(); G.vyrez = null; } zmenVelikost(); }
+/** Hlídá plynulost: když se hra trhá, ubere stupeň. Když to nepomůže (třeba úsporný režim telefonu drží 30 snímků), vrátí ho zpátky. */
+function hlidejPlynulost(dt) {
+  if (dt > 1 || document.hidden) return; prumer += (Math.min(dt, .25) - prumer) * .03; if ((doKvality -= dt) > 0) return;
+  if (minulyPrumer) { if (prumer > minulyPrumer * .92 && prumer < .037) { kvalitaStop = true; nastavKvalitu(kvalita - 1); minulyPrumer = 0; doKvality = 4; return; } minulyPrumer = 0; try { localStorage.setItem(KLIC_KVALITY, JSON.stringify({ k: kvalita, kdy: Date.now() })); } catch { } }
+  if (prumer > (kvalitaStop ? .042 : .023) && kvalita < 3) { minulyPrumer = prumer; nastavKvalitu(kvalita + 1); doKvality = 4; } else doKvality = 1;
+}
 /* Systém může grafickou paměť kdykoli uvolnit (typicky mobil na pozadí) – pak vše nahrajeme znovu. */
-let kvalita = 0;
 platno.addEventListener('webglcontextlost', e => { e.preventDefault(); G = null; });
 platno.addEventListener('webglcontextrestored', () => { postavGL(); zmenVelikost(); });
 
@@ -3375,7 +3428,7 @@ const uzky = innerWidth <= 440;
     this.obnov(); uloz();
   },
   otevriNastaveni() {
-    $('nZvuk').checked = S.nastaveni.zvuk; $('nEfekty').checked = S.nastaveni.efekty; this.instalace(); this.resetTl(false);
+    $('nZvuk').checked = S.nastaveni.zvuk; $('nEfekty').checked = S.nastaveni.efekty; $('nUspora').checked = S.nastaveni.uspora; this.instalace(); this.resetTl(false);
     $('statistiky').textContent = `Celkem vyděláno: ${fmtKc(S.vydelano)}\nDokončené zakázky: ${fmt(S.zakazky)}\nSplněné smlouvy: ${fmt(S.smlouvy)}\nOdevzdané mapy: ${S.svet}`;
     $('dlgNast').showModal();
   },
@@ -3522,6 +3575,7 @@ for (const z in ZALOZKY) $(ZALOZKY[z]).onclick = () => { const otevreno = $(ZALO
   lista.addEventListener('click', q => { if (tah) { q.stopPropagation(); tah = false; } }, true); }
 $('btnDenik').onclick = () => UI.otevriDenik(); $('btnNast').onclick = () => UI.otevriNastaveni();
 $('nZvuk').onchange = e => { S.nastaveni.zvuk = e.target.checked; if (e.target.checked) { zapniAudio(); zvuk(880); } uloz(); };
+$('nUspora').onchange = e => { S.nastaveni.uspora = e.target.checked; try { localStorage.removeItem(KLIC_KVALITY); } catch { } kvalitaStop = false; minulyPrumer = 0; doKvality = 4; nastavKvalitu(vychoziKvalita()); uloz(); };
 $('nEfekty').onchange = e => { S.nastaveni.efekty = e.target.checked; uloz(); };
 $('btnReset').onclick = () => {
   if (!$('btnReset').classList.contains('jiste')) return UI.resetTl(true);
@@ -4061,8 +4115,7 @@ function smycka(ted) {
   for (; dt > 0; dt -= .05) aktualizuj(Math.min(dt, .05)); // po malých krocích, ať se nic nepřeskočí
   sledujPanel(ted); pohniKamerou(Math.min(skutecne, .1));
   if (!uvod && kamera.u !== cilU) { kamera.u += (cilU - kamera.u) * (1 - Math.exp(-skutecne * 8)); if (Math.abs(cilU - kamera.u) < .002) kamera.u = cilU; }
-  // slabší zařízení: po několika sekundách trhání snížíme rozlišení
-  prumer += (skutecne - prumer) * .03; if (!kvalita && ted > 6000 && prumer > .036) { kvalita = 1; zmenVelikost(); }
+  hlidejPlynulost(skutecne);
   kresli(skutecne);
   kresliVyuku(); if (doUI <= 0) { doUI = .2; UI.obnov(); obnovVyuku(); }
   if (doUlozeni <= 0) { doUlozeni = KONF.ukladatPo; uloz(); }
@@ -4081,7 +4134,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 /* --- Start --- */
 pokracuje = nacti();
 postavSvet();
-if (gl) { postavGL(); udelejNahledy(); }
+kvalita = vychoziKvalita(); if (gl) { postavGL(); udelejNahledy(); }
 new ResizeObserver(zmenVelikost).observe($('mapa')); zmenVelikost();
 ukazSouradnice(kamera); UI.obnov(); obnovUvod(); document.fonts?.load("600 16px 'Baloo 2'", 'Kč').catch(() => {});
 if (pokracuje) dopocitej((Date.now() - S.cas) / 1000);

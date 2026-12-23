@@ -66,6 +66,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Dotyk:** jeden prst posouvá, dva prsty přibližují a otáčejí
 - Klepnutí na šedý bod pomůže s měřením, klepnutí na četu otevře její kartu
 - **Panel:** jde schovat tahem za úchyt nebo klepnutím na otevřenou záložku (telefon na výšku dolů, na šířku, tablet a počítač doprava)
+- **Slabší zařízení:** hra začne podle zařízení a při trhání sama ubírá rozlišení a stíny (tabulka `KVALITA`); ručně to jde v Nastavení přepínačem „Úsporná grafika“
 
 ## Jak hru rozšířit
 
