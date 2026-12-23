@@ -203,8 +203,12 @@ body.vyklad #akce { display: none; }
 #cvB.svisle { flex-direction: column; } #cvB.karty { display: grid; grid-template-columns: repeat(3, 1fr); } #cvB.karty button { padding: 6px; text-align: center; font-size: 13px; } #cvB.karty canvas { display: block; width: 100%; max-width: 92px; aspect-ratio: 1; border-radius: 11px; margin: 0 auto 4px; }
 #poU { margin: 0 0 8px; } #poH { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; counter-reset: k; } #poH li { counter-increment: k; background: #d8f3e1; color: #14633a; border-radius: 10px; padding: 4px 10px 4px 5px; font: 600 14px var(--nadpis); } #poH li::before { content: counter(k); display: inline-block; min-width: 19px; text-align: center; margin-right: 5px; background: var(--zelena); color: #fff; border-radius: 7px; }
 #poH.cely { display: grid; } #poH.cely li { font: 600 14px/1.35 var(--text); padding: 7px 12px 7px 7px; background: #fff; color: inherit; } #poH.cely b { font: 600 15.5px var(--nadpis); }
-#dlgPorada h2:focus, #dlgKviz h2:focus { outline: none; } #dlgPorada .dtelo { padding-top: 0; }
+#dlgPorada h2:focus, #dlgKviz h2:focus, #dlgSpis h2:focus, #dlgStavba h2:focus { outline: none; } #dlgPorada .dtelo { padding-top: 0; }
 #poZ { position: sticky; top: 0; z-index: 1; margin: 10px 0; } .mluvi { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 80px; padding: 9px 14px 9px 9px; border-radius: 20px; background: #fff; font-size: 15px; line-height: 1.4; box-shadow: 0 6px 14px -8px rgba(41,56,107,.35); } .mluvi img { width: 62px; height: 62px; border-radius: 16px; background: var(--b); } .mluvi.ano { background: #d8f3e1; } .mluvi.ne { background: #ffe1e2; } .mluvi b { font: 600 16px var(--nadpis); }
+.stul { display: grid; gap: 10px; margin-bottom: 6px; } .spis { display: grid; grid-template-columns: 44px 1fr; gap: 0 13px; align-items: center; border: 0; border-radius: 6px 18px 18px 18px; padding: 11px 15px; background: #fff3d6; box-shadow: 0 3px 0 #e3cf9f; text-align: left; } .spis:active { transform: translateY(2px); } .spis svg { grid-row: 1 / 3; width: 44px; height: 44px; } .spis b { font: 600 17px/1.2 var(--nadpis); } .spis span { font-size: 14px; color: var(--tlumeny); }
+.zakSp { margin: 0 0 8px; font-size: 14px; color: var(--tlumeny); } .zpravaS { margin: 0 0 10px; padding: 11px 14px; border-radius: 16px; background: #e3efff; line-height: 1.4; } .zpravaS.ne { background: #ffe1e2; } .zpravaS.ano { background: #d8f3e1; } #spisTelo .proc { line-height: 1.45; } #spisTelo .kup { width: 100%; margin-top: 4px; }
+.vykres { border-radius: 16px; background: #fff; margin-bottom: 10px; touch-action: manipulation; } .vykres svg { display: block; width: 100%; height: auto; max-height: 48vh; } .vykres text { font: 600 13px var(--nadpis); fill: #29386b; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 3px; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.volbyS { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 9px; } .volbyS button, .delky button { min-height: 50px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 #c2d3e6; font: 600 17px var(--nadpis); font-variant-numeric: tabular-nums; } .delky { display: grid; gap: 7px; } .delky button { min-height: 44px; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; padding: 0 12px; } .delky b { text-align: left; } #spisTelo .dobre { background: #bdeccb; } #spisTelo .spatne { background: #ffc9cc; } #spisTelo .delky button:disabled:not(.dobre) { opacity: .55; }
 .stavbaK { position: relative; overflow: hidden; display: grid; gap: 2px; width: 100%; margin: 0 0 14px; padding: 14px 16px 18px; border: 0; border-radius: 20px; background: #ffe9b8; box-shadow: 0 3px 0 #e6c987; text-align: left; font-size: 14.5px; } .stavbaK b { font: 600 18px/1.2 var(--nadpis); } .stavbaK i { position: absolute; left: 0; bottom: 0; height: 7px; background: #d9600f; }
 .dopis { margin: 0 0 12px; padding: 12px 15px; border-radius: 16px; background: #e3efff; line-height: 1.4; } .dopis b { display: block; font: 600 14px var(--nadpis); color: var(--tlumeny); } #stavbaTelo .kup { width: 100%; }
 .etapy { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: e; } .etapy li { counter-increment: e; position: relative; padding: 0 0 18px 46px; } .etapy li::before { content: counter(e); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #dbe5f2; font: 700 15px var(--nadpis); } .etapy li::after { content: ''; position: absolute; left: 15px; top: 36px; bottom: 4px; width: 3px; border-radius: 2px; background: #dbe5f2; } .etapy li:last-child::after { display: none; } .etapy li.hot::before { content: '✓'; background: #17864a; color: #fff; } .etapy li.ted::before { background: #d9600f; color: #fff; } .etapy h4 { margin: 0; padding-top: 5px; font: 600 17px/1.25 var(--nadpis); } .etapy summary { min-height: 32px; display: flex; align-items: center; cursor: pointer; font: 600 17px/1.25 var(--nadpis); } .etapy p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.4; } .etapy .proc { color: #17693d; } .etapy div { margin-top: 8px; padding: 9px 12px; border-radius: 13px; background: #f0f4fa; font-size: 14px; line-height: 1.4; } .etapy div b { display: block; font: 600 14.5px var(--nadpis); } .etapy div.ted { background: #ffe9b8; }
@@ -499,6 +503,11 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
   <div class="dtelo"><p id="poU"></p><ol id="poH"></ol><p id="poZ" role="status"></p><div id="poV"></div></div>
 </dialog>
 
+<dialog id="dlgSpis" class="maly" aria-labelledby="tSpis">
+  <div class="dhlava"><h2 id="tSpis" tabindex="-1" autofocus>Spis</h2><button class="kolo" data-zavri aria-label="Zavřít">×</button></div>
+  <div class="dtelo" id="spisTelo"></div>
+</dialog>
+
 <dialog id="dlgStavba" aria-labelledby="tStavba">
   <div class="dhlava"><h2 id="tStavba" tabindex="-1" autofocus>Velká stavba</h2><button class="kolo" data-zavri aria-label="Zavřít">×</button></div>
   <div class="dtelo" id="stavbaTelo"></div>
@@ -712,6 +721,8 @@ const jmenoStavby = () => JMENA_STAVEB[(S.mapa * 4 + (S.byl[S.mapa] || 0)) % JME
 /* Deník. `kdy` = podmínka odemčení, `napoveda` = text u zamčeného zápisu,
    `body` = milník počtu bodů (kreslí se podle něj ukazatel postupu). */
 const FAKTA = [
+  { id: 'spis', kdy: s => s.spisu > 0, napoveda: 'Zpracuj první spis v Kanceláři', nazev: 'Den venku, dva u počítače',
+    text: 'Měřením práce geodeta nekončí. Z přístroje se stáhnou data, zkontroluje se, jestli kontrolní měření sedí, vyrovná se síť a teprve potom se počítají souřadnice bodů. Z nich vznikne kresba, technická zpráva a seznam souřadnic. Výsledek ověří úředně oprávněný zeměměřický inženýr svým podpisem a razítkem.' },
   { id: 'etapy', kdy: s => s.stavba.e > 1 || s.staveb > 0, napoveda: 'Doměř dvě etapy velké stavby', nazev: 'Geodet je na stavbě první i poslední',
     text: 'Zaměří pozemek dřív, než projektant nakreslí první čáru. Potom se na stavbu vrací před každou velkou prací: vytyčí jámu, zkontroluje dno, vynese osy na každé patro. A když všichni ostatní odejdou, zaměří skutečné provedení. Na velké stavbě bývá geodet i několik let skoro denně.' },
   { id: 'bagr', kdy: s => s.stavba.e > 2 || s.staveb > 0, napoveda: 'Nech na velké stavbě vykopat jámu', nazev: 'Bagr, který ví, kde má lžíci',
@@ -1104,7 +1115,7 @@ function novyStav() {
     verze: 1, penize: 0, vydelano: 0, sit: 0, body: 0, zakazky: 0, porady: 0, klepnuti: 0,
     tymy, urovne, vybaveni: {}, fakta: {},      // fakta[id] = 1 odemčeno, 2 přečteno
     trig: false, float: false, dest: false, videl: {}, kroky: {}, kviz: {}, porada: {}, cvic: {}, prihody: 0, ruc: 0, smlouvy: 0,
-    svet: 0, stavba: { svet: -1, e: 0, stavi: false, p: 0 }, staveb: 0, klid: 1, zakSvet: 0, smlSvet: 0, ukol: 0,   // postup na současném ostrově
+    svet: 0, stavba: { svet: -1, e: 0, stavi: false, p: 0 }, staveb: 0, spisy: [], spisu: 0, klid: 1, zakSvet: 0, smlSvet: 0, ukol: 0,   // postup na současném ostrově
     mapa: 0, byl: {},
     razitka: 0, kancl: {},                      // prestiž: razítka a trvalá vylepšení
     cety: Object.fromEntries(Object.keys(METODY).map(m => [m, []])), pribeh: false,
@@ -1690,9 +1701,18 @@ function dokonci(z, rucne) {
   vydelej(bonus, rucne);
   napis(z.s.x, z.s.y - 14, '+' + fmtKc(bonus), z.urgent ? 'stihnuto!' : 'hotovo!', '#d9480f', 1.3);
   vyprskni(z.s.x, z.s.y, KONFETY, z.urgent ? 60 : 30, 62);
-  if (z.velka) etapaZmerena(z);
+  prinesSpis(z); if (z.velka) etapaZmerena(z);
   if (S.zakSvet === cilSveta()) UI.hlaska('Mapa je hotová!', 'Odevzdej ji a vydej se na další místo.', () => UI.otevriAtlas());
   zvuk(1240);
+}
+/** Hotová zakázka občas přinese do kanceláře spis; etapa velké stavby vždycky. */
+let doSpisu = 20;
+const SPIS_ETAPY = ['kresba', 'sit', 'kubatura', 'odchylky', 'odchylky', 'odchylky', 'kresba', 'vymera'];
+function prinesSpis(z) {
+  if (S.zakazky < 3 || S.spisy.length >= 5 || !z.velka && (doSpisu > 0 || S.spisy.length >= 3)) return; doSpisu = 100;
+  const t = z.velka ? SPIS_ETAPY[S.stavba.e] : z.stavba ? ['odchylky', 'kresba', 'sit'][Math.random() * 3 | 0] : ['vymera', 'kresba', 'sit', 'vymera'][Math.random() * 4 | 0];
+  S.spisy.push({ t, n: z.velka ? `${jmenoStavby()}: ${z.druh.nazev.toLowerCase()}` : z.druh.nazev, s: Math.random() * 1e9 | 0, kc: Math.round(z.vydelek * 1.5) });
+  if (!S.spisu && S.spisy.length === 1) UI.hlaska('Na stole leží první spis', 'Čety doměřily, teď data zpracuj v Kanceláři.', () => prepni('kancl'));
 }
 /** Řídí velkou stavbu: měření → stavbaři → další měření. */
 function ridStavbu(dt) {
@@ -1722,6 +1742,7 @@ function napis(x, y, t, pod, barva = '#17864a', vel = 1) {
   texty.push({ x, y, t, pod: texty.length > 12 ? null : pod, barva, vel, vek: 0 });
 }
 function aktualizujZakazky(dt) {
+  doSpisu -= dt;
   for (const z of zakazky) {
     z.vek += dt;
     if (z.urgent && !z.hotova && (z.lhuta -= dt) <= 0) z.urgent = false;
@@ -4410,7 +4431,7 @@ const UI = {
 const uzky = innerWidth <= 440;
     text($('hPenize'), uzky ? fmt(S.penize) : fmtKc(S.penize)); text($('hPrijem'), uzky ? fmt(prijem) + '/s' : fmtKc(prijem) + '/s'); text($('hBody'), fmt(S.body));
     // co mění strukturu panelu; čísla se obnovují sama
-    const z = this.zalozka, podpis = z + JSON.stringify([S.tymy, S.vybaveni, S.svet, z === 'tymy' && [S.nastaveni.sami, uroven(this.metoda) >= SAMO_OD, this.metoda, tymy.indexOf(this.ceta), uroven(this.metoda) >= UR_MAX, tymy.map(t => [t.c.ur, t.c.k, t.c.z, t.c.p, t.c.sp])], z === 'smlouvy' && [nabidka, smlouva?.od, smlouvyOdemcene(), S.stavba.svet === S.svet, S.stavba.e], z === 'atlas' && [S.razitka, S.kancl, Math.floor(S.zakSvet / cilSveta() * 100), razitkaZaMapu()]]);
+    const z = this.zalozka, podpis = z + JSON.stringify([S.tymy, S.vybaveni, S.svet, z === 'tymy' && [S.nastaveni.sami, uroven(this.metoda) >= SAMO_OD, this.metoda, tymy.indexOf(this.ceta), uroven(this.metoda) >= UR_MAX, tymy.map(t => [t.c.ur, t.c.k, t.c.z, t.c.p, t.c.sp])], z === 'smlouvy' && [nabidka, smlouva?.od, smlouvyOdemcene(), S.stavba.svet === S.svet, S.stavba.e], z === 'kancl' && S.spisy.map(q => q.s), z === 'atlas' && [S.razitka, S.kancl, Math.floor(S.zakSvet / cilSveta() * 100), razitkaZaMapu()]]);
     if (document.body.classList.contains('sbaleno') && naMobilu()) { if (!$('list').classList.contains('tahne')) return this.znacky(); } // zavřený panel není třeba obnovovat
     if (podpis !== this.podpis || vynut === 'vse') {
       this.podpis = podpis; const fokus = document.activeElement && $('obchod').contains(document.activeElement);
@@ -4423,7 +4444,7 @@ const uzky = innerWidth <= 440;
   znacky() {
     const nove = FAKTA.filter(f => S.fakta[f.id] === 1).length; $('odznak').hidden = !nove; text($('odznak'), String(nove));
     const cb = cekajiciBody(); $('odznakC').hidden = !cb; text($('odznakC'), String(cb)); obnovVedeni();
-    $('odznakK').hidden = !VYBAVENI.some(v => !v.potreba && !ma(v.id) && S.penize >= cenaVybaveni(v)); $('odznakS').hidden = !nabidka; text($('smlS'), smlouva ? Math.ceil(smlouva.zbyva) + ' s' : 'Smlouvy');
+    $('odznakK').hidden = !S.spisy.length && !VYBAVENI.some(v => !v.potreba && !ma(v.id) && S.penize >= cenaVybaveni(v)); $('odznakS').hidden = !nabidka; text($('smlS'), smlouva ? Math.ceil(smlouva.zbyva) + ' s' : 'Smlouvy');
     $('smlP').hidden = !smlouva; if (smlouva) $('smlP').firstChild.style.transform = `scaleX(${omez(smlouva.zbyva / smlouva.cas, 0, 1)})`; $('mapaP').firstChild.style.transform = `scaleX(${omez(S.zakSvet / cilSveta(), 0, 1)})`;
     $('odznakA').hidden = !(mapaHotova() || KANCL.some(k => kancl(k.id) < k.max && S.razitka >= cenaKancl(k))); text($('mapaS'), mapaHotova() ? 'Atlas hotov' : `Atlas ${Math.floor(S.zakSvet / cilSveta() * 100)} %`);
   },
@@ -5359,10 +5380,120 @@ function listCety(o, t) {
 function listKancelar(o) {
   const spol = VYBAVENI.filter(v => !v.potreba).sort((a, b) => ma(a.id) - ma(b.id) || a.cena - b.cena);
   zahlavi(o, { barva: '#ffbf5e', obraz: 'kancelar', nazev: 'Kancelář', pod: `<span>Kup jednou, pomáhá všem četám.</span><b>${spol.filter(v => ma(v.id)).length} z ${spol.length}</b>` });
-  const w = prvek(o, 'div', 'obsah'); spol.forEach((v, i) => { if (ma(v.id) && !(i && ma(spol[i - 1].id))) prvek(w, 'h3', '', 'Už máš'); kartaVybaveni(w, v); });
+  const w = prvek(o, 'div', 'obsah'); prvek(w, 'h3', '', 'Na stole');
+  if (!S.spisy.length) prvek(w, 'p', 'drobne', S.spisu ? 'Všechno je zpracované. Další spis přinesou čety z hotové zakázky.' : 'Spisy sem nosí čety z hotových zakázek. Spočítáš je, nakreslíš a odevzdáš.');
+  else { const d = prvek(w, 'div', 'stul'); S.spisy.forEach(q => { const b = prvek(d, 'button', 'spis ' + q.t, `<svg viewBox="0 0 44 44" aria-hidden="true">${SPISY[q.t].ik}</svg><b>${SPISY[q.t].nazev}</b><span></span>`); text(b.lastChild, q.n); b.onclick = () => otevriSpis(q); }); }
+  prvek(w, 'h3', '', 'Vybavení'); spol.forEach((v, i) => { if (ma(v.id) && !(i && ma(spol[i - 1].id))) prvek(w, 'h3', '', 'Už máš'); kartaVybaveni(w, v); });
   prvek(w, 'p', 'drobne', 'Přístroje pro jednotlivé metody najdeš v Četách.');
 }
 
+/* --- Kancelář po měření: spisy ---------------------------------------------------
+   Každý druh spisu má `hraj(o, r, q)`: `o` = kam se kreslí, `r` = náhoda ze semínka, `q` = { rekni, chyba, konec }. */
+const mm = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), des = (v, n = 2) => v.toFixed(n).replace('.', ',').replace('-', '−');
+/** Výběr z možností; první je správná, u ostatních je důvod, proč ne. */
+function volbySpisu(o, r, q, moznosti, dobre) {
+  const d = prvek(o, 'div', 'volbyS'); moznosti.map((m, i) => ({ m, i, k: r() })).sort((a, b) => a.k - b.k).forEach(({ m, i }) => {
+    const b = prvek(d, 'button', '', m[0]); b.dataset.ok = i ? '' : '1';
+    b.onclick = () => { b.disabled = true; if (i) { b.classList.add('spatne'); q.chyba(m[1]); } else { b.classList.add('dobre'); for (const x of d.children) x.disabled = true; zvuk(990); dobre(); } };
+  }); return d;
+}
+const vykres = (o, w, h, popis) => { const d = prvek(o, 'div', 'vykres', `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${popis}"></svg>`); return d.firstChild; };
+/** Kóta: čára s popisem uprostřed. */
+const kota = (x1, y1, x2, y2, t, dx = 0, dy = 0) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#5b6483" stroke-width="1.6"/><text x="${(x1 + x2) / 2 + dx}" y="${(y1 + y2) / 2 + dy}" text-anchor="middle">${t}</text>`;
+const SPISY = {
+  kresba: {
+    nazev: 'Kresba podle kódů', ik: '<path d="M8 34 18 12l16 8-6 14z" fill="none" stroke="#29386b" stroke-width="3"/><g fill="#d9600f"><circle cx="8" cy="34" r="4"/><circle cx="18" cy="12" r="4"/><circle cx="34" cy="20" r="4"/><circle cx="28" cy="34" r="4"/></g>',
+    proc: 'V terénu dostane každý bod číslo a kód, třeba plot nebo dům. Když se kódy píšou poctivě, kresba vznikne skoro sama. Bez nich se v kanceláři jen hádá, co s čím spojit.',
+    hraj(o, r, q) {
+      const C = { dům: '#d9600f', plot: '#17693d', cesta: '#5b6483', příkop: '#1f63c9' }, zrc = r() > .5, posun = r() * 10;
+      const cary = [{ k: 'dům', uz: true, b: [[112, 90], [210, 84], [216, 136], [163, 140], [161, 186], [113, 188]] }, { k: 'plot', b: [[34, 36], [150, 28], [286, 34], [302, 128]] }, { k: r() > .5 ? 'cesta' : 'příkop', b: [[28, 222], [130, 226], [226, 214], [312, 222]] }];
+      for (const c of cary) { c.b = c.b.map(([x, y]) => ({ x: Math.round((zrc ? 340 - x : x) + r() * 8 - 4), y: Math.round(y + posun + r() * 8 - 4) })); if (r() > .5) c.b.reverse(); c.n = 0; }
+      for (let n = 0, zb = cary; zb.length; zb = cary.filter(c => c.n < c.b.length)) { const c = zb[r() * zb.length | 0]; for (let i = 0; i < 2 && c.n < c.b.length; i++) c.b[c.n++].c = ++n; } // měří se na přeskáčku
+      let ic = 0, ib = 0; const s = vykres(o, 340, 250, 'Zaměřené body s čísly a kódy');
+      const kresli = () => {
+        s.innerHTML = cary.slice(0, ic + 1).map((c, i) => { const hot = i < ic, l = hot ? c.b : c.b.slice(0, ib); return l.length < 2 ? '' : `<${hot && c.uz ? 'polygon' : 'polyline'} points="${l.map(p => p.x + ',' + p.y).join(' ')}" fill="${hot && c.uz ? '#ffe3c9' : 'none'}" stroke="${C[c.k]}" stroke-width="3.4" stroke-linejoin="round"${c.k === 'cesta' ? ' stroke-dasharray="9 5"' : ''}/>`; }).join('')
+          + cary.map((c, i) => c.b.map((p, j) => { const hot = i < ic || i === ic && j < ib; return `<g class="bodS" data-i="${i}" data-j="${j}"><circle cx="${p.x}" cy="${p.y}" r="21" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="6.5" fill="${hot ? C[c.k] : '#fff'}" stroke="#29386b" stroke-width="2.4"/><text x="${p.x}" y="${p.y - 12}" text-anchor="middle">${p.c} ${c.k}</text></g>`; }).join('')).join('');
+        const c = cary[ic]; if (c) q.rekni(ib ? `<b>${c.k}</b>: pokračuj bodem s dalším vyšším číslem.` : `Spoj body s kódem <b>${c.k}</b>. Začni nejnižším číslem.`);
+      };
+      s.onclick = e => {
+        if (ic >= cary.length) return; const v = s.getBoundingClientRect(), x = (e.clientX - v.left) / v.width * 340, y = (e.clientY - v.top) / v.height * 250; let nej = null, sk = 26;
+        cary.forEach((c, i) => c.b.forEach((p, j) => { const d = Math.hypot(p.x - x, p.y - y); if (d < sk) { sk = d; nej = [i, j]; } })); if (!nej || nej[0] < ic || nej[0] === ic && nej[1] < ib) return;
+        if (nej[0] !== ic) return q.chyba(`Bod ${cary[nej[0]].b[nej[1]].c} má kód ${cary[nej[0]].k}. Teď spojuješ ${cary[ic].k}.`); if (nej[1] !== ib) return q.chyba(`Přeskočil by se bod ${cary[ic].b[ib].c}. Čára by vedla jinudy než ve skutečnosti.`);
+        zvuk(620 + ib * 60); if (++ib === cary[ic].b.length) { ic++; ib = 0; } kresli(); if (ic === cary.length) q.konec('Kresba sedí. Dům se uzavřel a plot i cesta vedou, kudy mají.');
+      }; kresli();
+    },
+  },
+  sit: {
+    nazev: 'Vyrovnání sítě', ik: '<path d="M8 34 22 9l14 25zM8 34l21-13" fill="none" stroke="#29386b" stroke-width="3" stroke-linejoin="round"/><g fill="#2f7df6"><circle cx="8" cy="34" r="4.5"/><circle cx="22" cy="9" r="4.5"/><circle cx="36" cy="34" r="4.5"/></g>',
+    proc: 'Každé měření má malou náhodnou chybu. Proto se měří víc, než je nutné, a vyrovnání ty rozdíly rozdělí. Hrubou chybu ale rozdělit nesmíš, ta by pokazila všechny body. Musí se najít a změřit znovu.',
+    hraj(o, r, q) {
+      const n = r() > .5 ? 5 : 4, P = Array.from({ length: n }, (_, i) => { const a = -1.9 + i / n * TAU + r() * .4, d = 78 + r() * 18; return { x: 170 + Math.cos(a) * d * 1.32, y: 112 + Math.sin(a) * d * .92 }; }), str = P.map((p, i) => [i, (i + 1) % n]); str.push([0, 2]);
+      const spat = r() * str.length | 0, D = str.map(([a, b], i) => { const tam = 60 + r() * 120, e = i === spat ? (r() > .5 ? 1 : -1) * (31 + r() * 60 | 0) : (r() * 7 | 0) - 3; return { tam, zpet: tam + e / 1000, e }; });
+      const s = vykres(o, 340, 224, 'Nákres sítě'), kresli = kde => { s.innerHTML = str.map(([a, b], i) => `<path d="M${P[a].x} ${P[a].y}L${P[b].x} ${P[b].y}" stroke="${i === kde ? '#c92a3b' : '#2f7df6'}" stroke-width="${i === kde ? 5 : 3}"/>`).join('') + P.map((p, i) => `<path d="M${p.x} ${p.y - 9}l9 15h-18z" fill="#fff" stroke="#29386b" stroke-width="2.4"/><text x="${p.x + (p.x > 170 ? 25 : -25)}" y="${p.y + 5}" text-anchor="middle">${401 + i}</text>`).join(''); }; kresli(-1);
+      q.rekni('Každá délka se měřila <b>tam a zpět</b>. Dvojice se smí lišit nejvýš o 5 mm. Najdi tu, kterou je potřeba změřit znovu.');
+      const t = prvek(o, 'div', 'delky'); D.forEach((d, i) => { const b = prvek(t, 'button', '', `<b>${401 + str[i][0]}–${401 + str[i][1]}</b><span>${des(d.tam, 3)}</span><span>${des(d.zpet, 3)}</span>`); b.dataset.ok = i === spat ? '1' : ''; b.onclick = () => {
+        if (i !== spat) { b.disabled = true; return q.chyba(`Tady je rozdíl jen ${Math.abs(d.e)} mm, to je v pořádku.`); }
+        kresli(i); zvuk(990); for (const x of t.children) x.disabled = true; b.classList.add('dobre'); druha();
+      }; });
+      const druha = () => {
+        const kus = (r() > .5 ? 1 : -1) * (2 + (r() * 3 | 0)), u = kus * n, teo = (n - 2) * 200; t.remove();
+        q.rekni(`Rozdíl byl ${Math.abs(D[spat].e)} mm, délka se přeměří. Teď úhly: v ${n}úhelníku mají dát dohromady <b>${teo} gon</b>, naměřeno je <b>${des(teo + u / 1000, 3)} gon</b>. Jakou opravu dostane každý z ${n} úhlů?`);
+        volbySpisu(o, r, q, [[`${mm(-kus)} mgon`], [`${mm(kus)} mgon`, 'Pozor na znaménko. Oprava jde proti chybě, jinak by se zdvojnásobila.'], [`${mm(-u)} mgon`, `To je celý uzávěr. Musí se rozdělit mezi ${n} úhlů.`]], () => q.konec(`Uzávěr ${mm(u)} mgon se rozdělil rovným dílem. Úhly teď dají přesně ${teo} gon.`));
+      };
+    },
+  },
+  odchylky: {
+    nazev: 'Kontrola odchylek', ik: '<rect x="8" y="8" width="28" height="28" rx="3" fill="none" stroke="#29386b" stroke-width="3"/><circle cx="22" cy="22" r="7" fill="#ffd043"/><path d="M22 22l9-9" stroke="#c92a3b" stroke-width="3.5"/>',
+    proc: 'Geodet neříká, jestli je stavba dobrá. Říká, o kolik se liší od projektu, a porovná to s tolerancí. Znaménko ukazuje směr. Mínus osmnáct je stejně velká odchylka jako plus osmnáct.',
+    hraj(o, r, q) {
+      const T = [10, 15, 20][r() * 3 | 0], n = 12, V = Array.from({ length: n }, () => (r() > .5 ? 1 : -1) * (r() * (T - 1) | 0)), kolik = 2 + (r() * 2 | 0), poradi = V.map((_, i) => ({ i, k: r() })).sort((a, b) => a.k - b.k).map(q => q.i);
+      for (let i = 0; i < kolik; i++) V[poradi[i]] = (i % 2 ? 1 : -1) * (T + 1 + (r() * 7 | 0)); V[poradi[kolik]] = T; V[poradi[kolik + 1]] = -T; const vyb = new Set();
+      const s = vykres(o, 340, 236, 'Půdorys se sloupy a jejich odchylkami'), kresli = () => { s.innerHTML = [0, 1, 2, 3].map(i => `<path d="M${50 + i * 80} 14V226" stroke="#b9c6dc" stroke-width="1.6" stroke-dasharray="10 4 2 4"/><text x="${50 + i * 80 + 9}" y="14">${'ABCD'[i]}</text>`).join('') + [0, 1, 2].map(j => `<path d="M14 ${52 + j * 72}H326" stroke="#b9c6dc" stroke-width="1.6" stroke-dasharray="10 4 2 4"/><text x="10" y="${48 + j * 72}">${j + 1}</text>`).join('') + V.map((v, i) => { const x = 50 + i % 4 * 80, y = 52 + (i / 4 | 0) * 72, a = vyb.has(i); return `<rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="3" fill="${a ? '#ff8d96' : '#dfe6f1'}" stroke="${a ? '#c92a3b' : '#29386b'}" stroke-width="2.4"/><text x="${x}" y="${y + 29}" text-anchor="middle" style="font-size:15px">${mm(v)}</text>`; }).join(''); }; kresli();
+      q.rekni(`Odchylky sloupů od osy jsou v milimetrech. Tolerance je <b>±${T} mm</b>. Označ všechny sloupy, které se do ní nevejdou.`);
+      s.onclick = e => { if (s.dataset.hotovo) return; const v = s.getBoundingClientRect(), x = (e.clientX - v.left) / v.width * 340, y = (e.clientY - v.top) / v.height * 236, i = Math.round((x - 50) / 80), j = Math.round((y - 58) / 72); if (i < 0 || i > 3 || j < 0 || j > 2) return; const k = j * 4 + i; vyb.has(k) ? vyb.delete(k) : vyb.add(k); zvuk(620); kresli(); };
+      const b = prvek(o, 'button', 'kup', 'Zkontrolovat'); b.onclick = () => {
+        const navic = [...vyb].filter(i => Math.abs(V[i]) <= T), chybi = V.filter((v, i) => Math.abs(v) > T && !vyb.has(i)).length;
+        if (navic.length) return q.chyba(`Sloup s odchylkou ${mm(V[navic[0]])} mm se do tolerance ±${T} mm ještě vejde.`); if (chybi) return q.chyba(`Ještě ${chybi === 1 ? 'jeden sloup chybí' : chybi + ' sloupy chybí'}. Dívej se na velikost, ne na znaménko.`);
+        s.dataset.hotovo = 1; b.remove(); q.konec(`${kolik} sloupy jdou do zprávy. Statik rozhodne, jestli se opraví.`);
+      };
+    },
+  },
+  vymera: {
+    nazev: 'Výměra pozemku', ik: '<path d="M7 9h30v14H23v13H7z" fill="#bfe8a8" stroke="#29386b" stroke-width="3" stroke-linejoin="round"/>',
+    proc: 'Pozemek se rozdělí na jednoduché obrazce a jejich plochy se sečtou. Počítač to dělá rovnou ze souřadnic, ale kontrola od oka se vyplatí. Prohozené dva body totiž dají nesmysl.',
+    hraj(o, r, q) {
+      const a = 24 + (r() * 9 | 0) * 2, b = 18 + (r() * 6 | 0) * 2, c = 8 + (r() * 4 | 0) * 2, d = 6 + (r() * 3 | 0) * 2, m = Math.min(236 / a, 156 / b), A = a * m, B = b * m, C = c * m, E = d * m, x = 56, y = 34, s = vykres(o, 340, 226, 'Pozemek ve tvaru L s délkami stran');
+      s.innerHTML = `<path d="M${x} ${y}h${A}v${B - E}h${-C}v${E}h${C - A}z" fill="#cdeeb9" stroke="#17693d" stroke-width="3.4" stroke-linejoin="round"/>` + kota(x, y - 10, x + A, y - 10, a + ' m', 0, -6) + kota(x - 10, y, x - 10, y + B, b + ' m', -22, 5) + kota(x + A - C, y + B - E - 9, x + A, y + B - E - 9, c + ' m', 0, -6) + kota(x + A - C + 10, y + B - E, x + A - C + 10, y + B, d + ' m', 22, 5);
+      q.rekni('Kolik metrů čtverečních má pozemek? Pomůže celý obdélník bez chybějícího rohu.'); const P = a * b - c * d;
+      volbySpisu(o, r, q, [[`${fmt(P)} m²`], [`${fmt(a * b)} m²`, `To je celý obdélník ${a} × ${b}. Chybí odečíst roh ${c} × ${d}.`], [`${fmt(a * b + c * d)} m²`, 'Roh se přičetl. Pozemek ale v tom místě není, takže se odečítá.'], [`${fmt((a + b) * 2)} m²`, 'To je obvod v metrech, ne plocha.']], () => q.konec(`${a} × ${b} − ${c} × ${d} = ${fmt(P)} m². Tohle číslo půjde do geometrického plánu.`));
+    },
+  },
+  kubatura: {
+    nazev: 'Objem výkopu', ik: '<path d="M4 14h8l5 18h12l5-18h6" fill="none" stroke="#29386b" stroke-width="3" stroke-linejoin="round"/><path d="M13 15h19l-4 15H17z" fill="#c98d56"/>',
+    proc: 'Kubatura se počítá z rozdílu dvou zaměření: jak terén vypadal předtím a jak vypadá teď. Platí se podle ní odvoz zeminy. Deset centimetrů chyby na velké jámě znamená několik nákladních aut navíc.',
+    hraj(o, r, q) {
+      const a = 20 + (r() * 5 | 0) * 5, b = 10 + (r() * 3 | 0) * 5, h = 2 + (r() * 4 | 0) * .5, e = .1 * (1 + (r() * 3 | 0)), H = [h - e, h + e, h + e, h - e], s = vykres(o, 340, 214, 'Půdorys jámy s hloubkami v rozích'); if (r() > .5) H.reverse(); if (r() > .5) [H[0], H[1]] = [H[1], H[0]];
+      s.innerHTML = `<rect x="58" y="36" width="224" height="140" fill="#dcae80" stroke="#8a5f3a" stroke-width="3.4"/><rect x="80" y="54" width="180" height="104" fill="#b98a5a"/>` + kota(58, 24, 282, 24, a + ' m', 0, -6) + kota(46, 36, 46, 176, b + ' m', -22, 5) + [[104, 84], [236, 84], [236, 146], [104, 146]].map(([x, y], i) => `<circle cx="${x}" cy="${y - 13}" r="4.5" fill="#fff" stroke="#29386b" stroke-width="2"/><text x="${x}" y="${y + 6}" text-anchor="middle" style="fill:#fff;stroke:none;font-size:15px">${des(H[i], 1)} m</text>`).join('');
+      const pl = a * b, V = pl * h; q.rekni('V rozích jámy jsou zaměřené hloubky. Kolik kubíků zeminy se vykopalo? Stačí <b>plocha krát průměrná hloubka</b>.');
+      volbySpisu(o, r, q, [[`${fmt(Math.round(V))} m³`], [`${fmt(Math.round(pl * Math.max(...H)))} m³`, 'Tady se počítá s nejhlubším rohem. Použij průměr všech čtyř hloubek.'], [`${fmt(Math.round(V * 4))} m³`, 'Hloubky se sečetly, ale zapomnělo se vydělit čtyřmi.']], () => q.konec(`Průměrná hloubka je ${des(h, 1)} m a plocha ${fmt(pl)} m², dohromady ${fmt(Math.round(V))} m³. Asi ${Math.ceil(V / 12)} plných sklápěčů.`));
+    },
+  },
+};
+function otevriSpis(sp) {
+  const D = SPISY[sp.t], t = $('spisTelo'); t.textContent = ''; t.scrollTop = 0; text($('tSpis'), D.nazev); prvek(t, 'p', 'zakSp').textContent = sp.n;
+  const zpr = prvek(t, 'p', 'zpravaS'), vada = prvek(t, 'p', 'zpravaS ne'), hra = prvek(t, 'div'); vada.hidden = true; for (const e of [zpr, vada]) e.setAttribute('role', 'status'); let chyb = 0;
+  const q = {
+    rekni(h) { vada.hidden = true; zpr.innerHTML = h; },
+    chyba(h) { chyb++; zvuk(240); vada.hidden = false; vada.textContent = h; vada.scrollIntoView({ block: 'nearest' }); },
+    konec(h) {
+      vada.hidden = true; zpr.className = 'zpravaS ano'; zpr.textContent = h; const k = Math.max(.4, 1 - chyb * .2), kc = Math.round(Math.max(sp.kc, prijem * 45, 200) * k); prvek(t, 'p', 'proc', D.proc);
+      const b = prvek(t, 'button', 'kup', `Odevzdat za ${fmtKc(kc)}`); prvek(t, 'p', 'drobne', chyb ? `Oprav bylo ${chyb}, odměna je ${Math.round(k * 100)} %.` : 'Bez jediné opravy, plná odměna.');
+      b.onclick = () => { const i = S.spisy.indexOf(sp); if (i < 0) return; S.spisy.splice(i, 1); S.spisu++; vydelej(kc, true); for (const c of tymy) pridejXP(c, xpNaUroven(c.c.ur) * .04 * k); zvuk(1240); zkontrolujFakta(); uloz(); UI.obnov(true); $('dlgSpis').close(); if (S.spisy.length) UI.hlaska(`Odevzdáno, +${fmtKc(kc)}`, `Na stole ${S.spisy.length === 1 ? 'zbývá jeden spis' : `zbývají ${S.spisy.length} spisy`}.`, () => otevriSpis(S.spisy[0])); };
+      setTimeout(() => b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+    },
+  };
+  D.hraj(hra, nahoda(sp.s), q); if (!$('dlgSpis').open) $('dlgSpis').showModal();
+}
 /* --- Smlouvy na čas --- */
 function listSmlouvy(o) {
   zahlavi(o, { barva: '#8fc0ff', obraz: 'smlouva', nazev: 'Smlouvy', pod: '<span>Splň úkol včas a dostaneš peníze i zkušenosti pro všechny čety.</span>' });
@@ -5545,6 +5676,7 @@ function nacti() {
   if (!d.klid) { n.zakSvet = Math.round(n.zakSvet * TEMPO); if (n.svet ? n.ukol > 2 && n.ukol < 9 : n.ukol > 5 && n.ukol < 11) n.ukol--; } // uložení z rychlejší verze: na mapu je potřeba míň zakázek a věž přišla na řadu později
   for (const k of KANCL) { const u = Math.floor(cislo(d.kancl?.[k.id], 0, k.max)); if (u) n.kancl[k.id] = u; }
   for (const m in n.cety) if (Array.isArray(d.cety?.[m])) n.cety[m] = d.cety[m].slice(0, METODY[m].max).map(c => { const q = novaCeta(); q.ur = Math.max(1, Math.floor(cislo(c?.ur, 1, CETA_MAX))); q.xp = cislo(c?.xp, 0); for (const k in DOVEDNOSTI) q[k] = Math.floor(cislo(c?.[k], 0, DOV_MAX)); q.sp = Math.floor(cislo(c?.sp, 0, 2)); return q; });
+  n.spisu = Math.floor(cislo(d.spisu, 0)); if (Array.isArray(d.spisy)) n.spisy = d.spisy.filter(q => q && SPISY[q.t] && typeof q.n === 'string').slice(0, 5).map(q => ({ t: q.t, n: q.n.slice(0, 60), s: Math.floor(cislo(q.s, 1)), kc: cislo(q.kc, 0) }));
   n.staveb = Math.floor(cislo(d.staveb, 0)); if (d.stavba && typeof d.stavba === 'object') n.stavba = { svet: typeof d.stavba.svet === 'number' ? d.stavba.svet : -1, e: Math.floor(cislo(d.stavba.e, 0, ETAPY.length)), stavi: !!d.stavba.stavi, p: cislo(d.stavba.p, 0, 1) };
   n.svet = Math.floor(n.svet); n.pribeh = !!d.pribeh; n.trig = !!d.trig; n.float = !!d.float; n.dest = !!d.dest; for (const k in POCASI) if (d.videl?.[k]) n.videl[k] = 1;
   for (const [, k] of IDK) if (d.kroky?.[k.id]) n.kroky[k.id] = 1; for (const m in KVIZ) KVIZ[m].forEach((q, i) => { if (d.kviz?.[m + i]) n.kviz[m + i] = 1; }); for (const m in METODY) if (d.porada?.[m]) n.porada[m] = omez(cislo(d.porada[m], 1), 1, 2.5); for (const m in METODY) if (d.cvic?.[m]) n.cvic[m] = omez(cislo(d.cvic[m]), 0, 100);
@@ -5611,7 +5743,7 @@ if (pokracuje) dopocitej((Date.now() - S.cas) / 1000);
 requestAnimationFrame(t => { minule = t; smycka(t); });
 
 // Přístup z konzole pro ladění a balancování, např. Topograf.stav.penize = 1e6
-window.Topograf = { otevriStavbu, get velka() { return MAPA.velka; }, get cv() { return cv; }, kresliCvic, cvMista, ROZHODNUTI, zacniCvic, cvKlep, naObraz, otevriPoradu, PORADA, POSTUP, krokTed, obnovVyuku, set sledovana(t) { sledovana = t; }, get uci() { return uci; }, portret, skoleni, klepni: klepniNaBod, get stav() { return S; }, get tymy() { return tymy; }, get zakazky() { return zakazky; }, get prijem() { return prijem; }, kamera, aktualizuj, kresli, obrazky, naObraz, zem, MAPA, kupTym, kupUroven, kupVybaveni, cenaTymu, cenaUrovni, METODY, VYBAVENI, UI, prepni, ukazCetu, svet, hodnotaBodu, get trzby() { return trzby; }, vstupDoHry, odevzdejMapu, prepniSvet, vyzvedniUkol, aktualniUkol, rozdelBody, letNa, prijmiSmlouvu, uvarKavu, zmenPocasi, get pocasi() { return pocasi; }, get doba() { return doba; }, set hodiny(v) { hodiny = v; }, DEN, set doPrihody(v) { doPrihody = v; }, kupKancl, KANCL, cilSveta, cekajiciBody, get nabidka() { return nabidka; }, get smlouva() { return smlouva; } };
+window.Topograf = { otevriStavbu, otevriSpis, SPISY, get velka() { return MAPA.velka; }, get cv() { return cv; }, kresliCvic, cvMista, ROZHODNUTI, zacniCvic, cvKlep, naObraz, otevriPoradu, PORADA, POSTUP, krokTed, obnovVyuku, set sledovana(t) { sledovana = t; }, get uci() { return uci; }, portret, skoleni, klepni: klepniNaBod, get stav() { return S; }, get tymy() { return tymy; }, get zakazky() { return zakazky; }, get prijem() { return prijem; }, kamera, aktualizuj, kresli, obrazky, naObraz, zem, MAPA, kupTym, kupUroven, kupVybaveni, cenaTymu, cenaUrovni, METODY, VYBAVENI, UI, prepni, ukazCetu, svet, hodnotaBodu, get trzby() { return trzby; }, vstupDoHry, odevzdejMapu, prepniSvet, vyzvedniUkol, aktualniUkol, rozdelBody, letNa, prijmiSmlouvu, uvarKavu, zmenPocasi, get pocasi() { return pocasi; }, get doba() { return doba; }, set hodiny(v) { hodiny = v; }, DEN, set doPrihody(v) { doPrihody = v; }, kupKancl, KANCL, cilSveta, cekajiciBody, get nabidka() { return nabidka; }, get smlouva() { return smlouva; } };
 </script>
 </body>
 </html>
