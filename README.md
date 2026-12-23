@@ -74,6 +74,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Přístroj a postava:** velikosti drží `HLAVA_ST` a `MERITKO`, okulár musí vyjít do výšky očí; nohy stativu počítá podle svahu `nohaNaSvahu()`, druhou polohu dalekohledu `poloha2()`
 - **Růst mapy:** stupně drží `OBLASTI` (zakázky, poloměr, místo pro čety), meze počítá `urciOblast()`, papír za hranicí kreslí shadery přes `uObl`
 - **Tempo:** `TEMPO` zpomaluje čety a zároveň upravuje cenu bodu, zkušenosti i počet zakázek na mapu
+- **Finišer:** `TymFinis` (stavy hleda, jde, priprava, poklada, konec), kreslí ho `kresliFinis()`, auta stavbu objíždějí přes `objizdka()`
 - **Kvíz:** ke každé metodě otázky v tabulce `KVIZ`; nové přidávej jen na konec, uložená hra si pamatuje pořadí
 - **Slabší zařízení:** hra začne podle zařízení a při trhání sama ubírá rozlišení a stíny (tabulka `KVALITA`); ručně to jde v Nastavení přepínačem „Úsporná grafika“
 
