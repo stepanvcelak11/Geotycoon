@@ -75,6 +75,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Růst mapy:** stupně drží `OBLASTI` (zakázky, poloměr, místo pro čety), meze počítá `urciOblast()`, papír za hranicí kreslí shadery přes `uObl`
 - **Tempo:** `TEMPO` zpomaluje čety a zároveň upravuje cenu bodu, zkušenosti i počet zakázek na mapu
 - **Finišer:** `TymFinis` (stavy hleda, jde, priprava, poklada, konec), kreslí ho `kresliFinis()`, auta stavbu objíždějí přes `objizdka()`
+- **Nácvik („Vyzkoušej si to“):** stav drží `cv`, úkony čekají v `prace()` přes `cvPrace()`, ovládání určuje `UKONY`, otázky `ROZHODNUTI`, kreslí `kresliCvic()`, hodnotí `cvKonec()`
 - **Kvíz:** ke každé metodě otázky v tabulce `KVIZ`; nové přidávej jen na konec, uložená hra si pamatuje pořadí
 - **Slabší zařízení:** hra začne podle zařízení a při trhání sama ubírá rozlišení a stíny (tabulka `KVALITA`); ručně to jde v Nastavení přepínačem „Úsporná grafika“
 
