@@ -355,6 +355,21 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
   .lupa { grid-auto-flow: column; bottom: max(12px, env(safe-area-inset-bottom)); } #akce { bottom: max(12px, env(safe-area-inset-bottom)); }
   .hlaska + .hlaska, .hlaska span { display: none; }
 }
+/* --- Tablet a počítač: lišta stojí vpravo a panel z ní vyjíždí, takže jde schovat --- */
+@media (min-width: 821px) and (orientation: portrait), (min-width: 561px) and (min-height: 501px) and (orientation: landscape) {
+  body { --list: 400px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; grid-template-areas: "mapa panel"; }
+  aside { width: calc(92px + env(safe-area-inset-right)); background: none; }
+  #list { position: absolute; top: 0; bottom: 0; right: 100%; width: var(--list); flex-direction: row; border-radius: 24px 0 0 24px; transition: transform .28s cubic-bezier(.2,.9,.3,1), visibility 0s; will-change: transform; }
+  body.sbaleno #list { transform: translateX(100%); visibility: hidden; transition: transform .24s ease-in, visibility 0s .24s; } #list.tahne { transition: none !important; visibility: visible !important; }
+  #uchyt { display: grid; place-items: center; flex: none; width: 28px; height: 100%; border: 0; background: none; padding: 0; touch-action: none; } #uchyt i { width: 6px; height: 60px; border-radius: 3px; background: #b4c3d8; }
+  #lista { flex: 1; touch-action: none; box-shadow: -3px 0 0 rgba(41,56,107,.13); grid-template: repeat(4, 96px) / minmax(0, 1fr); align-content: center; padding: 6px env(safe-area-inset-right) max(6px, env(safe-area-inset-bottom)) 0; } #lista button { align-self: center; }
+  .metody { padding: 10px 6px 0 0; }
+  header, .lupa, #hlasky { transition: padding .28s, right .28s; }
+  body:not(.sbaleno):not(.uvodni) header { padding-right: calc(var(--list) + 12px); } body:not(.sbaleno) .lupa, body:not(.sbaleno) #hlasky { right: calc(var(--list) + 12px); }
+}
+@media (min-width: 561px) and (max-width: 1099px) and (min-height: 501px) and (orientation: landscape), (min-width: 821px) and (max-width: 1099px) and (orientation: portrait) {
+  body:not(.sbaleno) header .udaj:not(.penize), body:not(.sbaleno) #hlasky, body:not(.sbaleno) #souradnice { display: none; } body.vyklad .lupa { display: none; }
+}
 /* --- Telefon: malé ukazatele, ať je vidět hlavně krajina. Dotyková plocha tlačítek zůstává větší než jejich obrázek. --- */
 @media (max-width: 820px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape), (max-width: 560px) and (orientation: landscape) {
   header { padding-top: calc(8px + env(safe-area-inset-top)); gap: 5px; }
@@ -1060,7 +1075,7 @@ function zkontrolujFakta() {
     if (S.fakta[f.id]) continue;
     if (f.body ? S.body >= f.body : f.kdy(S)) {
       S.fakta[f.id] = 1;
-      if (!naMobilu()) UI.hlaska('Nový zápis v deníku', f.nazev, () => UI.otevriDenik(f.id));
+      if (!naMobilu() || vedleSebe()) UI.hlaska('Nový zápis v deníku', f.nazev, () => UI.otevriDenik(f.id));
     }
   }
 }
@@ -2617,7 +2632,7 @@ function nastavKameru() {
 let prelet = null, sledovana = null;
 const letNa = (x, y, d) => { prelet = { x, y: y - (kamera.sirka < 560 ? d * .1 : 0), d, t: 0 }; }; // na mobilu níž pod kartu úkolu
 function pohniKamerou(dt) {
-  const k = kamera, a = 1 - Math.exp(-dt * 4.5); k.karta += ((sledovana && naMobilu() && !naBoku() ? $('vyuka').offsetHeight * .8 : 0) - k.karta) * a; if (k.karta < 1) k.karta = 0; k.kartaX += ((sledovana && naMobilu() && naBoku() ? $('vyuka').offsetWidth : 0) - k.kartaX) * a; if (k.kartaX < 1) k.kartaX = 0;
+  const k = kamera, a = 1 - Math.exp(-dt * 4.5); k.karta += ((sledovana && naMobilu() && !naBoku() ? $('vyuka').offsetHeight * .8 : 0) - k.karta) * a; if (k.karta < 1) k.karta = 0; k.kartaX += ((sledovana && naMobilu() && naBoku() && innerHeight <= 500 ? $('vyuka').offsetWidth : 0) - k.kartaX) * a; if (k.kartaX < 1) k.kartaX = 0;
   if (uvod) { k.n = 1; k.u = cilU = k.u + dt * .045; k.d = maxOdstup() * (k.sirka < k.vyska ? .74 : .66); k.x = W / 2; k.y = H / 2; return; }
   k.n = k.n < .004 ? 0 : k.n * (1 - a);
   if (sledovana) { let p = polohaTymu(sledovana), d = 360; const g = sledovana.g; if (sledovana.m === 'dron' && !sledovana.vRuce) { p = { x: mix(p.x, g.x, .5), y: mix(p.y, g.y, .5) }; d = omez(400 + vzd(sledovana, g) * 1.7, 400, 1000); } k.x += (p.x - k.x) * a; k.y += (p.y - k.y) * a; k.d += (d - k.d) * a; }
@@ -3454,6 +3469,7 @@ document.addEventListener('dblclick', e => e.preventDefault());
 const ZALOZKY = { tymy: 'zalTymy', kancl: 'zalKancl', smlouvy: 'zalSml', atlas: 'zalAtlas' };
 const naMobilu = () => getComputedStyle($('uchyt')).display !== 'none';
 const naBoku = () => getComputedStyle($('list')).flexDirection === 'row'; // telefon na šířku: list jezdí do strany
+const vedleSebe = () => innerWidth >= 1100 && innerHeight > 500; // dost místa na mapu i otevřený panel
 let panelDo = 0, panelKlid = false;                                 // do kdy se panel hýbe a kamera se mu přizpůsobuje
 function sledujPanel(ted) {
   const l = $('list'), hybe = ted <= panelDo || l.classList.contains('tahne'); if (!hybe && panelKlid) return; panelKlid = !hybe; // po dojetí se změří ještě jednou
@@ -3643,7 +3659,7 @@ function udaje(t, k) {
   return '';
 }
 function obnovVyuku() {
-  const t = sledovana, ano = !!t && !uvod && !!G, k = ano ? krokTed(t) : null, e = $('vyuka'), cely = S.nastaveni.vyklad, videt = ano && !(naMobilu() && !document.body.classList.contains('sbaleno'));
+  const t = sledovana, ano = !!t && !uvod && !!G, k = ano ? krokTed(t) : null, e = $('vyuka'), cely = S.nastaveni.vyklad, videt = ano && !(naMobilu() && !vedleSebe() && !document.body.classList.contains('sbaleno'));
   e.hidden = !videt; document.body.classList.toggle('vyklad', videt); uci = videt && cely ? t : null; if (!ano) { vyKrok = null; return; }
   e.classList.toggle('mala', !cely); text($('vyMin'), cely ? '–' : '?');
   const nm = METODY[t.m].nazev; if (!k) { text($('vyC'), nm); text($('vyN'), 'Hledá další práci'); text($('vyCo'), 'Všechno v okolí už někdo měří.'); text($('vyP'), ''); text($('vyD'), ''); $('vyI').style.width = 0; $('vyDal').hidden = true; vyKrok = null; return; }
@@ -3818,7 +3834,7 @@ function listCety(o, t) {
   const w = prvek(o, 'div', 'obsah');
   { const casti = [...new Set(POSTUP[t.m].filter(k => !k.navic && k.cast !== 'Síť' || k.cast === 'Síť' && t.m !== 'gnss').map(k => k.cast))], ted = prvek(w, 'p', 'cinnost'), l = prvek(w, 'ol', 'postup', casti.map(k => `<li>${k}</li>`).join('')); // co četa právě dělá
     UI.prvky.push(() => { const k = krokTed(t); text(ted, k ? k.nazev : 'Hledá další zakázku'); [...l.children].forEach((e, j) => e.classList.toggle('ted', !!k && casti[j] === k.cast)); });
-    const b = prvek(w, 'button', 'uc', '<b>Dívat se a učit</b><span></span>'), n = b.lastChild; b.onclick = () => { S.nastaveni.vyklad = true; sledovana = t; sbalPanel(true); obnovVyuku(); };
+    const b = prvek(w, 'button', 'uc', '<b>Dívat se a učit</b><span></span>'), n = b.lastChild; b.onclick = () => { S.nastaveni.vyklad = true; sledovana = t; if (!vedleSebe()) sbalPanel(true); obnovVyuku(); };
     UI.prvky.push(() => text(n, `Okoukáno ${naucKroku(t.m)} z ${celkemKroku(t.m)} kroků`)); tlacitkoPorady(w, t.m); }
   if (c.ur >= SPEC_OD && !c.sp) {
     prvek(w, 'h3', 'vyzva', 'Vyberte si obor<span>natrvalo</span>'); const q = prvek(w, 'div', 'obory');
@@ -3856,7 +3872,7 @@ function listSmlouvy(o) {
   } else if (nabidka) {
     nabidka.forEach((n, i) => {
       const e = prvek(w, 'button', 'nabidka n' + i, `<span class="stupen">${n.nazev}${pipy(i + 1, 3)}</span><b>${popisSmlouvy(n)}</b><span class="lhuta">${n.cas} s</span><span class="odm">+${fmtKc(n.odmena)}</span>`);
-      e.onclick = () => { prijmiSmlouvu(i); sbalPanel(true); };
+      e.onclick = () => { prijmiSmlouvu(i); if (!vedleSebe()) sbalPanel(true); };
     });
     prvek(w, 'p', 'drobne', 'Klepnutím smlouvu přijmeš a čas se rozběhne. Když ji nestihneš, o nic nepřijdeš.');
   } else { const p = prvek(w, 'p', 'veta'); UI.prvky.push(() => text(p, `Další nabídka přijde ${zaJakDlouho(Math.max(1, doNabidky))}.`)); }
@@ -3956,7 +3972,7 @@ UI.otevriAtlas = function () { if (!uvod) return prepni('atlas'); const t = $('a
 let ceka = null; // výdělek z nepřítomnosti ukážeme až po vstupu do hry
 function obnovUvod() { const u = pokracuje || S.pribeh; $('btnHrat').innerHTML = u ? `Pokračovat<small>${nazevSveta()}, mapa ${Math.floor(S.zakSvet / cilSveta() * 100)} %</small>` : 'Začít hrát'; }
 function vstupDoHry() {
-  if (!uvod) return; uvod = false; $('uvod').classList.add('pryc'); setTimeout(() => { $('uvod').hidden = true; }, 460); document.body.classList.remove('uvodni'); document.body.classList.toggle('sbaleno', naMobilu()); panelSeHybe(); oznacZalozku();
+  if (!uvod) return; uvod = false; $('uvod').classList.add('pryc'); setTimeout(() => { $('uvod').hidden = true; }, 460); document.body.classList.remove('uvodni'); document.body.classList.toggle('sbaleno', naMobilu() && !vedleSebe()); panelSeHybe(); oznacZalozku();
   kamera.u = Math.atan2(Math.sin(kamera.u), Math.cos(kamera.u)); cilU = 0; const b = navodBod(); if (S.ruc < 1 && b) letNa(b.x, b.y, 640); else letNa(W * .42, H * .52, 1250);
   if (!S.pribeh) otevriPribeh(); else if (ceka) { ceka(); ceka = null; } UI.obnov();
 }

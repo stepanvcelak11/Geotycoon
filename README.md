@@ -65,7 +65,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Myš:** tažení posouvá, kolečko přibližuje, tažení pravým tlačítkem otáčí
 - **Dotyk:** jeden prst posouvá, dva prsty přibližují a otáčejí
 - Klepnutí na šedý bod pomůže s měřením, klepnutí na četu otevře její kartu
-- **Mobil:** spodní panel jde stáhnout prstem dolů a zase vytáhnout
+- **Panel:** jde schovat tahem za úchyt nebo klepnutím na otevřenou záložku (telefon na výšku dolů, na šířku, tablet a počítač doprava)
 
 ## Jak hru rozšířit
 
