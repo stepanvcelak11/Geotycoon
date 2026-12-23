@@ -74,7 +74,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Přístroj a postava:** velikosti drží `HLAVA_ST` a `MERITKO`, okulár musí vyjít do výšky očí; nohy stativu počítá podle svahu `nohaNaSvahu()`, druhou polohu dalekohledu `poloha2()`
 - **Růst mapy:** stupně drží `OBLASTI` (zakázky, poloměr, místo pro čety), meze počítá `urciOblast()`, papír za hranicí kreslí shadery přes `uObl`
 - **Tempo:** `TEMPO` zpomaluje čety a zároveň upravuje cenu bodu, zkušenosti i počet zakázek na mapu
-- **Finišer:** `TymFinis` (stavy hleda, jde, priprava, poklada, konec), kreslí ho `kresliFinis()`, auta stavbu objíždějí přes `objizdka()`; totálky se střídají po stranách (`misto(x, b)`, −1 vlevo, 1 vpravo), dvojici, která právě navádí, vrací `vede`, řídicí box je model `box3d`
+- **Finišer:** `TymFinis` (stavy hleda, jde, priprava, poklada, konec), kreslí ho `kresliFinis()`, auta stavbu objíždějí přes `objizdka()`; pět totálek: vedoucí dvojice, nachystaná dvojice vepředu a kontrolní vzadu (`kon`), každá strana má svého pomocníka v `pomoc` (`misto(x, b)`, −1 vlevo, 1 vpravo), dvojici, která právě navádí, vrací `vede`, řídicí box je model `box3d`
 - **Nácvik („Vyzkoušej si to“):** stav drží `cv`, úkony čekají v `prace()` přes `cvPrace()`, ovládání určuje `UKONY`, otázky `ROZHODNUTI`, kreslí `kresliCvic()`, hodnotí `cvKonec()`
 - **Měření uvnitř:** místo má `vnitrek` (`dum` nebo `tunel`), četa `TymUvnitr`, cesty a měřené body `VNITREK`; postavy uvnitř mají výšku `h` a kreslí se přes `sPatrem()`, patra nad sledovanou četou odklápí `kresliVnitrek()`
 - **Kvíz:** ke každé metodě otázky v tabulce `KVIZ`; nové přidávej jen na konec, uložená hra si pamatuje pořadí
