@@ -17,7 +17,8 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Méně klikání:** čety s oborem se učí samy, přepínač „Učí se samy“ to zapne všem; „Vylepšovat samo“ (od úrovně 10) kupuje levné úrovně metod.
 - **Počasí a příhody:** déšť, mlha, vítr nebo vedro některým metodám pomůžou a jiným uškodí (`POCASI`). Drobné příhody v terénu (`PRIHODY`) vyřeší klepnutí a četa pak chvíli pracuje dvakrát rychleji.
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
-- **Smlouvy na čas** a **káva** odměňují aktivní hru.
+- **Smlouvy na čas** a **káva** odměňují aktivní hru. Za dvojitou šibeniční je bedna, ve které může být lepší přístroj.
+- **Sklad techniky:** za každou odevzdanou mapu přibudou žetony na skutečné přístroje. Zůstávají napořád.
 - **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
 - Každé místo má vlastní terén, místní druh zakázky a pravidlo, které mění výhodnost metod.
 - **Dron s pilotem:** pilot dron donese, zkontroluje, pustí, sleduje ho z ovladače, po přistání ho sbalí a jde dál.
@@ -78,7 +79,8 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Kancelář po měření:** spisy v `S.spisy` nosí `prinesSpis()` z hotových zakázek, druhy úkolů jsou v `SPISY` (každý má `hraj(o, r, q)`), okno otevírá `otevriSpis()`
 - **Zvuky z terénu:** `hlidejTeren()` řídí vrstvy (vítr, déšť, stroj, dron) podle blízkosti kamery `slyset()`, zvuk ke kroku výkladu je v `ZVUK_KROKU`
 - **Slovníček:** `SLOVNIK`, `sPojmy()` udělá odborná slova v textu klepací, seznam je v Deníku
-- **Přístroje:** `PRISTROJE[metoda]` = základní a tři lepší, koupený stupeň v `S.pristroj`; zvedá cenu bodu, rychlost i vzhled (`vzhled`)
+- **Přístroje:** `PRISTROJE[metoda]` = skutečné stroje (základní a tři lepší) s parametry od výrobců, koupený stupeň v `S.pristroj` je trvalý. Platí se žetony (`S.zetony`: za odevzdanou mapu `zetonuZaMapu()`, za velkou stavbu 2, z beden), na jedné mapě jeden přístroj u každé metody (`S.menil`). Tvary jsou v `TVAR_PRISTROJE[druh][vzhled]`, jméno modelu je `druh_kvalita~vzhled` a překládá ho `jmenoModelu()`. Sklad kreslí `otevriTechniku()`.
+- **Dvojitá šibeniční:** smlouva s druhým úkolem v `navic`; za splnění je bedna (`S.bedny`, šance `BEDNA`, `otevriBednu()`)
 - **Kancelář:** spisy v `S.spisy` zpracovávají geodeti sami (`zpracujSpisy`, postup `p`), okno `otevriKancl()` jejich práci přehrává podle `VEDE`; `otevriSpis()` je ruční verze pro hráče. Dům kreslí `kresliDumKancl()`: při přiblížení se zvedne střecha (`kancQ`). Zápisník do ní z terénu nosí posel (`poslove`, `nesSpisy()`), spis se zpracovává až po doručení. Kroky, které lepší přístroj mění, jsou v `JINAK`
 - **Nádraží:** `vnitrek.typ = 'nadrazi'`, četa `TymKoleje`: hleda → jde → priprava → (jede → meri)× → podbij → kontrola; řezy v `rezy` nesou rozchod, posun a převýšení, podbíječka jede podle `ps`
 - **Důl:** `vnitrek.typ = 'dul'`, řez okrajem ostrova (model `dulRez`), patra po 84 pod povrchem; četa `TymUvnitr` s vlastními cestami v `VNITREK.dul`, svisle ji vozí klec (`o.klec` = cílová výška). U okraje se pohled sám skloní (`nastavKameru`)
