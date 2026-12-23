@@ -1788,10 +1788,18 @@ function dokonci(z, rucne) {
 /** Hotová zakázka občas přinese do kanceláře spis; etapa velké stavby vždycky. */
 let doSpisu = 20;
 const SPIS_ETAPY = ['kresba', 'sit', 'kubatura', 'odchylky', 'odchylky', 'odchylky', 'kresba', 'vymera'];
+let poslove = [];                                                // kdo právě nese zápisník z terénu do kanceláře
+/** Spis se začne zpracovávat, až ho někdo donese. */
+function nesSpisy(dt) {
+  poslove = poslove.filter(o => { if (!S.spisy.includes(o.q)) return false; if (!o.p.krok(dt, rychlostChuze('ts', tymy[0]))) return true; o.q.ces = false; napis(o.p.x, o.p.y - 8, 'zápisník z terénu', SPISY[o.q.t].nazev, '#29386b', .85); return false; });
+  for (const q of S.spisy) if (q.ces && !poslove.some(o => o.q === q)) q.ces = false;
+}
+const naStole = () => S.spisy.filter(q => !q.ja && !q.ces);
 function prinesSpis(z) {
   if (S.zakazky < 3 || S.spisy.length >= 5 || !z.velka && (doSpisu > 0 || S.spisy.length >= 3)) return; doSpisu = 100;
   const t = z.velka ? SPIS_ETAPY[S.stavba.e] : z.stavba ? ['odchylky', 'kresba', 'sit'][Math.random() * 3 | 0] : ['vymera', 'kresba', 'sit', 'vymera'][Math.random() * 4 | 0];
-  S.spisy.push({ t, n: z.velka ? `${jmenoStavby()}: ${z.druh.nazev.toLowerCase()}` : z.druh.nazev, s: Math.random() * 1e9 | 0, kc: Math.round(z.vydelek * 1.5) });
+  S.spisy.push({ t, n: z.velka ? `${jmenoStavby()}: ${z.druh.nazev.toLowerCase()}` : z.druh.nazev, s: Math.random() * 1e9 | 0, kc: Math.round(z.vydelek * 1.5), ces: true });
+  poslove.push({ q: S.spisy.at(-1), p: new Postava(z.s.x, z.s.y).jdiNa(MAPA.dvere.x, MAPA.dvere.y + 6), v: vzhled('ts', (tymy.find(c => c.zakazka === z) || tymy[0]).c) });
   if (!S.spisu && S.spisy.length === 1) UI.hlaska('Kancelář má první spis', 'Podívej se, jak z naměřených bodů vznikne mapa.', () => navstivKancl());
 }
 /** Řídí velkou stavbu: měření → stavbaři → další měření. */
@@ -3203,7 +3211,7 @@ const MODELY = {
   valecStroj: tvar(t => { for (const z of [-11, 11]) t.valec(0, 0, 0, 6.6, 6.6, 18, 16, '#8b97bd', { m: kr(T(-9, 6.6, z), RZ(-Math.PI / 2)), hladke: true }); t.kvadr(0, 7, 0, 16, 9, 26, '#2fc277', { uz: .92 }); t.kvadr(0, 16, -2, 14, 1.4, 14, '#323a63'); t.kvadr(0, 16, 5, 11, 7, 2.4, '#323a63'); for (const x of [-7, 7]) for (const z of [-8, 5]) t.kvadr(x, 16, z, 1, 32, 1, '#e8ecf6'); t.kvadr(0, 48, -1.5, 18, 1.8, 17, '#ffffff', { uz: .95 }); }),
   sklapec: tvar(t => { t.kvadr(0, 5, 0, 16, 3, 46, '#323a63'); t.kvadr(0, 7, 17, 17, 23, 12, '#4f8ff0', { uz: .95 }); t.kvadr(0, 18, 18.4, 15.6, 8, 10.8, '#8fdcff', { uz: .94 }); for (const x of [-7.4, 7.4]) for (const z of [-15, -6, 15]) t.valec(0, 0, 0, 4.6, 4.6, 3.4, 12, '#29305a', { m: kr(T(x - 1.7, 4.6, z), RZ(-Math.PI / 2)) }); }),
   korba: tvar(t => { t.kvadr(0, 0, 16, 18, 2, 32, '#e8ecf6'); for (const x of [-8.6, 8.6]) t.kvadr(x, 2, 16, 1.2, 11, 32, '#e8ecf6'); t.kvadr(0, 2, 31.4, 18, 12, 1.2, '#e8ecf6'); t.kvadr(0, 2, 16, 16, 7, 29, '#262834'); }),
-  kuzel: tvar(t => { t.kvadr(0, 0, 0, 5, .8, 5, '#ff6b3a'); t.valec(0, .8, 0, 2, .5, 7.6, 8, '#ff6b3a'); t.valec(0, 3.2, 0, 1.6, 1.15, 2, 8, '#ffffff'); }),
+  kuzelD: tvar(t => { t.kvadr(0, 0, 0, 5, .8, 5, '#ff6b3a'); t.valec(0, .8, 0, 2, .5, 7.6, 8, '#ff6b3a'); t.valec(0, 3.2, 0, 1.6, 1.15, 2, 8, '#ffffff'); }),
   mrak: tvar(t => { const o = { nx: 10, ny: 7 }; t.koule(0, 0, 0, 26, '#ffffff', { ...o, s: [1.2, .72, 1] }); t.koule(27, -4, 4, 18, '#ffffff', { ...o, s: [1.1, .75, 1] }); t.koule(-27, -4, 2, 19, '#ffffff', { ...o, s: [1.1, .72, 1] }); t.koule(9, 11, -3, 18, '#ffffff', o); }),
   mlyn: tvar(t => { t.valec(0, -2, 0, 20, 13, 50, 10, '#fff4e2'); t.valec(0, -2, 0, 20.8, 20, 6, 10, '#b9c1d6'); t.valec(0, 47, 0, 16, 0, 17, 10, '#e0567c'); t.valec(0, 0, 0, 2, 2, 8, 8, '#7a4a2b', { m: kr(T(0, 45, 11), RX(Math.PI / 2)) }); }),
   krila: tvar(t => { for (let i = 0; i < 4; i++) { const m = RZ(i * Math.PI / 2); t.kvadr(0, 0, 0, 1.8, 34, 1.4, '#8d5a35', { m }); t.kvadr(4, 7, 0, 7, 26, .8, i % 2 ? '#ffffff' : '#ffe48f', { m }); } t.koule(0, 0, 1, 3, '#ff8a3d', { nx: 8, ny: 6 }); }),
@@ -3716,7 +3724,7 @@ function telo(p, o) {
   if (p.veze) { if (!(o.s?.veze && vzd(p, o.s) < 70)) D('dodavka', kr(T(q.x, zem(q.x, q.y), q.y), RY(p.u), Sc(posta))); return bodM(T(q.x, zem(q.x, q.y), q.y), 0, 20, 0); }
   const w = p.jde ? Math.sin(p.faze) : 0, hop = p.jde ? Math.abs(Math.cos(p.faze)) * 1.7 : Math.sin(casHry * 2.4 + p.faze) * .22, s = posta * .98;
   const z = kr(T(q.x, zem(q.x, q.y), q.y), RY(p.u), Sc(s)), t = kr(z, T(0, hop, 0));
-  const P = p.jde ? null : o.poza, [dolu, sklon, ruce, n1, n2] = POZY[P] || [0, 0, null, -w * .75, w * .75], kyv = Math.sin(casHry * 5) * .1;
+  const P = p.jde ? null : o.poza, [dolu, sklon, ruce, n1, n2] = POZY[P] || [0, 0, o.list && p.jde ? -1.15 : null, -w * .75, w * .75], kyv = Math.sin(casHry * 5) * .1;
   const trup = kr(t, T(0, dolu, 0), RZ(w * .05), RX(sklon)); D('telo', trup, vesta); ustroj(D, trup, v, o.helma, o.druhy); if (o.radio) vysilacka(D, trup);
   const vzadu = o.drzi && o.drzi.reduce((a, b) => a + (b[0] - q.x) * Math.sin(p.u) + (b[2] - q.y) * Math.cos(p.u), 0) < 0;   // za záda nikdo nesahá, nejdřív se musí otočit
   const drziM = !vzadu && o.drzi || null; if (drziM) { // ruce se k novému místu přesunou plynule
@@ -3907,7 +3915,7 @@ function kresliFinis(t, v) {
     if (d > .3 && ko > .03) D('kostka', kr(T(s.x, HS(x + d / 2) - .75, s.y), RY(s.u), RX(-sk), Sc(24.4, 1.5 * ko, d + .7)), ['#2a2c38', '#343746', '#3e4254', '#494e63'][Math.min(3, st * 4 | 0)]); }
   if (!t.usek || je < .02) return osoba(g, { vesta: OR, v, helma: '#ff8a3d', nastroj: 'vytycka' }), t.pomoc.forEach(q => osoba(q.o, { vesta: ZL, v, druhy: true, helma: '#ffffff', nastroj: 'nese' }));
   const { x0, x1 } = t.usek, S0 = Sc(posta * .92 * je), m0 = naSilnici(t.sx), sklon = Math.atan2(HS(t.sx + 12) - HS(t.sx - 12), 24), M = kr(T(m0.x, HS(t.sx), m0.y), RY(m0.u), RX(-sklon), S0);
-  for (let x = x0 - 40; x <= x1 + 45; x += 28) for (const b of [-19, 18]) { const p = naSilnici(x, b); D('kuzel', kr(T(p.x, zem(p.x, p.y) + .4, p.y), Sc(je))); }
+  for (let x = x0 - 40; x <= x1 + 45; x += 28) for (const b of [-19, 18]) { const p = naSilnici(x, b); D('kuzelD', kr(T(p.x, zem(p.x, p.y) + .4, p.y), Sc(je))); }
   for (const [x, o] of [[x0 - 52, 1], [x1 + 58, -1]]) { const m = kr(kus(x), RY(naSilnici(x).u), Sc(je)); for (const q of [-9, 9]) D('kostka', kr(m, T(q, 0, 0), Sc(1.2, 13, 1.2)), '#ffffff'); for (let i = 0; i < 6; i++) D('kostka', kr(m, T(-10 + i * 4, 9, 0), Sc(4, 3.4, 1)), i % 2 ? '#ffffff' : '#ff3f4f', .15); }
   // finišer s lištou, obsluhou a stožáry
   const spust = pri ? 7 * (1 - hladce(hotovoZ(t, 4), 0, .5)) : 0, kmit = jede ? Math.sin(casHry * 30) * .12 : 0; D('finiser', kr(M, T(0, kmit, 0))); const Lm = kr(M, T(0, 1 + spust, -19)); D('lista', Lm);
@@ -4118,13 +4126,14 @@ function kresliKancelar() {
   V('kniha', 22, 34, q => { // nástěnka se zakázkami
     for (const s of [-1, 1]) D('kostka', kr(q, T(s * 8, 0, 0), Sc(1.6, 19, 1.6)), '#a8743c'); D('kostka', kr(q, T(0, 7, 0), Sc(18, 11, 1.2)), '#d99b5e'); D('strecha', kr(q, T(0, 18.5, 0), Sc(21, 4, 6)), '#ff8a3d');
     ['#ffffff', '#ffd043', '#a8d8ff', '#ffffff', '#c5f0b0', '#ffffff'].forEach((b, i) => D('kostka', kr(q, T((i % 3 - 1) * 5.2, 12.8 - (i / 3 | 0) * 5, .8), RZ((i % 2 - .5) * .14), Sc(3.8, 4.2, .4)), b)); });
-  V('server', -50, 20, q => { // výpočetní středisko: skříně blikají i v noci
+  V('server', -72, 14, q => { // výpočetní středisko: skříně blikají i v noci
     D('kostka', kr(q, T(0, -4, 0), Sc(27, 5.500, 23)), '#c9cfe0'); D('kostka', kr(q, Sc(24, 20, 20)), '#6f7fd0'); D('kostka', kr(q, T(0, 20, 0), Sc(26.5, 2.4, 22.5)), '#ffffff'); D('kostka', kr(q, T(6, 22.4, -3), Sc(9, 5, 9)), '#dfe8f6');
     D('kostka', kr(q, T(0, 3, 10), Sc(19, 14, .8)), '#29386b'); for (let i = 0; i < 12; i++) D('kostka', kr(q, T(-7 + (i % 4) * 4.7, 5 + (i / 4 | 0) * 4, 10.6), Sc(2.8, 1.6, .5)), Math.sin(cas * (2 + i % 3) + i * 1.7) > -.3 ? ['#7dffb0', '#6fe3ff', '#ffd043'][i % 3] : '#4a5da0', 1); });
-  V('azi', 0, 0, q => { // hodinová věžička s korouhví
+  const zved = 1 - hladce(kancQ, .25, 1), naStrese = (id, f) => V(id, 0, 0, q => { if (zved > .02) f(kr(q, T(0, 90 * kancQ * kancQ, 0), Sc(zved))); }); /* co stojí na střeše, zvedá se s ní */
+  naStrese('azi', q => { // hodinová věžička s korouhví
     D('kostka', kr(q, T(-20, 30, 7), Sc(13, 38, 13)), '#fff3d9'); D('kostka', kr(q, T(-20, 68, 7), Sc(15.5, 2, 15.5)), '#ffffff'); D('kuzel', kr(q, T(-20, 70, 7), RY(Math.PI / 4), Sc(12, 15, 12)), '#ff8a3d'); D('castice', kr(q, T(-20, 86, 7), Sc(1.8)), '#ffd043', .3);
     D('sloup', kr(q, T(-20, 60, 13), RX(Math.PI / 2), Sc(5.6, 1, 5.6)), '#29386b'); D('sloup', kr(q, T(-20, 60, 13.3), RX(Math.PI / 2), Sc(4.6, 1, 4.6)), '#ffffff'); for (const [d, w] of [[4, cas * .6], [2.8, cas * .05]]) D('kostka', kr(q, T(-20, 60, 14.6), RZ(-w), Sc(.8, d, .4)), '#29386b'); });
-  V('mnc', 0, 0, q => { // parabola sleduje družice
+  naStrese('mnc', q => { // parabola sleduje družice
     const a = kr(q, T(9, 44, 5)); D('sloup', kr(a, Sc(1.4, 12, 1.4)), '#4a5688'); const p = kr(a, T(0, 13, 0), RY(Math.sin(cas * .3) * 1.1), RX(.75)); D('kuzel', kr(p, T(0, 6, 0), RX(Math.PI), Sc(9.5, 5, 9.5)), '#ffffff'); D('kostka', kr(p, T(0, 5, 0), Sc(.7, 6, .7)), '#4a5688'); D('castice', kr(p, T(0, 11.500, 0), Sc(1.5)), '#ff5a5a', 1); });
 }
 /** Hrubé a jemné cílení na orientační bod: o kolik je dalekohled ještě vedle. */
@@ -4143,6 +4152,20 @@ function poloha2(t) {
   } return [0, 0];
 }
 /** O kolik se výtyčka nebo lať ještě kývá, než ji figurant urovná. */
+/** Čím je práce s lepším přístrojem jiná: [od kterého stupně, název, co se děje, proč]. */
+const JINAK = {
+  gnss: { 'Urovnání na bodě': [2, 'Měření s náklonem', 'Hrot stojí na bodě, ale tyč může být nakloněná. Senzory náklon změří a přijímač ho sám odečte.', 'Změří se tak i roh domu, kam se tyč svisle nevejde. Na přesné body se výtyčka dál staví podle bubliny.'] },
+  robot: { 'Hledání hranolu': [1, 'Rychlé hledání hranolu', 'Stanice se otáčí a zametá okolí svislým vějířem laseru. U hranolu se zastaví a přesně na něj zacílí.', 'Bez vějíře by kamera prohledávala okolí po malých políčkách a trvalo by to mnohem déle.'] },
+  niv: { 'Čtení vzad': [2, 'Čtení vzad s mikrometrem', 'Klínová nitka se mikrometrem posune přesně na dílek invarové latě. Setiny milimetru se odečtou na stupnici.', 'Invar se teplem skoro neroztahuje, takže dílky drží délku v létě i v zimě.'], 'Čtení vpřed': [2, 'Čtení vpřed s mikrometrem', 'Přístroj se otočil na druhou lať. Klínová nitka se zase nastaví na dílek a odečte se stupnice.', 'Stačí, aby stativ mezi čteními sedl o desetinu milimetru, a sestava je horší než přístroj.'] },
+};
+/** Krok pro zobrazení: s lepším přístrojem má jiný název i vysvětlení. */
+const krokPristroje = (t, k) => { const j = JINAK[t.m]?.[k.nazev]; return j && stupenP(t.m) >= j[0] ? { ...k, nazev: j[1], co: j[2], proc: j[3] } : k; };
+const naklonTyce = t => t.m === 'gnss' && stupenP('gnss') > 1 && t.stav === 'meri' && t.cil && !t.cil.sit && !(cv && cv.t === t) ? .36 : 0;
+/** Vějíř laseru, kterým robot hledá hranol. */
+function vejir(t, hlava, u) {
+  const k = krokTed(t); if (t.m !== 'robot' || stupenP('robot') < 1 || t.kk !== 'orientace' || k?.nazev !== 'Hledání hranolu' || t.kp > .6) return; const a = u - 2.4 * (1 - hladce(t.kp, .02, .5));
+  for (let i = -2; i < 3; i++) G.paprsky.push([hlava, [hlava[0] + Math.cos(a) * 70, hlava[1] + i * 13, hlava[2] + Math.sin(a) * 70], .5, '#ff4b5c']);
+}
 const kyvani = t => ['Urovnání výtyčky', 'Urovnání na bodě', 'Lať na podložku'].includes(krokTed(t)?.nazev) && t.kk ? .2 * (1 - hladce(t.kp, .1, .75)) * Math.cos(t.kp * 13) : 0;
 function pripravSnimek() {
   const plochy = [], e = S.nastaveni.efekty; G.paprsky = [];
@@ -4162,6 +4185,7 @@ function pripravSnimek() {
     if (st) D('destnik', kr(T(st.x - 3, zem(st.x, st.y), st.y - 6), RX(-.05), Sc(posta * Math.max(.01, odraz(t.des)))));
   }
 
+  for (const o of poslove) { G.cizi = !!uci; osoba(o.p, { vesta: '#ff8a3d', v: o.v, helma: '#ffffff', list: '#ffffff' }); }
   for (const t of tymy) { G.cizi = !!uci && t !== uci; t.pp = G.paprsky.length;
     const v = vzhled(t.m, t.c), radio = t.m === 'ts' && ma('radio');
     if (t instanceof TymTotalka) {
@@ -4174,7 +4198,7 @@ function pripravSnimek() {
       const g = osoba(uStativu(t, t.geodet, t.stav === 'bali' && t.figurant && !d || !t.figurant && !uStroje ? null : s, t.stav === 'orientace' ? t.orientacni : c), { vesta: OR, v, radio, helma: t.figurant ? '#ffffff' : '#ffd043', drzi: d && s && (t.figurant || uStroje) ? t.drzi : null, slapni: d && s ? t.slapni : null, kotva: t.figurant ? null : kot, nakl: t.figurant ? 0 : nakl, predek: d, tuka, nastroj: !s ? 'nese' : t.figurant || uStroje ? null : 'vytycka', kam: s && t.figurant ? (t.stav === 'stavi' ? s : t.stav === 'orientace' || t.stav === 'kontrola' ? t.orientacni : c) : s, poza, ...naSiti(t, t.geodet, 'stativ', v.kv) });
       const f = t.figurant && osoba(t.figurant, { vesta: ZL, v, druhy: true, radio, helma: '#3f8cff', nastroj: 'hranol', predek: d, s: t.geodet, kam: s || t.geodet, kotva: kot, nakl, ...naSiti(t, t.figurant, 'hranol', v.kv) });
       if (t.druhy) osoba(t.druhy, { vesta: ZL, v, druhy: true, radio, helma: '#2fc277', nastroj: 'hranol', kam: s || t.geodet, s: t.geodet });
-      if (t.paprsek && hlava) G.paprsky.push([hlava, f || g, t.zamereni]);
+      if (hlava) vejir(t, hlava, s.uhel); if (t.paprsek && hlava) G.paprsky.push([hlava, f || g, t.zamereni]);
       if (hlava && t.naO) { const [a, b] = d ? poloha2(t) : [0, 0], klid = a + b === 0 || a + b === 2; if (klid && (t.stav === 'orientace' && (d ? t.ki === 1 && t.kp > .75 || t.ki > 1 : t.ki >= 1) || t.stav === 'kontrola' && (!d || t.kp > .28))) G.paprsky.push([hlava, f || g, .5, '#ffd043']); }
     } else if (t instanceof TymNivelace) {
       const st = t.stred; let o = null; if (t.stoji) { const n = t.stav === 'stavi'; const az = Math.atan2(t.lat.x - st.x, t.lat.y - st.y); o = t === uci ? pristrojDetail(t, st, 'nivelak', az, v.kv) : pristroj(st, 'nivelak', n && !t.ki ? Math.min(1, .1 + t.kp * 2) : 1, Math.atan2(t.lat.x - st.x, t.lat.y - st.y), v.kv, undefined, n ? .06 * (1 - hotovoZ(t, 0)) : 0); }
@@ -4189,7 +4213,7 @@ function pripravSnimek() {
       if (t.lat2) osoba(t.lat2, { vesta: ZL, v, druhy: true, helma: '#ff4b5c', nastroj: 'lat', kam: st });
       const l = osoba(t.lat, { vesta: ZL, v, druhy: true, helma: '#8b5cf6', nastroj: ukl && zved < 1 ? null : 'lat', kam: ukl ? { x: pb.x + Math.sin(t.zu) * 300, y: pb.y + Math.cos(t.zu) * 300 } : st, kotva: t.lat.jde ? null : pb, zdvih: 3.2, predek: t === uci, kz: t !== uci ? null : klade ? [0, 9.5] : slape ? [-2.7, 6] : [0, 8], drzi: rukyL, slapni: nohaL, nakl: t === uci ? kyvani(t) : 0, nesezabu: t.lat.jde, poza: klade ? 'drep' : slape ? 'slape' : null }); if (t.stav === 'vzad' || t.stav === 'vpred') G.paprsky.push([o, [l[0], o[1], l[2]], .5, '#8b5cf6']);
       t.linie.forEach((b, i) => { if (b === pb && !t.lat.jde) return; const m = kr(T(b.x, zem(b.x, b.y), b.y), Sc(posta * .72 * (1 + .5 * b.puls))); D('kolik', m); D('hlavicka', m, b.hotovo ? '#8b5cf6' : '#a3adc4', b.hotovo ? .3 : .1); });
-    } else if (t instanceof TymGnss) { const k = krokTed(t), d = t === uci; osoba(t.g, { vesta: OR, v, radio, helma: '#2fc277', nastroj: 'gnss', predek: d, poza: k?.poza, kotva: t.stav === 'meri' ? t.cil : null, nakl: d ? kyvani(t) : 0, tuka: d && ['Připojení korekcí', 'Uložení bodu'].includes(k?.nazev), opora: d && k?.klic === 'meriS' }); }
+    } else if (t instanceof TymGnss) { const k = krokTed(t), d = t === uci; osoba(t.g, { vesta: OR, v, radio, helma: '#2fc277', nastroj: 'gnss', predek: d, poza: k?.poza, kotva: t.stav === 'meri' ? t.cil : null, nakl: naklonTyce(t) || (d ? kyvani(t) : 0), tuka: d && ['Připojení korekcí', 'Uložení bodu'].includes(k?.nazev), opora: d && k?.klic === 'meriS' }); }
     else if (t instanceof TymSkener) {
       const s = t.stanice, sk = t.stav === 'skenuje';
       if (s) {
@@ -5084,7 +5108,7 @@ function obnovVyuku() {
   e.classList.toggle('mala', !cely); text($('vyMin'), cely ? '–' : '?');
   { const b = !(uci && k && t.kk === k.klic); $('vyZnovu').hidden = $('vyPauza').hidden = b; if (b || vyKrok !== k && vyKrok) pauza = false; $('vyPauza').setAttribute('aria-pressed', pauza); text($('vyPauza'), pauza ? 'Pokračovat' : 'Pauza'); }
   const nm = METODY[t.m].nazev; if (!k) { text($('vyC'), nm); text($('vyN'), 'Hledá další práci'); sPojmy($('vyCo'), 'Všechno v okolí už někdo měří.'); sPojmy($('vyP'), ''); text($('vyT'), ''); text($('vyD'), ''); $('vyI').style.width = 0; $('vyDal').hidden = true; vyKrok = null; return; }
-  { const l = POSTUP[t.m].filter(q => !q.navic), i = l.indexOf(k); text($('vyC'), `${nm} · ${k.cast}${i < 0 ? '' : ` · ${i + 1}/${l.length}`}`); } text($('vyN'), k.nazev); sPojmy($('vyCo'), k.co); sPojmy($('vyP'), 'Proč? ' + k.proc); text($('vyD'), udaje(t, k)); { const q = t.kk === k.klic ? faze(k, t.kp) : ''; text($('vyT'), q && 'Teď: ' + q); }
+  { const l = POSTUP[t.m].filter(q => !q.navic), i = l.indexOf(k); text($('vyC'), `${nm} · ${k.cast}${i < 0 ? '' : ` · ${i + 1}/${l.length}`}`); } { const j = krokPristroje(t, k); text($('vyN'), j.nazev); sPojmy($('vyCo'), j.co); sPojmy($('vyP'), 'Proč? ' + j.proc); } text($('vyD'), udaje(t, k)); { const q = t.kk !== k.klic ? '' : naklonTyce(t) && k.nazev === 'Urovnání na bodě' ? 'hrot je na bodě, senzory měří náklon tyče' : faze(k, t.kp); text($('vyT'), q && 'Teď: ' + q); }
   if (vyKrok !== k) { vyKrok = k; cteno = 0; } else if (uci && (cteno += .2) > 2.5 && !k.d && t.kk !== k.klic) videlKrok(t, k);
   $('vyI').style.width = (t.kk === k.klic ? t.kp : t.stav === 'skenuje' && t.m === 'sken' ? t.mer : 0) * 100 + '%'; $('vyDal').hidden = !(uci && t.kk === k.klic);
 }
@@ -5160,7 +5184,8 @@ function kresliVyuku(na) {
     if (dir && r > 5) { const R = r * 1.55, e = -Math.PI / 2 + dir * 1.15; c.strokeStyle = '#17864a'; c.lineWidth = 2.6; c.beginPath(); c.arc(x, y, R, -Math.PI / 2 - dir * 1.15, e, dir < 0); c.stroke(); const X = x + Math.cos(e) * R, Y = y + sin(e) * R, d = e + dir * Math.PI / 2; cara('#17864a', 2.6, X - Math.cos(d - .6) * 6, Y - sin(d - .6) * 6, X, Y, X - Math.cos(d + .6) * 6, Y - sin(d + .6) * 6); }
   };
   const drahy = (b, w, kus, ...q) => { c.setLineDash(kus); cara(b, w, ...q); c.setLineDash([]); };
-  switch (t.m === 'robot' && k.klic === 'meri' && (k.obr === 'zapis' || k.nazev === 'Povel z kontroleru') ? 'tablet' : k.obr) {
+  switch (t.m === 'robot' && k.klic === 'meri' && (k.obr === 'zapis' || k.nazev === 'Povel z kontroleru') ? 'tablet' : !na && naklonTyce(t) && k.nazev === 'Urovnání na bodě' ? 'naklon' : k.obr) {
+    case 'naklon': { krajina(); const u = mix(0, .55, tw), X = 34 + 62 * Math.sin(u), Y = 86 - 62 * Math.cos(u); drahy('#8b97bd', 2, [4, 4], 34, 86, 34, 20); cara('#ffffff', 5, 34, 86, X, Y); cara('#ff4b4b', 5, mix(34, X, .35), mix(86, Y, .35), mix(34, X, .6), mix(86, Y, .6)); kruh(X, Y, 9, '#ff8a3d'); kruh(34, 86, 4, '#e8364a'); nap(Math.round(u * 180 / Math.PI) + '°', 47, 14, 12); break; }
     case 'vyluka': { krajina(); for (let i = 0; i < 6; i++) box('#7d6a5c', 6 + i * 16, 84, 8, 4); box('#c9d2e4', 0, 81, 100, 3); panak(28, 80, '#ffd043'); const u = p > .3 && sin(cas * 5) > 0; if (u) for (let i = 1; i < 4; i++) { c.strokeStyle = '#d9600f'; c.lineWidth = 2.6; c.beginPath(); c.arc(38, 46, i * 6, -.6, .6); c.stroke(); } cara('#46507c', 3, 72, 80, 72, 30); kruh(72, 28, 12, '#e8364a'); box('#fff', 64, 25, 16, 6); nap('VÝLUKA', 58, 15, 11); break; }
     case 'zajist': { krajina(); cara('#8b97bd', 5, 78, 82, 78, 6); cara('#8b97bd', 2.6, 78, 12, 44, 12); box('#fff', 71, 38, 14, 14); cara('#e8364a', 2.4, 78, 38, 78, 52); cara('#e8364a', 2.4, 71, 45, 85, 45); stativ(24, 84, 30); box('#ffc21e', 18, 36, 13, 17); kruh(31, 45, 3, '#29386b'); drahy('#ff2f3f', 2.4, [5, 4], 33, 45, mix(33, 77, tw), 45); if (p > .6) nap('8,412 m', 50, 34, 11, '#17864a'); break; }
     case 'rozchod': { box('#a79d92'); for (let i = 0; i < 5; i++) box('#7d6a5c', 8, 6 + i * 20, 84, 9); for (const x of [24, 70]) { box('#6c748f', x - 3, 0, 12, 100); box('#dfe8f6', x, 0, 6, 100); } const y = 50; box('#ffb52e', 30, y - 5, 40, 10); kruh(50, y, 9, '#46507c'); kruh(50, y, 5, '#8fdcff'); cara('#17864a', 2.4, 31, y + 17, 69, y + 17); box('#fff', 20, 74, 60, 18); nap(`${1435 + Math.round(3 * sin(cas * 1.3) * zb)} mm`, 50, 88, 14, '#17864a'); break; }
@@ -5727,7 +5752,7 @@ function listKancelar(o) {
   const w = prvek(o, 'div', 'obsah'); prvek(w, 'h3', '', 'Na stole');
   prvek(w, 'button', 'odkaz', 'Nakouknout do kanceláře').onclick = navstivKancl;
   if (!S.spisy.length) prvek(w, 'p', 'drobne', S.spisu ? 'Všechno je zpracované. Další měření přinesou čety z terénu.' : 'Až čety doměří zakázku, geodeti tady z bodů udělají mapu.');
-  else { const d = prvek(w, 'div', 'stul'); S.spisy.forEach(q => { const b = prvek(d, 'button', 'spis ' + q.t, `<svg viewBox="0 0 44 44" aria-hidden="true">${SPISY[q.t].ik}</svg><b>${SPISY[q.t].nazev}</b><span></span><span class="pruh"><i></i></span>`), i = b.querySelector('i'); b.onclick = () => otevriKancl(q); UI.prvky.push(() => { const n = S.spisy.indexOf(q); text(b.children[2], n < U_STOLU ? `${q.n}, hotovo ${Math.floor((q.p || 0) * 100)} %` : `${q.n}, čeká`); i.style.width = (q.p || 0) * 100 + '%'; }); }); }
+  else { const d = prvek(w, 'div', 'stul'); S.spisy.forEach(q => { const b = prvek(d, 'button', 'spis ' + q.t, `<svg viewBox="0 0 44 44" aria-hidden="true">${SPISY[q.t].ik}</svg><b>${SPISY[q.t].nazev}</b><span></span><span class="pruh"><i></i></span>`), i = b.querySelector('i'); b.onclick = () => otevriKancl(q); UI.prvky.push(() => { const n = naStole().indexOf(q); text(b.children[2], q.ces ? `${q.n}, nesou z terénu` : n < U_STOLU ? `${q.n}, hotovo ${Math.floor((q.p || 0) * 100)} %` : `${q.n}, čeká`); i.style.width = (q.p || 0) * 100 + '%'; }); }); }
   prvek(w, 'h3', '', 'Vybavení'); spol.forEach((v, i) => { if (ma(v.id) && !(i && ma(spol[i - 1].id))) prvek(w, 'h3', '', 'Už máš'); kartaVybaveni(w, v); });
   prvek(w, 'p', 'drobne', 'Lepší totálky, skenery a další přístroje se kupují v Četách u každé metody.');
 }
@@ -5848,10 +5873,11 @@ function odevzdejSpis(sp, k = 1, sam = false) {
 }
 /** Přiletí ke kanceláři tak blízko, že se zvedne střecha. */
 function navstivKancl() { sledovana = null; if (!vedleSebe()) sbalPanel(true); letNa(MAPA.kancelar.x, MAPA.kancelar.y, 400); UI.hlaska('Tady vznikají mapy', 'Klepni na dům a uvidíš, co mají geodeti na obrazovce.'); }
-function zpracujSpisy(dt) { let n = 0; for (const sp of [...S.spisy]) { if (sp.ja) continue; if (++n > U_STOLU) break; sp.p = (sp.p || 0) + dt / DELKA_SPISU[sp.t]; if (sp.p >= 1) odevzdejSpis(sp); } }
+function zpracujSpisy(dt) { nesSpisy(dt); let n = 0; for (const sp of [...S.spisy]) { if (sp.ja || sp.ces) continue; if (++n > U_STOLU) break; sp.p = (sp.p || 0) + dt / DELKA_SPISU[sp.t]; if (sp.p >= 1) odevzdejSpis(sp); } }
 /** Okno do kanceláře: nahoře geodeti u stolů, pod nimi obrazovka toho, na koho se díváš. */
 let kancO = null;
-function otevriKancl(sp = S.spisy.find(q => !q.ja)) {
+function otevriKancl(sp = naStole()[0]) {
+  if (sp?.ces) { const o = poslove.find(o => o.q === sp); if (o) { sledovana = null; if (!vedleSebe()) sbalPanel(true); letNa(o.p.x, o.p.y, 420); UI.hlaska('Zápisník je na cestě', 'Geodet ho nese z terénu. Zpracovávat se začne, až dorazí.'); return; } }
   const t = $('spisTelo'); t.textContent = ''; t.scrollTop = 0; text($('tSpis'), 'V kanceláři'); const pl = prvek(t, 'canvas', 'kancS'); pl.width = 640; pl.height = 330; pl.setAttribute('role', 'img'); pl.setAttribute('aria-label', 'Geodeti pracují u počítačů');
   kancO = { pl, sp, hotovo: 0, po: 0, n: 0, x: 0, y: 0 }; if (!$('dlgSpis').open) $('dlgSpis').showModal();
   if (!sp) { prvek(t, 'p', 'zpravaS', 'Všechno je hotové. Další měření přinesou čety z terénu.'); return; }
@@ -5863,9 +5889,9 @@ function otevriKancl(sp = S.spisy.find(q => !q.ja)) {
 function kresliKancl(dt) {
   const o = kancO, sp = o.sp; if (!$('dlgSpis').open) { kancO = null; return; }
   const R = Math.min(420, platno.width, platno.height); if (R >= 100) { nastavDobu(true); const zat = pocasi.zataz, ml = pocasi.mlha; pocasi.zataz = pocasi.mlha = 0; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.stin); obrazek(scenaKancl, R); pocasi.zataz = zat; pocasi.mlha = ml; nastavDobu(); const c = o.pl.getContext('2d'); c.clearRect(0, 0, 640, 330); c.drawImage(platno, 0, platno.height - R + R * .24, R, R * 330 / 640, 0, 0, 640, 330); }
-  if (!sp) { if (S.spisy.some(q => !q.ja)) otevriKancl(); return; }
+  if (!sp) { if (naStole().length) otevriKancl(); return; }
   const p = o.hotovo ? 1 : sp.p || 0, V = VEDE[sp.t], N = o.kroky.length, ma = Math.min(N, Math.floor(p / .8 * N)); ticheSpisy = ma - o.n > 1; while (o.n < ma) o.kroky[o.n++].klik?.(); ticheSpisy = false;
-  o.pruh.style.width = p * 100 + '%'; o.zpr.className = 'zpravaS' + (o.zaver ? ' ano' : ''); text(o.zpr, o.hotovo ? `Odevzdáno, +${fmtKc(o.hotovo)}. ${o.zaver || ''}` : o.zaver || (S.spisy.filter(q => !q.ja).indexOf(sp) >= U_STOLU ? 'Čeká na stole, až se uvolní ruce.' : V.t[V.druha?.(o.h) ? 1 : 0]));
+  o.pruh.style.width = p * 100 + '%'; o.zpr.className = 'zpravaS' + (o.zaver ? ' ano' : ''); text(o.zpr, o.hotovo ? `Odevzdáno, +${fmtKc(o.hotovo)}. ${o.zaver || ''}` : o.zaver || (naStole().indexOf(sp) >= U_STOLU ? 'Čeká na stole, až se uvolní ruce.' : V.t[V.druha?.(o.h) ? 1 : 0]));
   const r = o.mon.getBoundingClientRect(), c = o.kroky[Math.min(o.n, N - 1)].misto(), a = 1 - Math.exp(-dt * 4); if (c) { o.x += (c[0] - r.left - o.x) * a; o.y += (c[1] - r.top - o.y) * a; } o.kurz.style.transform = `translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px)`;
   if (o.hotovo) { o.sam.hidden = true; if ((o.po += dt) > 5) otevriKancl(); }
 }
@@ -5875,7 +5901,7 @@ function scenaKancl(D) {
 }
 /** Stoly, lidé a věci na zdi. Kdo má na stole spis, píše; ostatní čtou z obrazovky. */
 function vnitrekKancl(K, zed = true) {
-  const k = (x, y, z, a, b, c, col, zar) => K('kostka', kr(T(x, y, z), Sc(a, b, c)), col, zar), n = S.spisy.filter(q => !q.ja).length;
+  const k = (x, y, z, a, b, c, col, zar) => K('kostka', kr(T(x, y, z), Sc(a, b, c)), col, zar), n = naStole().length;
   if (zed) { k(-34, 20, -20.6, 28, 18, 1, '#ffffff'); k(-34, 21.6, -20, 24, 14.8, 1, '#9bdcff'); k(-34, 21.6, -19.6, 1.4, 14.8, 1, '#ffffff'); k(2, 19, -20.6, 27, 20, 1, '#fffdf2'); for (const [x, y, a, b, c] of [[-2, 21, 10, 8, '#bfe8a8'], [8, 21, 6, 13, '#ffd98a'], [-4, 32, 12, 4, '#9bdcff'], [6, 35.5, 9, 2, '#ff8a5c']]) k(x, y, -20, a, b, .6, c); k(33, 24, -18, 24, 2, 7, '#a9713f'); for (let i = 0; i < 5; i++) k(24.4 + i * 4.2, 26, -18, 3.4, 8 + i * 7 % 4, 5, ['#e8364a', '#2f7df6', '#17a398', '#ffc21e', '#7a3ff0'][i]); }
   for (const s of [-1, 1]) {
     const pise = n >= (s < 0 ? 1 : 2), m = kr(T(s * 23, 0, 4), RY(s * -.5)), q = (x, y, z, a, b, c, col, zar) => K('kostka', kr(m, T(x, y, z), Sc(a, b, c)), col, zar), F = pise ? Math.sin(casHry * 11 + s) : 0;
