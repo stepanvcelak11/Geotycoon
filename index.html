@@ -541,7 +541,7 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
 <dialog id="dlgNast" class="maly" aria-labelledby="tNast">
   <div class="dhlava"><h2 id="tNast">Nastavení</h2><button class="kolo" data-zavri aria-label="Zavřít">×</button></div>
   <div class="dtelo">
-    <h3>Hra</h3><label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#14a098" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500" fill="#fff"/><circle cx="17.500" cy="16" r="2.500" fill="#fff"/></svg><span>Hudba<small>Každá krajina má svou, v noci zklidní</small></span><input type="checkbox" role="switch" id="nHudba"></label>
+    <h3>Hra</h3><label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#14a098" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500" fill="#fff"/><circle cx="17.500" cy="16" r="2.500" fill="#fff"/></svg><span>Hudba<small>Klidný podkres, každá krajina má svou</small></span><input type="checkbox" role="switch" id="nHudba"></label>
     <label class="nast hlasitost" id="radHlas"><span>Hlasitost</span><input type="range" aria-label="Hlasitost hudby a terénu" id="nHlas" min="5" max="100" step="5"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#2fae6b" aria-hidden="true"><path d="M4 20c2-7 5-11 16-15-1 10-6 14-13 13"/><path d="M4 20 13 11"/></svg><span>Zvuky z terénu<small>Ptáci, déšť, stroje a práce čety, když jsi blízko</small></span><input type="checkbox" role="switch" id="nTeren"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#2f7df6" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="#fff"/><path d="M16 8.500a5 5 0 010 7M19 5.500a9 9 0 010 13"/></svg><span>Pípání<small>Tichý tón při zaměření bodu a nákupu</small></span><input type="checkbox" role="switch" id="nZvuk"></label>
@@ -5464,50 +5464,53 @@ function zvuk(f) {
 }
 function zapniAudio() { try { if (!audio && navigator.audioSession) navigator.audioSession.type = 'ambient'; audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume().catch(() => { }); } catch { /* zvuk není k dispozici */ } }
 
-/* --- Hudba: skládá se za běhu, bez souborů -----------------------------------------
-   Doba = osmina. Čísla v melodii jsou stupně stupnice (0 = základní tón, 7 = o oktávu výš), tečka je pauza.
-   Akordy jsou také stupně. Každá krajina má svou stupnici, tóninu a tempo. */
+/* --- Hudba: klidný podkres skládaný za běhu, bez souborů ---------------------------
+   Dlouhé měkké akordy se přelévají jeden do druhého a nad nimi občas zazní pár tónů klavíru s dozvukem. Žádný rytmus.
+   Čísla jsou stupně stupnice (0 = základní tón, 7 = o oktávu výš), tečka je ticho. Každý akord má osm dob, doba trvá asi vteřinu. */
 const STUPNICE = { dur: [0, 2, 4, 5, 7, 9, 11], moll: [0, 2, 3, 5, 7, 8, 10], jih: [0, 2, 4, 5, 7, 9, 10] };
 const DILY = {
-  A: ['0 4 5 3 0 4 3 4', '4.247.4. 6.468.6. 7.579.7. 5...3.5. 4.247.9. 8.6.4... 5.7.5.3. 4.......'],
-  Z: ['0 4 5 3 0 4 3 0', '4.247.4. 6.468.6. 7.579.7. 5...3.5. 4.247.9. 8.6.4... 5.3.5.7. 7.......'],
-  B: ['5 3 0 4 5 3 1 4', '9..79.b. a.9.7... 7..47.9. 8...6... 9..79.b. c.b.9.7. 8.5.3.5. 6.8.4...'],
-  M: ['0 3 5 4', null],                                   // mezihra: jen rozložené akordy
+  A: ['0 5 3 4', '4...2... 7...4... 5.....7. 4.......'],
+  B: ['0 2 3 0', '7..9.... 6...4... 5...7... 4.......'],
+  C: ['5 3 0 4', '9...7... 7..5.... 4...2..4 6.......'],
+  T: ['3 0', '........ ........'],                    // nádech: jen akordy
 };
-const SKLADBA = 'AZMBZMABZM';
+const SKLADBA = 'ABTCATBCT';
 const hudba = { bezi: 0, vystup: null, dil: 0, takt: 0, cas: 0 };
-/** Nálada podle mapy: [stupnice, posun základního tónu v půltónech, doby za minutu]. */
-function naladaHudby() { const v = MAPA.sv, i = S.mapa; return [v.snih || v.listi ? 'moll' : v.palmy ? 'jih' : 'dur', [0, -3, 2, -5, 3, -2, 5, -4][i % 8], (v.palmy ? 92 : v.snih ? 74 : 82) + i % 3 * 3]; }
+/** Nálada podle mapy: [stupnice, posun základního tónu v půltónech, délka jednoho akordu v sekundách]. */
+function naladaHudby() { const v = MAPA.sv, i = S.mapa; return [v.snih || v.listi ? 'moll' : v.palmy ? 'jih' : 'dur', [0, -3, 2, -5, 3, -2, 4, -4][i % 8], (v.snih ? 9.6 : 8.4) + i % 3 * .4]; }
 function tonHudby(c, kam, druh, midi, t, delka, sila) { // jeden tón nástroje
   const f = 440 * 2 ** ((midi - 69) / 12), g = c.createGain(), o = []; g.connect(kam);
   const osc = (typ, nas, h, rozlad = 0) => { const x = c.createOscillator(), y = c.createGain(); x.type = typ; x.frequency.value = f * nas; x.detune.value = rozlad; y.gain.value = h; x.connect(y).connect(g); o.push(x); return y; };
   g.gain.setValueAtTime(0, t);
-  if (druh === 'marimba') { osc('sine', 1, 1); osc('triangle', 1, .22); const u = osc('sine', 4, .28); u.gain.setValueAtTime(.28, t); u.gain.exponentialRampToValueAtTime(.001, t + .12); g.gain.linearRampToValueAtTime(sila, t + .006); g.gain.exponentialRampToValueAtTime(sila * .001, t + delka); }
-  else if (druh === 'basa') { osc('sine', 1, 1); osc('triangle', 1, .3); g.gain.linearRampToValueAtTime(sila, t + .03); g.gain.exponentialRampToValueAtTime(sila * .002, t + delka); }
-  else { osc('triangle', 1, .6, -5); osc('triangle', 1, .6, 6); g.gain.linearRampToValueAtTime(sila, t + delka * .35); g.gain.setValueAtTime(sila, t + delka * .6); g.gain.linearRampToValueAtTime(0, t + delka * 1.15); delka *= 1.15; }
+  if (druh === 'klavir') { // měkký úhoz, vyšší složky doznívají dřív
+    osc('sine', 1, 1); for (const [n, h, d] of [[2, .28, .45], [3, .1, .25]]) { const u = osc('sine', n, h); u.gain.setValueAtTime(h, t); u.gain.exponentialRampToValueAtTime(h * .01, t + delka * d); }
+    g.gain.linearRampToValueAtTime(sila, t + .025); g.gain.exponentialRampToValueAtTime(sila * .3, t + delka * .3); g.gain.exponentialRampToValueAtTime(sila * .002, t + delka);
+  } else { // akord a bas: pomalu se vynoří a zase se rozplyne
+    osc('sine', 1, .7); if (druh === 'akord') { osc('triangle', 1, .4, -4); osc('triangle', 1, .4, 5); }
+    g.gain.linearRampToValueAtTime(sila, t + delka * .3); g.gain.setValueAtTime(sila, t + delka * .6); g.gain.linearRampToValueAtTime(0, t + delka);
+  }
   for (const x of o) { x.start(t); x.stop(t + delka + .03); } o[0].onended = () => g.disconnect();
 }
-/** Výstup hudby: hlasitost, měkký filtr na akordy a ozvěna. */
+/** Výstup hudby: hlasitost, měkký filtr na akordy a dlouhý dozvuk velkého sálu. */
 function pultHudby(c) {
-  const hlas = c.createGain(), akordy = c.createBiquadFilter(), solo = c.createGain(), oz = c.createDelay(1), zpet = c.createGain(), tlum = c.createBiquadFilter(), mokre = c.createGain();
-  akordy.type = tlum.type = 'lowpass'; akordy.frequency.value = 900; tlum.frequency.value = 1800; oz.delayTime.value = .42; zpet.gain.value = .32; mokre.gain.value = .3;
-  akordy.connect(hlas); solo.connect(hlas); solo.connect(oz); oz.connect(tlum); tlum.connect(zpet).connect(oz); tlum.connect(mokre).connect(hlas); hlas.connect(c.destination); return { hlas, akordy, solo };
+  const hlas = c.createGain(), akordy = c.createBiquadFilter(), solo = c.createGain(), sal = c.createConvolver(), tlum = c.createBiquadFilter(), mokre = c.createGain(), n = c.sampleRate * 2.4 | 0, b = c.createBuffer(2, n, c.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / 900) * (1 - i / n) ** 2.4; }
+  sal.buffer = b; akordy.type = tlum.type = 'lowpass'; akordy.frequency.value = 1500; akordy.Q.value = .3; tlum.frequency.value = 2600; mokre.gain.value = .75;
+  akordy.connect(hlas); solo.connect(hlas); solo.connect(tlum); akordy.connect(tlum); tlum.connect(sal).connect(mokre).connect(hlas); hlas.connect(c.destination); return { hlas, akordy, solo };
 }
-/** Zahraje jeden takt od času t a vrátí jeho délku v sekundách. */
-function zahrajTakt(c, p, dil, takt, t, [st, posun, tempo], noc, kolo) {
-  const osm = 30 / tempo, delka = osm * 8, [ak, mel] = DILY[dil], z = 60 + posun, q = STUPNICE[st], midi = n => z + 12 * Math.floor(n / 7) + q[n % 7], ch = +ak.split(' ')[takt], a = [ch, ch + 2, ch + 4], nah = () => (Math.random() - .5) * .012;
-  for (const n of a) tonHudby(c, p.akordy, 'akord', midi(n) - (n > 5 ? 12 : 0), t, delka, .055);
-  tonHudby(c, p.hlas, 'basa', midi(ch) - (ch > 3 ? 36 : 24), t, delka * .55, .17); if (!noc) tonHudby(c, p.hlas, 'basa', midi(ch) - (ch > 3 ? 36 : 24), t + osm * 5, delka * .3, .09);
-  if (!mel) { [0, 1, 2, 3, 2, 1, 2, 1].forEach((k, i) => { if (!noc || i % 2 === 0) tonHudby(c, p.solo, 'marimba', midi(k === 3 ? ch + 7 : a[k]), t + i * osm + Math.abs(nah()), 1.1, .055 + (i === 0) * .02); }); return delka; }
-  [...mel.split(' ')[takt]].forEach((x, i) => { if (x === '.' || noc && i % 4 && Math.random() < .5) return; const n = parseInt(x, 16), s = (i ? .1 : .125) * (noc ? .75 : 1); tonHudby(c, p.solo, 'marimba', midi(n) + (noc ? 0 : 12), t + i * osm + Math.abs(nah()), noc ? 2 : 1.3, s); if (kolo % 2 && !i) tonHudby(c, p.solo, 'marimba', midi(n + 2) + (noc ? 0 : 12), t + .02, 1.2, s * .45); });
-  if (!noc && kolo % 2) for (const i of [1, 3, 5, 7]) tonHudby(c, p.solo, 'marimba', midi(a[(i >> 1) % 3]), t + i * osm, .5, .03);
+/** Zahraje jeden akord od času t a vrátí, za kolik sekund má přijít další. */
+function zahrajTakt(c, p, dil, takt, t, [st, posun, delka], noc, kolo) {
+  const [ak, mel] = DILY[dil], z = 60 + posun, q = STUPNICE[st], midi = n => z + 12 * Math.floor(n / 7) + q[n % 7], ch = +ak.split(' ')[takt], dolu = ch > 2 ? 12 : 0;
+  for (const [n, s] of [[ch, .05], [ch + 2, .04], [ch + 4, .045], [ch + 8, .03]]) tonHudby(c, p.akordy, 'akord', midi(n) - (n > ch + 4 ? 0 : dolu), t, delka * 1.5, s);
+  tonHudby(c, p.hlas, 'bas', midi(ch) - 12 - dolu, t, delka * 1.45, .06);
+  [...mel.split(' ')[takt]].forEach((x, i) => { if (x === '.' || i && Math.random() < (noc ? .6 : .2)) return; tonHudby(c, p.solo, 'klavir', midi(parseInt(x, 16)) + (noc || kolo % 3 === 2 ? 0 : 12), t + 1 + i * delka / 8 + Math.random() * .09, 5.5, (i ? .075 : .09) * (noc ? .8 : 1)); });
   return delka;
 }
 /** Hlídá, aby bylo vždy nachystáno půldruhé sekundy hudby dopředu. Sama se zapne i utiší. */
 function hlidejHudbu() {
   const h = hudba, chce = S.nastaveni.hudba && !document.hidden; if (!chce || !audio || audio.state !== 'running') return;
   if (!h.vystup) { h.vystup = pultHudby(audio); h.vystup.hlas.gain.value = 0; h.cas = 0; }
-  h.vystup.hlas.gain.setTargetAtTime(S.nastaveni.hlasitost ** 1.5 * 1.6, audio.currentTime, .5);
+  h.vystup.hlas.gain.setTargetAtTime(S.nastaveni.hlasitost ** 1.5 * 2.1, audio.currentTime, .5);
   if (h.cas < audio.currentTime) h.cas = audio.currentTime + .15;
   while (h.cas < audio.currentTime + 1.5) {
     const d = SKLADBA[h.dil % SKLADBA.length]; h.cas += zahrajTakt(audio, h.vystup, d, h.takt, h.cas, naladaHudby(), doba.noc > .5, h.dil);
