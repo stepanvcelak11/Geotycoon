@@ -3630,12 +3630,17 @@ const maxOdstup = () => omez(W * .62 * FOV / Math.min(1.6, kamera.sirka / kamera
 const prehled = () => ({ x: (oblast.x0 + oblast.x1) / 2, y: (oblast.y0 + oblast.y1) / 2, d: Math.min(1250, maxOdstup() * .85) });
 function omezKameru() { const k = kamera; k.d = omez(k.d, sledovana ? 80 : 230, maxOdstup()); 
   const M = maxOdstup(), t = hladce(k.d, Math.min(1000, M * .6), M), { x0, x1, y0, y1 } = oblast, sx = (x0 + x1) / 2, sy = (y0 + y1) / 2; k.x = omez(k.x, mix(x0 + 60, sx, t), mix(x1 - 60, sx, t)); k.y = omez(k.y, mix(y0 + 60, sy, t), MAPA.vnitrek?.typ === 'dul' ? H + 40 : mix(y1 - 60, sy, t)); } // čím dál, tím blíž středu ostrova
+/** Při přiblížení k budově, tunelu nebo dolu vrátí četu uvnitř, která je nejblíž středu pohledu. */
+function cetaUvnitr() {
+  const M = MAPA.vnitrek, k = kamera; if (!M || uvod || sledovana || k.d > 680 || Math.abs(k.x - M.x) > M.a + 40 || Math.abs(k.y - M.y) > M.b + (M.typ === 'dul' ? 340 : 100)) return null;
+  let n = null; for (const t of tymy) if (METODY[t.m].jen === M.typ && t.g.h != null && t.stav !== 'jde' && (!n || Math.abs(t.g.x - k.x) < Math.abs(n.g.x - k.x) - (n === M.nej ? 30 : 0))) n = t; return M.nej = n;
+}
 /** Spočítá matice. Zblízka se díváme víc z boku, zdálky víc shora. */
 function nastavKameru() {
-  let dul; const k = kamera, s = omez(mix(mix(.62, .98, hladce(k.d, 250, 2400)), .46, k.n) + k.skl - (dul = MAPA.vnitrek?.typ === 'dul' && !sledovana && !uvod ? hladce(k.y, H - 160, H + 20) * hladce(1600 - k.d, 0, 700) * hladce(Math.cos(k.u), .2, .8) * hladce(330 - Math.abs(k.x - MAPA.vnitrek.x), 0, 200) : 0) * .42, .2, 1.4), v = teren(k.x, k.y) * hladce(1500 - k.d, 0, 1000) + 12 + (k.patro || 0) - dul * 120, /* u jámy se pohled skloní, aby bylo vidět do pater */ r = Math.cos(s) * k.d;
-  k.oko = [k.x + Math.sin(k.u) * r, v + Math.sin(s) * k.d, k.y + Math.cos(k.u) * r];
+  let dul; const k = kamera, bl = hladce(950 - k.d, 0, 350) * 200, s = omez(mix(mix(.62, .98, hladce(k.d, 250, 2400)), .46, k.n) + k.skl - (dul = MAPA.vnitrek?.typ === 'dul' && !sledovana && !uvod ? hladce(k.y, H - 160 - bl, H + 20 - bl) * hladce(1600 - k.d, 0, 700) * hladce(Math.cos(k.u), .2, .8) * hladce(330 - Math.abs(k.x - MAPA.vnitrek.x), 0, 200) : 0) * .42, .2, 1.4), v = teren(k.x, k.y) * hladce(1500 - k.d, 0, 1000) + 12 + (k.patro || 0) + dul * (k.dulV ?? -120), ky = dul ? mix(k.y, Math.max(k.y, MAPA.vnitrek.y), dul) : k.y, /* u jámy se pohled skloní, aby bylo vidět do pater */ r = Math.cos(s) * k.d;
+  k.oko = [k.x + Math.sin(k.u) * r, v + Math.sin(s) * k.d, ky + Math.cos(k.u) * r];
   // střed pohledu posuneme mírně dolů, aby krajinu nezakrývala horní lišta
-  k.PV = kr4(perspektiva(FOV, k.sirka / k.vyska, Math.max(20, k.d * .15), k.d + 4500), pohledNa(k.oko, [k.x, v + k.d * .015, k.y]));
+  k.PV = kr4(perspektiva(FOV, k.sirka / k.vyska, Math.max(20, k.d * .15), k.d + 4500), pohledNa(k.oko, [k.x, v + k.d * .015, ky]));
   // střed záběru patří doprostřed části, kterou nezakrývá vysunutý panel
   const q = Math.max(k.zakryto, k.karta) / k.vyska, qx = (k.zakrytoX - k.kartaX) / k.sirka; if (q || qx) for (let i = 0; i < 16; i += 4) { k.PV[i] -= qx * k.PV[i + 3]; k.PV[i + 1] += q * k.PV[i + 3]; }
 }
@@ -3652,7 +3657,10 @@ function pohniKamerou(dt) {
   if (zaKym !== sledovana) { zaKym = sledovana; k.zv = 1; } if (!sledovana && k.skl) k.skl = Math.abs(k.skl) < .003 ? 0 : k.skl * (1 - a);
   if (sledovana) { let p = polohaTymu(sledovana), d = sledovana === uci && ['stavi', 'orientace', 'kontrola', 'zaba', 'bali', 'start', 'priprava', 'krizovy', 'zapis'].includes(sledovana.stav) && !(sledovana.m === 'robot' && (sledovana.geodet.jde || krokTed(sledovana)?.nazev === 'Hledání hranolu')) || sledovana === uci && sledovana.stav === 'sit' && (sledovana.geodet || sledovana.g)?.tluce > 0 ? ({ 'Centrace': 118, 'Přesná horizontace': 108, 'Nasazení přístroje': 150, 'Krabicová libela': 135, 'Zašlápnutí nohou': 140, 'Postavení a libela': 135, 'Zadání stanoviska': 108, 'Volba rozlišení': 125, 'Kontrola orientace': 112, 'Zacílení na druhý bod': 112, 'Druhá poloha dalekohledu': 108, 'Kontrolní orientace': 112, 'Kompenzátor a ostření': 125, 'Rozložení dronu': 140 })[krokTed(sledovana)?.nazev] || 165 : sledovana === uci && (sledovana.m === 'gnss' && ['float', 'fix', 'meri'].includes(sledovana.stav) || sledovana.m === 'robot' && (sledovana.stav === 'meri' && sledovana.paprsek)) ? 185 : 320; if (d < 300 && d !== 185 && sledovana.stanice) { p = sledovana.stanice; if (/^(Nasazení|Balení|Stativ a)/.test(krokTed(sledovana)?.nazev)) { const q = mistoKufru(p); p = { x: mix(p.x, q.x, .55), y: mix(p.y, q.y, .55) }; } } if (sledovana.stav === 'zaba') p = sledovana.lat; const g = sledovana.g; if (sledovana.m === 'dron' && !sledovana.vRuce && d > 300) { p = { x: mix(p.x, g.x, .5), y: mix(p.y, g.y, .5) }; d = omez(400 + vzd(sledovana, g) * 1.7, 400, 1000); } k.x += (p.x - k.x) * a; k.y += (p.y - k.y) * a; k.d += (d * k.zv - k.d) * a; }
   else if (prelet) { k.x += (prelet.x - k.x) * a; k.y += (prelet.y - k.y) * a; k.d += (prelet.d - k.d) * a; if ((prelet.t += dt) > 1.6) prelet = null; }
-  else { k.patro = 0; return; }
+  else {
+    k.patro = 0; const M = MAPA.vnitrek; if (M?.typ === 'dul') { // do dolu se kouká zepředu, na patro s nejbližší četou
+      const t = cetaUvnitr(); k.dulV = (k.dulV ?? -120) + ((t && k.d < 560 ? Math.min(-40, t.g.h - M.h + 34) : -120) - (k.dulV ?? -120)) * a; if (k.d < 680 && k.y > H - 300 && Math.abs(k.x - M.x) < 300 && casHry - rozhlizel > 2.5) cilU += Math.atan2(Math.sin(-cilU), Math.cos(-cilU)) * a;
+    } return; }
   if (sledovana && sledovana === uci) zabery(sledovana); omezKameru(); { const g = sledovana && polohaTymu(sledovana), c = g?.h != null ? g.h - teren(g.x, g.y) : 0; k.patro = (k.patro || 0) + (c - (k.patro || 0)) * a; }
 }
 /** Na začátku kroku natočí pohled tak, aby bylo vidět, co má geodet před sebou. Ruční rozhlížení má přednost. */
@@ -4122,7 +4130,7 @@ function kresliVelkou() {
 const odklop = {};
 function kresliVnitrek() {
   const M = MAPA.vnitrek; if (!M) return; M.je = (M.je || 0) + ((vOblasti(M) ? 1 : 0) - (M.je || 0)) * (1 - Math.exp(-snimek * 1.6)); if (M.je < .01) return;
-  const t = sledovana && METODY[sledovana.m].jen && sledovana.g.h != null && sledovana.stav !== 'jde' ? sledovana : null, V = PATRO_V, k = t ? Math.floor((t.g.h - M.h + 6) / V) : 9, Z = kr(T(M.x, M.h, M.y), Sc(1, Math.max(.01, M.je), 1));
+  const t = sledovana && METODY[sledovana.m].jen && sledovana.g.h != null && sledovana.stav !== 'jde' ? sledovana : cetaUvnitr(), V = PATRO_V, k = t ? Math.floor((t.g.h - M.h + 6) / V) : 9, Z = kr(T(M.x, M.h, M.y), Sc(1, Math.max(.01, M.je), 1));
   const f = (n, je) => { const q = odklop[n] = (odklop[n] ?? 1) + ((je ? 1 : 0) - (odklop[n] ?? 1)) * (1 - Math.exp(-snimek * 6)); return q > .03 ? q : 0; }, dil = (m, h, q) => { if (q) D(m, kr(Z, T(0, h + (1 - q) * 70, 0), Sc(.3 + .7 * q, q, .3 + .7 * q))); };
   if (M.typ === 'dum') {
     for (let i = 0; i < 3; i++) { const q = i ? f('p' + i, i <= k) : 1; if (!q) continue; dil(i ? 'domPodlaha' : 'domZaklad', i * V, q); dil('domKramy', i * V, q); const cely = !t || i < k; dil(cely ? 'domSteny' : 'domNizke', i * V, q); }
