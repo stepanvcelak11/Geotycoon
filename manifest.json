@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Topograf – geodetická idle hra",
   "short_name": "Topograf",
-  "description": "Kreslená 3D idle/tycoon hra o zeměměřičích: zmapuj osm slavných míst od vesnice po pyramidy.",
+  "description": "Kreslená 3D idle/tycoon hra o zeměměřičích: zmapuj slavná místa od vesnice po pyramidy a postav si vlastní město.",
   "lang": "cs",
   "start_url": "./",
   "scope": "./",
