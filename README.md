@@ -18,6 +18,9 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Počasí a příhody:** déšť, mlha, vítr nebo vedro některým metodám pomůžou a jiným uškodí (`POCASI`). Drobné příhody v terénu (`PRIHODY`) vyřeší klepnutí a četa pak chvíli pracuje dvakrát rychleji.
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
 - **Smlouvy na čas** a **káva** odměňují aktivní hru. Za dvojitou šibeniční je bedna, ve které může být lepší přístroj.
+- **Zakázka na dny:** samostatný svět s jednou četou, který běží podle skutečných hodin, i když je hra zavřená (`DLOUHE`, `dlPlan`, `dlStav`). Přes den se měří, večer zálohují data, v noci se spí. Každá zakázka má rekognoskaci, síť, měření, výpočet, chybu k odhalení a doměření. Platí bednami a žetony. Hlavní mapa bez hráče nevydělává.
+- **Mapa se staví sama:** na začátku není žádná silnice. Pokládá ji finišer, zůstane tam a teprve po ní jezdí auto se skenerem a provoz (`S.cesta`). Zůstávají i domy a mezníky z hotových zakázek.
+- **Bedny:** chodí po čtvrtinách mapy, za odevzdání, za velkou stavbu a za zakázku na dny. Otevírají se páčidlem v 3D scéně.
 - **Sklad techniky:** za každou odevzdanou mapu přibudou žetony na skutečné přístroje. Zůstávají napořád.
 - **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
 - Každé místo má vlastní terén, místní druh zakázky a pravidlo, které mění výhodnost metod.
