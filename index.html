@@ -231,6 +231,7 @@ dialog.maly { width: min(440px, calc(100vw - 24px)); }
 .tl.pozor { background: #ffd5dc; color: #a3173a; box-shadow: 0 3px 0 #eba9b6; }
 .tl.pozor.jiste { background: #c4244a; color: #fff; box-shadow: 0 3px 0 #87132f; }
 #statistiky { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #statistiky div { background: var(--bila); border-radius: 16px; padding: 10px 14px; font-size: 13.5px; color: var(--tlumeny); } #statistiky b { display: block; font: 600 19px/1.2 var(--nadpis); color: var(--inkoust); }
+.nast[hidden] { display: none; } .nast.hlasitost { padding-left: 72px; } .nast input[type=range] { width: 46%; height: 32px; accent-color: #14a098; }
 .nast > span { flex: 1; min-width: 0; } .nast > svg { width: 42px; height: 42px; border-radius: 13px; flex: none; } .dtelo h3 { margin: 16px 4px 8px; font: 600 16px var(--nadpis); } .dtelo h3:first-child { margin-top: 2px; }
 .velke { font: 600 36px var(--nadpis); color: var(--zelena); margin: 8px 0 16px; }
 
@@ -474,7 +475,9 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
 <dialog id="dlgNast" class="maly" aria-labelledby="tNast">
   <div class="dhlava"><h2 id="tNast">Nastavení</h2><button class="kolo" data-zavri aria-label="Zavřít">×</button></div>
   <div class="dtelo">
-    <h3>Hra</h3><label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#2f7df6" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="#fff"/><path d="M16 8.500a5 5 0 010 7M19 5.500a9 9 0 010 13"/></svg><span>Zvuky<small>Tiché pípnutí při zaměření bodu</small></span><input type="checkbox" role="switch" id="nZvuk"></label>
+    <h3>Hra</h3><label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#14a098" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500" fill="#fff"/><circle cx="17.500" cy="16" r="2.500" fill="#fff"/></svg><span>Hudba<small>Každá krajina má svou, v noci zklidní</small></span><input type="checkbox" role="switch" id="nHudba"></label>
+    <label class="nast hlasitost" id="radHlas"><span>Hlasitost</span><input type="range" aria-label="Hlasitost hudby" id="nHlas" min="5" max="100" step="5"></label>
+    <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#2f7df6" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="#fff"/><path d="M16 8.500a5 5 0 010 7M19 5.500a9 9 0 010 13"/></svg><span>Zvuky<small>Tiché pípnutí při zaměření bodu</small></span><input type="checkbox" role="switch" id="nZvuk"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#1f9d57" aria-hidden="true"><path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8" /></svg><span>Živá krajina<small>Střídání dne, vítr, auta a konfety. Vypnutí šetří baterii.</small></span><input type="checkbox" role="switch" id="nEfekty"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#e2711d" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2.500"/><path d="M22 10.500v3M6 10.500v3M10 10.500v3"/></svg><span>Úsporná grafika<small>Hrubší obraz a stíny. Plynulejší na slabším zařízení a šetří baterii.</small></span><input type="checkbox" role="switch" id="nUspora"></label>
     <h3>Aplikace</h3><div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#7a3ff0" aria-hidden="true"><rect x="6" y="1.500" width="12" height="21" rx="3"/><path d="M12 7v7M9 11.500l3 3 3-3"/></svg><span>Instalace na plochu<small id="instText"></small></span><button class="tl" id="btnInst" hidden>Instalovat</button></div>
@@ -1010,7 +1013,7 @@ function novyStav() {
     razitka: 0, kancl: {},                      // prestiž: razítka a trvalá vylepšení
     cety: Object.fromEntries(Object.keys(METODY).map(m => [m, []])), pribeh: false,
     prijemIdle: 0, cas: Date.now(),
-    nastaveni: { vyklad: true, uspora: false, sami: false, nakup: false, zvuk: false, efekty: !matchMedia('(prefers-reduced-motion: reduce)').matches },
+    nastaveni: { vyklad: true, uspora: false, sami: false, nakup: false, zvuk: false, hudba: true, hlasitost: .5, efekty: !matchMedia('(prefers-reduced-motion: reduce)').matches },
   };
 }
 let S = novyStav(), uvod = true;                 // uvod = zobrazuje se úvodní obrazovka
@@ -3753,7 +3756,7 @@ const uzky = innerWidth <= 440;
     this.obnov(); uloz();
   },
   otevriNastaveni() {
-    $('nZvuk').checked = S.nastaveni.zvuk; $('nEfekty').checked = S.nastaveni.efekty; $('nUspora').checked = S.nastaveni.uspora; this.instalace(); this.resetTl(false);
+    $('nHudba').checked = S.nastaveni.hudba; $('nHlas').value = S.nastaveni.hlasitost * 100; $('radHlas').hidden = !S.nastaveni.hudba; $('nZvuk').checked = S.nastaveni.zvuk; $('nEfekty').checked = S.nastaveni.efekty; $('nUspora').checked = S.nastaveni.uspora; this.instalace(); this.resetTl(false);
     $('statistiky').innerHTML = [['Vyděláno', fmtKc(S.vydelano)], ['Zakázky', fmt(S.zakazky)], ['Smlouvy', fmt(S.smlouvy)], ['Odevzdané mapy', S.svet]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('');
     $('dlgNast').showModal();
   },
@@ -3774,7 +3777,63 @@ function zvuk(f) {
   posledniTon = performance.now(); const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
   o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.setValueAtTime(f * 1.5, t + .06); g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .24);
 }
-function zapniAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch { /* zvuk není k dispozici */ } }
+function zapniAudio() { try { if (!audio && navigator.audioSession) navigator.audioSession.type = 'ambient'; audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume().catch(() => { }); } catch { /* zvuk není k dispozici */ } }
+
+/* --- Hudba: skládá se za běhu, bez souborů -----------------------------------------
+   Doba = osmina. Čísla v melodii jsou stupně stupnice (0 = základní tón, 7 = o oktávu výš), tečka je pauza.
+   Akordy jsou také stupně. Každá krajina má svou stupnici, tóninu a tempo. */
+const STUPNICE = { dur: [0, 2, 4, 5, 7, 9, 11], moll: [0, 2, 3, 5, 7, 8, 10], jih: [0, 2, 4, 5, 7, 9, 10] };
+const DILY = {
+  A: ['0 4 5 3 0 4 3 4', '4.247.4. 6.468.6. 7.579.7. 5...3.5. 4.247.9. 8.6.4... 5.7.5.3. 4.......'],
+  Z: ['0 4 5 3 0 4 3 0', '4.247.4. 6.468.6. 7.579.7. 5...3.5. 4.247.9. 8.6.4... 5.3.5.7. 7.......'],
+  B: ['5 3 0 4 5 3 1 4', '9..79.b. a.9.7... 7..47.9. 8...6... 9..79.b. c.b.9.7. 8.5.3.5. 6.8.4...'],
+  M: ['0 3 5 4', null],                                   // mezihra: jen rozložené akordy
+};
+const SKLADBA = 'AZMBZMABZM';
+const hudba = { bezi: 0, vystup: null, dil: 0, takt: 0, cas: 0 };
+/** Nálada podle mapy: [stupnice, posun základního tónu v půltónech, doby za minutu]. */
+function naladaHudby() { const v = MAPA.sv, i = S.mapa; return [v.snih || v.listi ? 'moll' : v.palmy ? 'jih' : 'dur', [0, -3, 2, -5, 3, -2, 5, -4][i % 8], (v.palmy ? 92 : v.snih ? 74 : 82) + i % 3 * 3]; }
+function ton(c, kam, druh, midi, t, delka, sila) { // jeden tón nástroje
+  const f = 440 * 2 ** ((midi - 69) / 12), g = c.createGain(), o = []; g.connect(kam);
+  const osc = (typ, nas, h, rozlad = 0) => { const x = c.createOscillator(), y = c.createGain(); x.type = typ; x.frequency.value = f * nas; x.detune.value = rozlad; y.gain.value = h; x.connect(y).connect(g); o.push(x); return y; };
+  g.gain.setValueAtTime(0, t);
+  if (druh === 'marimba') { osc('sine', 1, 1); osc('triangle', 1, .22); const u = osc('sine', 4, .28); u.gain.setValueAtTime(.28, t); u.gain.exponentialRampToValueAtTime(.001, t + .12); g.gain.linearRampToValueAtTime(sila, t + .006); g.gain.exponentialRampToValueAtTime(sila * .001, t + delka); }
+  else if (druh === 'basa') { osc('sine', 1, 1); osc('triangle', 1, .3); g.gain.linearRampToValueAtTime(sila, t + .03); g.gain.exponentialRampToValueAtTime(sila * .002, t + delka); }
+  else { osc('triangle', 1, .6, -5); osc('triangle', 1, .6, 6); g.gain.linearRampToValueAtTime(sila, t + delka * .35); g.gain.setValueAtTime(sila, t + delka * .6); g.gain.linearRampToValueAtTime(0, t + delka * 1.15); delka *= 1.15; }
+  for (const x of o) { x.start(t); x.stop(t + delka + .03); } o[0].onended = () => g.disconnect();
+}
+/** Výstup hudby: hlasitost, měkký filtr na akordy a ozvěna. */
+function pultHudby(c) {
+  const hlas = c.createGain(), akordy = c.createBiquadFilter(), solo = c.createGain(), oz = c.createDelay(1), zpet = c.createGain(), tlum = c.createBiquadFilter(), mokre = c.createGain();
+  akordy.type = tlum.type = 'lowpass'; akordy.frequency.value = 900; tlum.frequency.value = 1800; oz.delayTime.value = .42; zpet.gain.value = .32; mokre.gain.value = .3;
+  akordy.connect(hlas); solo.connect(hlas); solo.connect(oz); oz.connect(tlum); tlum.connect(zpet).connect(oz); tlum.connect(mokre).connect(hlas); hlas.connect(c.destination); return { hlas, akordy, solo };
+}
+/** Zahraje jeden takt od času t a vrátí jeho délku v sekundách. */
+function zahrajTakt(c, p, dil, takt, t, [st, posun, tempo], noc, kolo) {
+  const osm = 30 / tempo, delka = osm * 8, [ak, mel] = DILY[dil], z = 60 + posun, q = STUPNICE[st], midi = n => z + 12 * Math.floor(n / 7) + q[n % 7], ch = +ak.split(' ')[takt], a = [ch, ch + 2, ch + 4], nah = () => (Math.random() - .5) * .012;
+  for (const n of a) ton(c, p.akordy, 'akord', midi(n) - (n > 5 ? 12 : 0), t, delka, .055);
+  ton(c, p.hlas, 'basa', midi(ch) - (ch > 3 ? 36 : 24), t, delka * .55, .17); if (!noc) ton(c, p.hlas, 'basa', midi(ch) - (ch > 3 ? 36 : 24), t + osm * 5, delka * .3, .09);
+  if (!mel) { [0, 1, 2, 3, 2, 1, 2, 1].forEach((k, i) => { if (!noc || i % 2 === 0) ton(c, p.solo, 'marimba', midi(k === 3 ? ch + 7 : a[k]), t + i * osm + Math.abs(nah()), 1.1, .055 + (i === 0) * .02); }); return delka; }
+  [...mel.split(' ')[takt]].forEach((x, i) => { if (x === '.' || noc && i % 4 && Math.random() < .5) return; const n = parseInt(x, 16), s = (i ? .1 : .125) * (noc ? .75 : 1); ton(c, p.solo, 'marimba', midi(n) + (noc ? 0 : 12), t + i * osm + Math.abs(nah()), noc ? 2 : 1.3, s); if (kolo % 2 && !i) ton(c, p.solo, 'marimba', midi(n + 2) + (noc ? 0 : 12), t + .02, 1.2, s * .45); });
+  if (!noc && kolo % 2) for (const i of [1, 3, 5, 7]) ton(c, p.solo, 'marimba', midi(a[(i >> 1) % 3]), t + i * osm, .5, .03);
+  return delka;
+}
+/** Hlídá, aby bylo vždy nachystáno půldruhé sekundy hudby dopředu. Sama se zapne i utiší. */
+function hlidejHudbu() {
+  const h = hudba, chce = S.nastaveni.hudba && !document.hidden; if (!chce || !audio || audio.state !== 'running') return;
+  if (!h.vystup) { h.vystup = pultHudby(audio); h.vystup.hlas.gain.value = 0; h.cas = 0; }
+  h.vystup.hlas.gain.setTargetAtTime(S.nastaveni.hlasitost ** 1.5 * 1.6, audio.currentTime, .5);
+  if (h.cas < audio.currentTime) h.cas = audio.currentTime + .15;
+  while (h.cas < audio.currentTime + 1.5) {
+    const d = SKLADBA[h.dil % SKLADBA.length]; h.cas += zahrajTakt(audio, h.vystup, d, h.takt, h.cas, naladaHudby(), doba.noc > .5, h.dil);
+    if (++h.takt >= DILY[d][0].split(' ').length) { h.takt = 0; h.dil++; }
+  }
+}
+function vypniHudbu() { if (hudba.vystup) { const v = hudba.vystup.hlas; v.gain.cancelScheduledValues(0); v.gain.setTargetAtTime(0, audio.currentTime, .15); setTimeout(() => v.disconnect(), 900); hudba.vystup = null; } }
+setInterval(hlidejHudbu, 300);
+// prohlížeč pustí zvuk až po prvním klepnutí nebo klávese
+for (const u of ['pointerup', 'click', 'keydown']) addEventListener(u, () => { if ((S.nastaveni.hudba || S.nastaveni.zvuk) && audio?.state !== 'running') zapniAudio(); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden) audio.suspend(); else if (S.nastaveni.hudba || S.nastaveni.zvuk) audio.resume().catch(() => { }); });
 
 /* --- Ovládání mapy: tažení, kolečko, dva prsty (posun, zoom, otáčení), klepnutí --- */
 const prsty = new Map(); let tazeno = false, otaci = false, cilU = 0;
@@ -3899,6 +3958,8 @@ for (const z in ZALOZKY) $(ZALOZKY[z]).onclick = () => { const otevreno = $(ZALO
   $('uchyt').onclick = () => { if (tah) { tah = false; return; } sbalPanel(true); };
   lista.addEventListener('click', q => { if (tah) { q.stopPropagation(); tah = false; } }, true); }
 $('btnDenik').onclick = () => UI.otevriDenik(); $('btnNast').onclick = () => UI.otevriNastaveni();
+$('nHudba').onchange = e => { S.nastaveni.hudba = e.target.checked; $('radHlas').hidden = !e.target.checked; if (e.target.checked) { zapniAudio(); hlidejHudbu(); } else vypniHudbu(); uloz(); };
+$('nHlas').oninput = e => { S.nastaveni.hlasitost = e.target.value / 100; hlidejHudbu(); }; $('nHlas').onchange = uloz;
 $('nZvuk').onchange = e => { S.nastaveni.zvuk = e.target.checked; if (e.target.checked) { zapniAudio(); zvuk(880); } uloz(); };
 $('nUspora').onchange = e => { S.nastaveni.uspora = e.target.checked; try { localStorage.removeItem(KLIC_KVALITY); } catch { } kvalitaStop = false; minulyPrumer = 0; doKvality = 4; nastavKvalitu(vychoziKvalita()); uloz(); };
 $('nEfekty').onchange = e => { S.nastaveni.efekty = e.target.checked; uloz(); };
@@ -4504,7 +4565,7 @@ function nacti() {
   for (const m in n.cety) if (Array.isArray(d.cety?.[m])) n.cety[m] = d.cety[m].slice(0, METODY[m].max).map(c => { const q = novaCeta(); q.ur = Math.max(1, Math.floor(cislo(c?.ur, 1, CETA_MAX))); q.xp = cislo(c?.xp, 0); for (const k in DOVEDNOSTI) q[k] = Math.floor(cislo(c?.[k], 0, DOV_MAX)); q.sp = Math.floor(cislo(c?.sp, 0, 2)); return q; });
   n.svet = Math.floor(n.svet); n.pribeh = !!d.pribeh; n.trig = !!d.trig; n.float = !!d.float; n.dest = !!d.dest; for (const k in POCASI) if (d.videl?.[k]) n.videl[k] = 1;
   for (const [, k] of IDK) if (d.kroky?.[k.id]) n.kroky[k.id] = 1; for (const m in KVIZ) KVIZ[m].forEach((q, i) => { if (d.kviz?.[m + i]) n.kviz[m + i] = 1; }); for (const m in METODY) if (d.porada?.[m]) n.porada[m] = omez(cislo(d.porada[m], 1), 1, 2);
-  for (const k in n.nastaveni) if (typeof d.nastaveni?.[k] === 'boolean') n.nastaveni[k] = d.nastaveni[k];
+  for (const k in n.nastaveni) if (typeof d.nastaveni?.[k] === typeof n.nastaveni[k]) n.nastaveni[k] = k === 'hlasitost' ? omez(cislo(d.nastaveni[k], .5), .05, 1) : d.nastaveni[k];
   S = n; prijem = S.prijemIdle; return true;
 }
 /** Výdělek za dobu, kdy hra neběžela (zavřená nebo na pozadí). */

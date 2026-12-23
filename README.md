@@ -70,6 +70,7 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - Ostatní čety sledované četě uhýbají (`uvolniMisto()`), krok jde zopakovat, pozastavit nebo přeskočit.
 - **Výkon:** v klidu na dotykových a slabších zařízeních 30 snímků za sekundu, s otevřeným oknem 15; pod panelem se nekreslí (`setriSnimky()`, `gl.scissor` v `kresli()`).
 - **Vzdálené modely:** `zjednodus()` si z každého modelu sama vyrobí hrubší verzi pro dálku a pro stíny (hranice `DALKA`)
+- **Hudba:** skládá se za běhu přes Web Audio, bez souborů; melodie a akordy jsou v tabulce `DILY`, pořadí dílů ve `SKLADBA`, nálada podle mapy v `naladaHudby()`
 - **Kvíz:** ke každé metodě otázky v tabulce `KVIZ`; nové přidávej jen na konec, uložená hra si pamatuje pořadí
 - **Slabší zařízení:** hra začne podle zařízení a při trhání sama ubírá rozlišení a stíny (tabulka `KVALITA`); ručně to jde v Nastavení přepínačem „Úsporná grafika“
 
