@@ -22,6 +22,9 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Mapa se staví sama:** na začátku není žádná silnice. Pokládá ji finišer, zůstane tam a teprve po ní jezdí auto se skenerem a provoz (`S.cesta`). Zůstávají i domy a mezníky z hotových zakázek.
 - **Bedny:** chodí po čtvrtinách mapy, za odevzdání, za velkou stavbu a za zakázku na dny. Otevírají se páčidlem v 3D scéně.
 - **Sklad techniky:** skutečné přístroje padají z beden a zůstávají napořád. Koupit nejdou. Z každé zvláštní profese navíc zůstane jeden kousek výbavy.
+- **Hlavní geodet:** na začátku hry se vybírá jeden člověk a jeho obor (`HRD_OBORY`). Je to četa 0 své metody, začíná s ním každá mapa a jeho úroveň roste do 40 (`HRD_MAX`, tituly v `TITULY`).
+- **Přesnost:** každá zakázka má odchylku (`overPresnost`). Počítají se jen přesné zakázky, takže nepovedené začátky nevadí. Bronz je za hotovou mapu, stříbro a zlato za jejich počet (`MEDAILE`), a na mapy se dá vracet.
+- **Moje město:** trvalá mapa (`S.mesto`, `STAVBY_M`, `PARCELY`). Povolení nosí hotové zakázky ze všech map, každá stavba projde vytyčením, stavbou a zaměřením a dává trvalý bonus. Kreslí se stejně jako zakázka na dny.
 - **Zvláštní profese:** každá mapa má jednu četu, která jinde není (`MISTNI`, 15 map; budova, tunel, koleje a důl mají svou vlastní).
 - **Razítka** se v atlasu utrácejí za trvalá vylepšení kanceláře.
 - Každé místo má vlastní terén, místní druh zakázky a pravidlo, které mění výhodnost metod.
