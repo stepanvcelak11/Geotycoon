@@ -69,6 +69,8 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Detailní režim:** četa, na kterou se díváš, pracuje pomaleji a předvede každý pohyb; ostatní jedou normálně (tabulky `DELKY` a `FAZE`, kreslení `pristrojDetail()`). Tažením se kolem ní obchází, dvěma prsty nebo kolečkem se přibližuje, křížek na kartě sledování ukončí
 - Ostatní čety sledované četě uhýbají (`uvolniMisto()`), krok jde zopakovat, pozastavit nebo přeskočit.
 - **Výkon:** v klidu na dotykových a slabších zařízeních 30 snímků za sekundu, s otevřeným oknem 15; pod panelem se nekreslí (`setriSnimky()`, `gl.scissor` v `kresli()`).
+- **Vzdálené modely:** `zjednodus()` si z každého modelu sama vyrobí hrubší verzi pro dálku a pro stíny (hranice `DALKA`)
+- **Kvíz:** ke každé metodě otázky v tabulce `KVIZ`; nové přidávej jen na konec, uložená hra si pamatuje pořadí
 - **Slabší zařízení:** hra začne podle zařízení a při trhání sama ubírá rozlišení a stíny (tabulka `KVALITA`); ručně to jde v Nastavení přepínačem „Úsporná grafika“
 
 ## Jak hru rozšířit
