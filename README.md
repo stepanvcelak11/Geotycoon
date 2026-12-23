@@ -101,3 +101,4 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Nový 3D model:** záznam v `MODELY` složený z hranolů, válců a koulí; do scény ho přidá funkce `D()`.
 
 Pro ladění je v konzoli prohlížeče objekt `Topograf`, například `Topograf.stav.penize = 1e6`.
+- **Tempo sledované čety:** délky úkonů jsou v `DELKY` a odpovídají terénu (rychlé úkony naplno, dlouhé zkrácené). Čtení výkladu práci nebrzdí (`ctiKrok`, `precteno`), skupiny rychlých kroků mají společný popis v `KARTY`.
