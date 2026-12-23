@@ -1,6 +1,6 @@
 /* Service Worker hry Topograf – offline režim.
    Při vydání nové verze zvyš číslo ve VERZE, stará mezipaměť se smaže. */
-const VERZE = 'topograf-v33';
+const VERZE = 'topograf-v34';
 const SOUBORY = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/baloo-latin.woff2', 'fonts/baloo-latin-ext.woff2', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2'];
 

@@ -76,6 +76,8 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 - **Tempo:** `TEMPO` zpomaluje čety a zároveň upravuje cenu bodu, zkušenosti i počet zakázek na mapu
 - **Velká stavba:** jeden projekt na mapu v `S.stavba` ({svet, e = etapa, stavi, p}), etapy jsou v `ETAPY`; `ridStavbu()` střídá měření (obyčejná zakázka s `velka: true` na stále stejné síti) a práci stavbařů, místo hledá `najdiStaveniste()`, jáma je v `teren()` přes `jamaV()`, kreslí `kresliVelkou()`, přehled `otevriStavbu()`
 - **Kancelář po měření:** spisy v `S.spisy` nosí `prinesSpis()` z hotových zakázek, druhy úkolů jsou v `SPISY` (každý má `hraj(o, r, q)`), okno otevírá `otevriSpis()`
+- **Zvuky z terénu:** `hlidejTeren()` řídí vrstvy (vítr, déšť, stroj, dron) podle blízkosti kamery `slyset()`, zvuk ke kroku výkladu je v `ZVUK_KROKU`
+- **Slovníček:** `SLOVNIK`, `sPojmy()` udělá odborná slova v textu klepací, seznam je v Deníku
 - **Finišer:** `TymFinis` (stavy hleda, jde, priprava, poklada, konec), kreslí ho `kresliFinis()`, auta stavbu objíždějí přes `objizdka()`; pět totálek: vedoucí dvojice, nachystaná dvojice vepředu a kontrolní vzadu (`kon`), každá strana má svého pomocníka v `pomoc` (`misto(x, b)`, −1 vlevo, 1 vpravo), dvojici, která právě navádí, vrací `vede`, řídicí box je model `box3d`
 - **Nácvik („Vyzkoušej si to“):** stav drží `cv`, úkony čekají v `prace()` přes `cvPrace()`, ovládání určuje `UKONY`, otázky `ROZHODNUTI`, kreslí `kresliCvic()`, hodnotí `cvKonec()`
 - **Měření uvnitř:** místo má `vnitrek` (`dum` nebo `tunel`), četa `TymUvnitr`, cesty a měřené body `VNITREK`; postavy uvnitř mají výšku `h` a kreslí se přes `sPatrem()`, patra nad sledovanou četou odklápí `kresliVnitrek()`
