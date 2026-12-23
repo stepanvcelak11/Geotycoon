@@ -6795,7 +6795,7 @@ function listAtlas(o, jenPrehled) {
   const c = cilSveta(), hot = mapaHotova(), pr = Math.floor(S.zakSvet / c * 100);
   const cv = prvek(o, 'canvas'); cv.id = 'mapka'; kresliMapku(cv);
   const w = prvek(o, 'div', 'obsah');
-  prvek(w, 'div', 'misto', `<h2>${nazevSveta()}</h2><b>${Math.min(100, pr)} %</b><span class="pruh"><i style="width:${Math.min(100, pr)}%"></i></span><p>${hot ? 'Mapa je kompletní! Když budeš měřit dál, dostaneš až 10 razítek navíc.' : `${fmt(S.zakSvet)} z ${fmt(c)} zakázek. Za hotovou mapu dostaneš ${razitkaZaMapu()} ${tvarPoctu(razitkaZaMapu(), 'razítko', 'razítka', 'razítek')} a ${zetonuZaMapu()} ${tvarZetonu(zetonuZaMapu())} na přístroje a pojedeš dál.`}</p>`);
+  prvek(w, 'div', 'misto', `<h2>${nazevSveta()}</h2><b>${Math.min(100, pr)} %</b><span class="pruh"><i style="width:${Math.min(100, pr)}%"></i></span><p>${hot ? 'Mapa je kompletní! Když budeš měřit dál, dostaneš až 10 razítek navíc.' : `${fmt(S.zakSvet)} z ${fmt(c)} zakázek. Za hotovou mapu dostaneš ${razitkaZaMapu()} ${tvarPoctu(razitkaZaMapu(), 'razítko', 'razítka', 'razítek')} a ${BEDEN_MAPA} bedny a pojedeš dál.`}</p>`);
   if (doRozsireni()) prvek(w, 'p', 'drobne', `Odkrytý kus ${stupen() + 1} z ${OBLASTI.length}. Další přibude za ${doRozsireni()} ${tvarPoctu(doRozsireni(), 'zakázku', 'zakázky', 'zakázek')}.`);
   if (hot && !jenPrehled) {
     prvek(w, 'h3', '', 'Kam pojedeš dál?');
