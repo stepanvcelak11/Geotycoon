@@ -115,3 +115,5 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 
 Pro ladění je v konzoli prohlížeče objekt `Topograf`, například `Topograf.stav.penize = 1e6`.
 - **Tempo sledované čety:** délky úkonů jsou v `DELKY` a odpovídají terénu (rychlé úkony naplno, dlouhé zkrácené). Čtení výkladu práci nebrzdí (`ctiKrok`, `precteno`), skupiny rychlých kroků mají společný popis v `KARTY`.
+- **Vlastní oko kamery:** `kamera.vl` přebije běžný pohled. `okoDalekohledu()` kouká skutečně nakresleným dalekohledem, `okoDronu()` kolmo dolů z dronu, režisér (`filmStart()`, `novyZaber()`, `pohniFilm()`) vybírá čety a střídá záběry.
+- **Život v četě:** věty jsou v `HLASKY` (jen u sledované čety, vypínají se v nastavení), svačina, motýl nebo pes v `aktualizujChvilky()`; nic z toho práci nezdržuje. Zvuky přesně podle pohybu dělá `zvukyPrace()`.
