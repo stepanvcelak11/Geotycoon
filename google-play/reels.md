@@ -7,7 +7,7 @@ Všechna videa mají 1080×1920. Hudba i zvuky vznikly pro hru, takže není pot
 
 Všechna videa jsou namluvená anglicky. Hlas je umělý, vytvořil ho model Kokoro (licence Apache 2.0, dovoluje i komerční použití). Když se Instagram při nahrávání zeptá na obsah vytvořený pomocí AI, odpověz podle pravdy.
 
-Obálky jsou ve složkách `covers`. Do profilu dej odkaz na hru na webu: https://stepanvcelak11.github.io/Geotycoon/
+Obálky jsou ve složce `uvodni-obrazky`. Do profilu dej odkaz na hru na webu: https://stepanvcelak11.github.io/Geotycoon/
 
 **Jak začít:** dávej 2 až 3 akční videa týdně v pořadí níž. První hodinu odpovídej na komentáře. Po týdnu porovnej ve statistikách, kolik lidí dokoukalo a kolik video sdílelo, a z nejlepšího udělej další díl. Klidná videa se hodí mezi ně, hlavně pro geodety.
 
