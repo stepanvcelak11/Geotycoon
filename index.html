@@ -224,7 +224,8 @@ body.oko:not(.film) :is(#vedeni, #hlasky, #souradnice, #akceV, #akce) { display:
 body.film :is(aside, header, #vedeni, #akce, #akceV, #souradnice, .lupa, #hlasky, #vyuka) { display: none !important; }
 #film { position: absolute; z-index: 3; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 20px); padding: 7px 8px 7px 16px; border-radius: 22px; background: rgba(20,28,58,.72); color: #fff; } #film[hidden] { display: none; }
 #film span { min-width: 0; margin-right: 6px; } #film b, #film i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #film b { font: 600 15.5px/1.2 var(--nadpis); } #film i { font-style: normal; font-size: 12.5px; line-height: 1.3; color: #d5dcf2; }
-#film button { flex: none; min-height: 38px; border: 0; border-radius: 15px; padding: 0 13px; background: rgba(255,255,255,.18); color: #fff; font: 600 14px var(--nadpis); } #film #fiX { width: 38px; padding: 0; font-size: 21px; }
+#film button { flex: none; min-height: 38px; border: 0; border-radius: 15px; padding: 0 13px; background: rgba(255,255,255,.18); color: #fff; font: 600 14px var(--nadpis); } #film #fiX { width: 38px; padding: 0; font-size: 21px; } #film button[hidden] { display: none; }
+@media (max-width: 520px) and (min-height: 560px) { #film { flex-wrap: wrap; justify-content: center; padding: 9px 12px; } #film span { flex: 1 0 100%; margin: 0; text-align: center; } }
 #vyuka.cv { padding: 12px; width: min(520px, calc(100% - 90px)); } #vyuka.cv > :not(#cvic) { display: none; } #cvic { display: flex; gap: 13px; } #cvic[hidden] { display: none; }
 #cvC { flex: 1; font: 600 13px var(--nadpis); color: var(--tlumeny); } #cvO { width: 176px; height: 176px; flex: none; border-radius: 16px; background: #e8eff8; touch-action: none; cursor: pointer; } #cvO[hidden] { display: none; } .cvT { flex: 1; min-width: 0; display: flex; flex-direction: column; } #cvZ { font-weight: 800; color: #17653f; } #cvZ.ne { color: #b3261e; } #cvZ:empty { display: none; }
 #cvB { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; } #cvB:empty { display: none; } #cvB button { border: 0; border-radius: 13px; min-height: 44px; padding: 6px 13px; background: #e8eefb; color: #29386b; font: 600 15px/1.2 var(--nadpis); text-align: left; } #cvB button.kup { background: var(--zelena); color: #fff; } #cvB button:disabled { opacity: .45; }
@@ -519,7 +520,7 @@ p.razitka { margin: 0 4px 12px; font-size: 14.5px; line-height: 1.4; color: #425
     <div class="vyS"><span class="pruh"><i id="vyI"></i></span><button id="vyZnovu" aria-label="Přehrát krok znovu">Znovu</button><button id="vyPauza" aria-pressed="false">Pauza</button><button id="vyDal">Dál</button></div>
     <div id="cvic" hidden><canvas id="cvO" aria-label="Úkon, který právě děláš"></canvas><div class="cvT"><div class="vyH"><span id="cvC"></span><button id="cvX" aria-label="Ukončit nácvik">×</button></div><h3 id="cvN"></h3><p id="cvCo"></p><p id="cvZ" role="status"></p><div id="cvB"></div></div></div>
   </section>
-  <div id="film" hidden><span><b id="fiN"></b><i id="fiC"></i></span><button id="fiDal">Další záběr</button><button id="fiX" aria-label="Konec filmu">×</button></div>
+  <div id="film" hidden><span><b id="fiN"></b><i id="fiC"></i></span><button id="fiDal">Jiný úhel</button><button id="fiJina">Jiná četa</button><button id="fiX" aria-label="Konec filmu">×</button></div>
   <div id="hlasky" role="status"></div>
   <section id="uvod">
     <div><h1 class="logo">Topogr<span>a</span>f</h1><p class="podtitul">Z vesnice až k pyramidám: zmapuj celý svět</p></div>
@@ -3970,10 +3971,10 @@ function odkryj(x, h, y, v, lide) {
   return f;
 }
 /** Přidá pohyblivý kus do aktuálního snímku. */
-const D = (typ, m, barva, zar) => { typ = jmenoModelu(typ); if (G.nasC && (typ.startsWith('dalekohled') || typ.startsWith('nivelak'))) G.okul.push([typ[0] === 'n' ? 4.4 : 0, m]);
+const D = (typ, m, barva, zar) => { typ = jmenoModelu(typ); if (G.skryj && !/^(hranol|lat|gnss|vytycka|zaba)/.test(typ)) return; if (G.nasC && (typ.startsWith('dalekohled') || typ.startsWith('nivelak'))) G.okul.push([typ[0] === 'n' ? 4.4 : 0, m]);
   if (G.cizi) { const z = G.zm, f = z ? z.f : odkryj(m[3], m[7], m[11], 12, true); if (f < .03) return; if (f < 1) { const o = m.slice(); for (const i of [0, 1, 2, 4, 5, 6, 8, 9, 10]) o[i] *= f; if (z) { o[3] = z.x + (m[3] - z.x) * f; o[7] = z.h + (m[7] - z.h) * f; o[11] = z.y + (m[11] - z.y) * f; } m = o; } }
   if (G.kulisa && !VSUDE.includes(typ) && oblast.r < RCELA - 20 && !uvod && Math.hypot(m[3] - oblast.x, m[11] - oblast.y) > oblast.r - 26) return;
-  const d = G.dyn[typ] ||= new Davka(model(typ)); if (vZaberu(m[3], m[7], m[11], d.r * meritko(m), d.o.stin)) d.pridej(m, barva ? bar(barva) : BILA, zar); };
+  const d = G.dyn[typ] ||= new Davka(model(typ)); if (film && !G.nasC && !G.cizi) { const q = d.r * meritko(m); if (q > 13 && q < 130) G.velke.push([m[3], m[7], m[11], q, d.o.strom]); } if (vZaberu(m[3], m[7], m[11], d.r * meritko(m), d.o.stin)) d.pridej(m, barva ? bar(barva) : BILA, zar); };
 function sit(vrcholy, kroky, indexy) { // obecná síť s pevnými atributy
   const v = gl.createVertexArray(); gl.bindVertexArray(v); const b = [gl.createBuffer()]; gl.bindBuffer(gl.ARRAY_BUFFER, b[0]); gl.bufferData(gl.ARRAY_BUFFER, vrcholy, gl.STATIC_DRAW);
   const kr_ = kroky.reduce((a, b) => a + b) * 4; let of = 0; kroky.forEach((k, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, k, gl.FLOAT, false, kr_, of); of += k * 4; });
@@ -4000,7 +4001,7 @@ function cetaUvnitr() {
 /** Spočítá matice. Zblízka se díváme víc z boku, zdálky víc shora. */
 function nastavKameru() {
   if (kamera.vl && !uvod) { // pohled dalekohledem, z dronu nebo záběr režiséra
-    const k = kamera, v = k.vl, q = Math.max(k.zakryto, k.karta) / k.vyska, qx = (k.zakrytoX - k.kartaX) / k.sirka; k.oko = v.o; k.PV = kr4(perspektiva(v.f, k.sirka / k.vyska, v.n, 5200), pohledNa(v.o, v.na, v.hore || [0, 1, 0]));
+    const k = kamera, v = k.vl, q = (film ? (k.sirka < 521 && k.vyska > 559 ? 70 : 34) : Math.max(k.zakryto, k.karta)) / k.vyska, qx = (k.zakrytoX - k.kartaX) / k.sirka; k.oko = v.o; k.PV = kr4(perspektiva(v.f, k.sirka / k.vyska, v.n, 5200), pohledNa(v.o, v.na, v.hore || [0, 1, 0]));
     if (q || qx) for (let i = 0; i < 16; i += 4) { k.PV[i] -= qx * k.PV[i + 3]; k.PV[i + 1] += q * k.PV[i + 3]; } return;
   }
   let dul; const k = kamera, bl = hladce(950 - k.d, 0, 350) * 200, s = omez(mix(mix(.62, .98, hladce(k.d, 250, 2400)), .46, k.n) + k.skl - (dul = MAPA.vnitrek?.typ === 'dul' && !sledovana && !uvod ? hladce(k.y, H - 160 - bl, H + 20 - bl) * hladce(1600 - k.d, 0, 700) * hladce(Math.cos(k.u), .2, .8) * hladce(330 - Math.abs(k.x - MAPA.vnitrek.x), 0, 200) : 0) * .42, .2, 1.4), v = teren(k.x, k.y) * hladce(1500 - k.d, 0, 1000) + 12 + (k.patro || 0) + dul * (k.dulV ?? -120), ky = dul ? mix(k.y, Math.max(k.y, MAPA.vnitrek.y), dul) : k.y, /* u jámy se pohled skloní, aby bylo vidět do pater */ r = Math.cos(s) * k.d;
@@ -4048,6 +4049,7 @@ const smerOka = () => { const v = kamera.vl, d = [0, 1, 2].map(i => v.na[i] - v.
 /** Dá se právě teď dívat přístrojem? Při stavění a balení ještě není kam. */
 function lzeOko(t) {
   if (!t || t !== uci) return false; if (t.m === 'dron') return !!t.toci && t.vys > .3;
+  if (t.stanice && ['ts', 'robot'].includes(t.m) || t.m === 'niv') { const c = t.m === 'niv' ? t.lat : t.figurant || t.geodet; return !!G.okul?.length && ['orientace', 'meri', 'kontrola', 'vzad', 'vpred'].includes(t.stav) && !!t.hr && !!c && !c.jde; }
   return !!G.okul?.length && t.stav !== 'bali' && (t.stav !== 'stavi' || krokTed(t)?.nazev === 'Kompenzátor a ostření' || !!G.mojeP?.length);
 }
 /** Oko u okuláru: směr udává skutečně nakreslený dalekohled, přiblížení vzdálenost cíle. */
@@ -4070,7 +4072,7 @@ function vlastniOko(dt) {
 /** Rozostřený obraz, který se během vteřiny doostří. */
 function ostreni(dt) { const P = okP; P.ostri = kamera.vl?.typ === 'okular' && !kvalita ? Math.max(0, P.ostri - dt * 1.1) : 0; const b = P.ostri > .02 ? `blur(${(P.ostri ** 1.5 * 7).toFixed(1)}px)` : ''; if (P.b !== b) platno.style.filter = P.b = b; }
 /** Střed a poloměr volné části obrazu. */
-const volnyStred = () => { const k = kamera, w = k.sirka - k.zakrytoX, x0 = k.kartaX, h = k.vyska - Math.max(k.zakryto, k.karta); return [(x0 + w) / 2, h / 2, w - x0, h]; };
+const volnyStred = () => { const k = kamera, w = k.sirka - k.zakrytoX, x0 = k.kartaX, h = k.vyska - (film ? (k.sirka < 521 && k.vyska > 559 ? 70 : 34) : Math.max(k.zakryto, k.karta)); return [(x0 + w) / 2, h / 2, w - x0, h]; };
 function kresliOkular() {
   const c = ctx, k = kamera, [x, y, w, h] = volnyStred(), R = Math.min(w * .485, h * .43), niv = uci?.m === 'niv';
   c.fillStyle = '#0c1022'; c.beginPath(); c.rect(0, 0, k.sirka, k.vyska); c.arc(x, y, R, 0, TAU, true); c.fill(); const g = c.createRadialGradient(x, y, R * .8, x, y, R + 1); g.addColorStop(0, 'rgba(12,16,34,0)'); g.addColorStop(1, 'rgba(12,16,34,.9)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, R + 1, 0, TAU); c.fill();
@@ -4082,7 +4084,7 @@ let blesk = 0, snimkuD = 0, cvakD = -1;
 function kresliZDronu() {
   const c = ctx, [x, y, w, h] = volnyStred(), a = w * .42, b = h * .4, r = 22, t = uci; c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath();
   for (const i of [-1, 1]) for (const j of [-1, 1]) { c.moveTo(x + i * a, y + j * (b - r)); c.lineTo(x + i * a, y + j * b); c.lineTo(x + i * (a - r), y + j * b); } c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.moveTo(x, y - 9); c.lineTo(x, y + 9); c.stroke();
-  const fotí = t?.stav === 'skenuje', n = Math.floor(casHry / 1.1); if (fotí && n !== cvakD) { if (cvakD >= 0) { snimkuD++; blesk = 1; if (pole) cink('sum', 3800, 2, .07, .05); } cvakD = n; } if (!fotí) cvakD = -1; if (t?.stav === 'vzlet') snimkuD = 0;
+  const fotí = t?.stav === 'skenuje', n = Math.floor(casHry / 1.1); if (fotí && n !== cvakD) { if (cvakD >= 0) { snimkuD++; blesk = 1; hraj('zavora', .8); } cvakD = n; } if (!fotí) cvakD = -1; if (t?.stav === 'vzlet') snimkuD = 0;
   if (blesk > .02) { c.fillStyle = `rgba(255,255,255,${blesk * .3})`; c.fillRect(x - a, y - b, 2 * a, 2 * b); blesk *= Math.exp(-snimek * 9); }
   c.font = '600 14px "Baloo 2", system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.shadowColor = 'rgba(10,16,40,.8)'; c.shadowBlur = 5; c.textAlign = 'left'; c.fillText(`${Math.round((t?.vys || 0) * 80)} m`, x - a + 12, y - b + 17); c.textAlign = 'right'; c.fillText(fotí ? `snímek ${snimkuD + 1}` : 'kamera dolů', x + a - 12, y - b + 17); c.shadowBlur = 0;
   if (rec) bublina(rec.s, x, y + b - 18, 'rgba(255,255,255,.95)', '#29386b', recVid(), false);
@@ -4101,45 +4103,75 @@ function filmKonec() {
   sledovana = null; kamera.zv = 1; kamera.patro = 0; kamera.d = Math.max(kamera.d, 420); cilU = kamera.u; omezKameru(); obnovVyuku(); UI.obnov();
 }
 function novaCetaFilmu(t) {
-  const f = film; if (!t || !tymy.includes(t)) { const l = tymy.filter(q => q !== f.t), v = (l.length ? l : tymy).map(q => [q, zivost(q) * (f.bylo.includes(q) ? .3 : 1)]); t = losuj(v); }
-  f.t = sledovana = uci = t; f.bylo = [...f.bylo, t].slice(-Math.min(4, tymy.length - 1)); f.naT = 34 + Math.random() * 18; f.klid = 0; f.typ = ''; rec = null; G.okul = []; G.mojeP = []; novyZaber(); obnovVyuku();
+  const f = film; if (!t || !tymy.includes(t)) { // napřed jiný druh práce, který ještě nebyl na řadě, a jen čety, u kterých se něco děje
+    const jine = tymy.filter(q => q !== f.t), dela = q => !KLIDNE.includes(q.stav), l = [q => q.m !== f.t?.m && dela(q) && !f.bylo.includes(q.m), q => q.m !== f.t?.m && dela(q), dela, () => true].map(p => jine.filter(p)).find(q => q.length) || tymy; t = losuj(l.map(q => [q, zivost(q)])); }
+  f.t = sledovana = uci = t; f.bylo = [...f.bylo.filter(m => m !== t.m), t.m].slice(-4); f.naT = 34 + Math.random() * 18; f.klid = 0; f.typ = ''; rec = null; G.okul = []; G.mojeP = []; G.lide = []; novyZaber(); obnovVyuku();
 }
+/** Kdo z čety zrovna pracuje rukama; na toho se kouká. `min` je ten, na koho kamera kouká teď. */
+function herec(min) { let n = null, b = -1; for (const q of G.lide || []) { const v = q.prace + (q.dr ? 0 : .8) + (q.jde ? 0 : .4) + (q.p === min ? .9 : 0); if (v > b) { b = v; n = q; } } return n; }
 /** Kam se dívat a jak vysoko: přístroj, člověk na cestě, finišer nebo letící dron. */
 function ohniskoFilmu(t, typ) {
   if (typ === 'zadronem') return [t.x, t.hh, t.y]; if (t.m === 'finis' && t.usek && t.stav === 'poklada') { const p = naUseku(t, t.sx); return [p.x, zem(p.x, p.y) + 18, p.y]; }
-  const s = t.stanice || t.stoji && t.stred, g = polohaTymu(t), p = t.stin?.kx != null && s ? { x: t.stin.kx, y: t.stin.ky } : { x: g.kx ?? g.x, y: g.ky ?? g.y }; let x = p.x, y = p.y;
-  if (typ === 'detail' && s && vzd(s, p) < 40) { x = mix(p.x, s.x, .55); y = mix(p.y, s.y, .55); } else if (typ === 'kolem' && s) { x = s.x; y = s.y; } else if (typ === 'celek') { const b = t.figurant || t.lat || t.zakazka?.s; if (b && vzd(b, p) < 260) { x = (p.x + b.x) / 2; y = (p.y + b.y) / 2; } if (t.m === 'dron' && t.toci) { x = mix(g.x, t.x, .5); y = mix(g.y, t.y, .5); } }
+  const s = t.stanice || t.stoji && t.stred, H = film?.kdo && (G.lide || []).find(q => q.p === film.kdo);
+  if (H && typ !== 'celek') { // člověk a to, co má v rukou nebo před sebou, společně uprostřed obrazu
+    const w = H.r || (s && vzd(s, H) < 34 ? [s.x, zem(s.x, s.y) + OSA * posta, s.y] : [H.x + Math.sin(H.u) * 8, 0, H.y + Math.cos(H.u) * 8]), q = H.jde ? 0 : .5, x = mix(H.x, w[0], q), y = mix(H.y, w[2], q); return [x, zem(H.x, H.y) + (H.nizko ? 13 : H.r && w[1] - zem(H.x, H.y) < 9 ? 16 : 20) * posta, y]; }
+  const g = polohaTymu(t), p = t.stin?.kx != null && s ? { x: t.stin.kx, y: t.stin.ky } : { x: g.kx ?? g.x, y: g.ky ?? g.y }; let x = p.x, y = p.y;
+  if (typ === 'detail' && s && vzd(s, p) < 40) { x = mix(p.x, s.x, .55); y = mix(p.y, s.y, .55); } else if (typ === 'kolem' && s) { x = s.x; y = s.y; } else if (typ === 'celek') { const b = t.figurant || t.lat || t.zakazka?.s; if (b && vzd(b, p) < (kamera.sirka < kamera.vyska ? 110 : 260)) { x = (p.x + b.x) / 2; y = (p.y + b.y) / 2; } if (t.m === 'dron' && t.toci) { x = mix(g.x, t.x, .5); y = mix(g.y, t.y, .5); } }
   const nizko = ['drep', 'kladivo', 'sklon'].includes(krokTed(t)?.poza) || (t.geodet || t.g)?.tluce > 0; return [x, zem(x, y) + (typ === 'detail' && nizko ? 13 : typ === 'celek' ? 16 : 21) * posta, y];
 }
-/** Strana, ze které nic nestojí v cestě a je vidět člověku do obličeje. */
-function volnyUhel(F, r, el, pref, minuly) {
-  let nej = 0, sk = -99; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, dx = Math.sin(a), dy = Math.cos(a), R = r * Math.cos(el), ox = F[0] + dx * R, oy = F[2] + dy * R, oh = F[1] + Math.sin(el) * r; let s = Math.random() * .5;
-    if (pref != null) s += 1.1 * Math.cos(a - pref - .6 * Math.sign(Math.sin(a - pref) || 1)); if (minuly != null) s -= 1.2 * Math.max(0, Math.cos(a - minuly)); if (!vOblasti({ x: ox, y: oy }, -20)) s -= 1.5;
-    for (let j = 2; j <= 6; j++) if (teren(F[0] + dx * R * j / 6, F[2] + dy * R * j / 6) + 5 > mix(F[1], oh, j / 6)) s -= 1.5;
-    for (const o of MAPA.prekazky) { const px = o.x - F[0], py = o.y - F[2], u = omez(px * dx + py * dy, 0, R), d = Math.hypot(px - dx * u, py - dy * u); if (d < o.r * .9 + 3 && u > 6) s -= 2.5; } if (s > sk) { sk = s; nej = a; } } return nej;
+/** Věci, které by mohly kameře stát v cestě: domy, buňky, stroje, stromy a ostatní lidé z čety. */
+function prekazejici(F, r) {
+  const l = (G.velke || []).filter(q => Math.hypot(q[0] - F[0], q[2] - F[2]) < r + 70).map(q => [q[0], q[2], q[3] * .62, q[1] + q[3] * .9, q[4] ? .5 : 2.6]);
+  for (const d of G.stat) if (d.kulisa && d.r > 0) for (let i = 0; i < d.ks; i++) { const o = i * KUS, a = d.data, x = a[o + 3], y = a[o + 11]; if (Math.abs(x - F[0]) > r + 70 || Math.abs(y - F[2]) > r + 70) continue; const q = d.r * meritko(a, o); if (q > 13 && q < 420) l.push([x, y, q * (q > 130 ? .4 : .62), a[o + 7] + q * .9, d.o.strom ? .5 : 2.6]); }
+  for (const q of G.lide || []) if (q.p !== film?.kdo) l.push([q.x, q.y, 7, zem(q.x, q.y) + 34, 2]); return l;
+}
+/** Kolik toho stojí mezi kamerou a tím, na co se kouká. */
+function vCeste(P, F, r, el, a) {
+  const dx = Math.sin(a), dy = Math.cos(a), R = r * Math.cos(el), oh = F[1] + Math.sin(el) * r; let s = 0;
+  for (const o of P) { const px = o[0] - F[0], py = o[1] - F[2], u = omez(px * dx + py * dy, 0, R), d = Math.hypot(px - dx * u, py - dy * u); if (u > 13 && d < o[2] + 5 && mix(F[1], oh, u / R) - 8 < o[3]) s += o[4]; } return s;
+}
+/** Jak dobře je člověku vidět na ruce, když kamera stojí o úhel d stranou od směru, kam je otočený: nejlíp zpředu z boku, zezadu vůbec. */
+const naRuce = d => { d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); return d < .45 ? .55 + d : d < 1.35 ? 1 : 1 - (d - 1.35) * 3.4; };
+/** Strana, ze které nic nestojí v cestě a je vidět, co člověk dělá. */
+function volnyUhel(F, r, el, celem, vaha, minuly) {
+  let nej = 0, sk = -99; const P = prekazejici(F, r); for (let i = 0; i < 32; i++) { const a = i / 32 * TAU, dx = Math.sin(a), dy = Math.cos(a), R = r * Math.cos(el), ox = F[0] + dx * R, oy = F[2] + dy * R, oh = F[1] + Math.sin(el) * r; let s = Math.random() * .35;
+    if (celem != null) s += vaha * naRuce(a - celem); if (minuly != null) s -= .9 * hladce(Math.cos(a - minuly), .55, .95); if (!vOblasti({ x: ox, y: oy }, -20)) s -= 1;
+    for (let j = 2; j <= 6; j++) if (teren(F[0] + dx * R * j / 6, F[2] + dy * R * j / 6) + 5 > mix(F[1], oh, j / 6)) s -= 1.2;
+    s -= vCeste(P, F, r, el, a); if (s > sk) { sk = s; nej = a; } } return nej;
 }
 function novyZaber() {
-  const f = film; if (!f?.t) return; const t = f.t, k = kamera, g = polohaTymu(t), jde = !!g.jde && !t.kk, uvnitr = t.g?.h != null && t.stav !== 'jde' || t.m === 'koleje', leti = t.m === 'dron' && t.toci && t.vys > .5, l = [];
+  const f = film; if (!f?.t) return; f.kdo = herec()?.p || null; f.bez = !f.kdo; const t = f.t, k = kamera, g = polohaTymu(t), jde = !!g.jde && !t.kk, uvnitr = t.g?.h != null && t.stav !== 'jde' || t.m === 'koleje', leti = t.m === 'dron' && t.toci && t.vys > .5, l = [];
   if (uvnitr) l.push(['mapa', 2]); else if (leti) l.push(['dron', 4], ['zadronem', 2.2], ['celek', 1], ['kolem', .7]); else if (STROJE.includes(t.m) || t.m === 'finis' && t.stav === 'poklada') l.push(['kolem', 1.6], ['jizda', 2], ['celek', 1]);
-  else if (jde) l.push(['bok', 2.5], ['celek', 1.4]); else l.push(['detail', t.kk ? 3.4 : 1.2], ['kolem', 2], ['celek', .8]); if (!uvnitr && t.figurant && !t.figurant.jde && t.stanice && vzd(t.figurant, t.stanice) > 55) l.push(['rameno', 1.8]); if (t.m !== 'dron' && lzeOko(t)) l.push(['okular', 2.6]);
-  const v = l.filter(q => q[0] !== f.typ), typ = losuj(v.length ? v : l), S0 = { detail: [74, .24, .05, 9], kolem: [150, .33, .085, 10], celek: [390, .5, .025, 8], bok: [115, .2, .02, 9], jizda: [215, .24, -.04, 11], zadronem: [120, .16, 0, 9], rameno: [1, 0, 0, 7], okular: [1, 0, 0, 9], dron: [1, 0, 0, 13], mapa: [1, 0, 0, 12] }[typ];
-  f.typ = typ; f.r = S0[0] * (.92 + Math.random() * .16) * (k.sirka < k.vyska && S0[0] > 1 ? 1.45 : 1); f.el = S0[1]; f.v = S0[2] * (Math.random() < .5 ? -1 : 1); f.do = S0[3] * (.85 + Math.random() * .3); f.cas = 0; f.vadi = 0; okP.novy = true; k.zv = 1; k.vl = null; ostreni(0);
-  if (typ === 'mapa') { k.zv = .72 + Math.random() * .4; const F = ohniskoFilmu(t, ''); k.x = F[0]; k.y = F[2]; k.d = 260; k.skl = 0; if (t.m !== 'dul') cilU = k.u += .5 + Math.random(); rozhlizel = casHry; return; }
-  if (f.r > 2) { const p = t.stin?.u != null && t.stanice ? t.stin : g; f.F = ohniskoFilmu(t, typ); f.a = typ === 'zadronem' ? (t.ku || 0) + Math.PI + .35 : volnyUhel(f.F, f.r, f.el, typ === 'bok' ? (p.u || 0) + .5 : typ === 'celek' ? null : p.u ?? null, f.a); }
+  else if (jde) l.push(['bok', 2.5], ['celek', 1.4]); else l.push(['detail', t.kk ? 3.2 : 1.4], ['kolem', 2], ['celek', .8]); if (!uvnitr && t.figurant && !t.figurant.jde && t.stanice && ['meri', 'orientace', 'kontrola'].includes(t.stav) && vzd(t.figurant, t.stanice) > 55) l.push(['rameno', .7]); if (t.m !== 'dron' && t.m !== 'mistni' && lzeOko(t)) l.push(['okular', 1.5]);
+  const v = l.filter(q => q[0] !== f.typ), typ = losuj(v.length ? v : l), S0 = { detail: [112, .27, .03, 10], kolem: [182, .36, .05, 10], celek: [390, .5, .025, 8], bok: [160, .22, .02, 9], jizda: [235, .26, .03, 11], zadronem: [120, .16, 0, 9], rameno: [1, 0, 0, 7], okular: [1, 0, 0, 9], dron: [1, 0, 0, 13], mapa: [1, 0, 0, 12] }[typ];
+  f.typ = typ; f.r = S0[0] * (.92 + Math.random() * .16) * (k.sirka < k.vyska && S0[0] > 1 ? 1.35 : 1); f.el = S0[1] * (S0[0] > 1 ? .85 + Math.random() * .7 : 1); f.v = S0[2] * (Math.random() < .5 ? -1 : 1); f.do = S0[3] * (.85 + Math.random() * .3); f.cas = 0; f.vadi = 0; okP.novy = true; k.zv = 1; k.vl = null; ostreni(0);
+  if (typ === 'mapa') { k.zv = .72 + Math.random() * .4; const F = ohniskoFilmu(t, ''); k.x = F[0]; k.y = F[2]; k.d = 260; k.skl = 0; const H = herec(); if (t.m !== 'dul') cilU = k.u = H ? H.u + (Math.cos(k.u - H.u - .85) > .6 ? -.85 : .85) : k.u + .5 + Math.random(); rozhlizel = casHry; return; }
+  f.w = 0; f.zada = 0; f.jiny = 0; if (f.r > 2) {
+    const H = (G.lide || []).find(q => q.p === f.kdo), p = t.stin?.u != null && t.stanice ? t.stin : g; f.u = H ? H.u : p.u ?? null; f.F = ohniskoFilmu(t, typ); f.a = typ === 'zadronem' ? (t.ku || 0) + Math.PI + .35 : volnyUhel(f.F, f.r, f.el, f.u, typ === 'celek' ? .8 : 2, f.a); }
+}
+/** Když se člověk otočí zády, kamera ho plynule obejde. Když převezme práci někdo jiný, střihne se na něj. */
+function hlidejZada(f, dt) {
+  const H = (G.lide || []).find(q => q.p === f.kdo), n = herec(f.kdo); if (!H || f.typ === 'celek' || f.typ === 'jizda') { f.a += f.v * dt; return; }
+  if ((f.hl = (f.hl || 0) + dt) > .5) { f.hl = 0; f.vc = vCeste(prekazejici(f.F, f.r), f.F, f.r, f.el, f.a) >= 2 ? (f.vc || 0) + 1 : 0; if (f.vc > 1 && f.cas > 2.5) { f.vc = 0; return novyZaber(); } }
+  f.jiny = n && n.p !== f.kdo && f.cas > 3 ? f.jiny + dt : 0; if (f.jiny > 1.4) { f.typ = ''; return novyZaber(); }
+  f.u ??= H.u; f.u += Math.atan2(Math.sin(H.u - f.u), Math.cos(H.u - f.u)) * (1 - Math.exp(-dt * 1.8)); const o = Math.atan2(Math.sin(f.a - f.u), Math.cos(f.a - f.u)), v = Math.abs(o), m = v > 1.4 ? -Math.sign(o) * Math.min(1.7, (v - 1.1) * 2) : 0;
+  f.zada = v > 1.95 ? f.zada + dt : 0; if (f.zada > .7 && f.cas > 2.2) return novyZaber(); // úplně zezadu není nic vidět, radši střih
+  f.w += (m - f.w) * (1 - Math.exp(-dt * 3)); f.a += (f.w + (v < 1.2 ? f.v : v < 1.4 ? -Math.sign(o) * Math.abs(f.v) : 0)) * dt;
 }
 function pohniFilm(dt) {
   const f = film, k = kamera, d = 1 - Math.exp(-dt * 3); if (!tymy.includes(f.t)) { f.t = null; novaCetaFilmu(); } if (sledovana !== f.t) sledovana = uci = f.t; const t = f.t;
   f.cas += dt; f.do -= dt; f.naT -= dt; f.klid = KLIDNE.includes(t.stav) ? f.klid + dt : 0; if (f.klid > 4 && tymy.length > 1 || f.naT < 0 && f.do <= 0) novaCetaFilmu();
   else { const T0 = f.typ, zle = T0 === 'okular' ? !lzeOko(t) : T0 === 'dron' || T0 === 'zadronem' ? !(t.toci && t.vys > .3) : T0 === 'rameno' ? !t.stanice || !t.figurant || t.figurant.jde : T0 === 'mapa' ? !(t.g?.h != null || t.m === 'koleje') : t.g?.h != null && t.stav !== 'jde' && t.m !== 'finis' || T0 === 'detail' && polohaTymu(t).jde && !t.stanice; f.vadi = zle ? f.vadi + dt : 0; if (f.do <= 0 || f.vadi > .7 && f.cas > 1.5) novyZaber(); }
-  const c = film.t, typ = f.typ; if (typ === 'mapa') { k.vl = null; ostreni(0); if (c.m !== 'dul') cilU = k.u += dt * .04; return false; }
+  if (f.bez && G.lide?.length && f.typ && f.typ !== 'zadronem' && f.cas < 1) { f.typ = ''; novyZaber(); } // první snímek nové čety: teprve teď je jasné, kdo kde stojí
+  const c = film.t, typ = f.typ; if (typ === 'mapa') { k.vl = null; ostreni(0); const H = herec(); if (c.m !== 'dul' && !(H && !H.jde && naRuce(k.u - H.u) < -.6 && (f.zada += dt) > 1.6)) cilU = k.u += dt * .03; else if (f.zada > 1.6 && f.cas > 3) novyZaber(); return false; }
   if (typ === 'okular') { if (lzeOko(c)) okoDalekohledu(c, dt); ostreni(dt); if (k.vl) return true; } else if (typ === 'dron') { okoDronu(c); return true; }
   if (typ === 'rameno' && c.stanice && c.figurant) { // přes rameno figuranta k přístroji
     const g = c.figurant, x = g.kx ?? g.x, y = g.ky ?? g.y, s = c.stanice, l = vzd(s, { x, y }) || 1, ux = (s.x - x) / l, uy = (s.y - y) / l, q = 46 - f.cas * .7, o = [x - ux * q - uy * 17, 0, y - uy * q + ux * 17]; o[1] = Math.max(zem(x, y) + 38 * posta, teren(o[0], o[2]) + 10);
     k.vl = { typ, o, na: [s.x, zem(s.x, s.y) + 20 * posta, s.y], f: FOV * omez(l / 110, .8, 1.5), n: 4 }; k.x = x; k.y = y; k.d = 220; return true; }
-  const F = ohniskoFilmu(c, typ); if (!f.F) { f.F = F; f.r = 150; f.el = .33; f.a = k.u; } f.F = f.F.map((x, i) => x + (F[i] - x) * d); if (typ === 'zadronem') f.a += Math.atan2(Math.sin((c.ku || 0) + Math.PI + .35 - f.a), Math.cos((c.ku || 0) + Math.PI + .35 - f.a)) * d * .4; f.a += f.v * dt;
+  const F = ohniskoFilmu(c, typ); if (!f.F) { f.F = F; f.r = 150; f.el = .33; f.a = k.u; } f.F = f.F.map((x, i) => x + (F[i] - x) * d); if (typ === 'zadronem') f.a += Math.atan2(Math.sin((c.ku || 0) + Math.PI + .35 - f.a), Math.cos((c.ku || 0) + Math.PI + .35 - f.a)) * d * .4; else hlidejZada(f, dt); if (film !== f || f.typ !== typ) return true;
   const r = f.r * (1 - .012 * f.cas), R = Math.cos(f.el) * r, o = [f.F[0] + Math.sin(f.a) * R, 0, f.F[2] + Math.cos(f.a) * R]; o[1] = Math.max(f.F[1] + Math.sin(f.el) * r, teren(o[0], o[2]) + 12); k.vl = { typ, o, na: [...f.F], f: FOV, n: Math.max(4, r * .08) }; k.x = f.F[0]; k.y = f.F[2]; k.d = r; k.u = cilU = f.a; return true;
 }
-function popisFilmu(t, k) { if (!t) return; text($('fiN'), k ? krokPristroje(t, k).nazev : 'Hledá další práci'); text($('fiC'), `${jmenoCety(t.m, t.i)}, ${METODY[t.m].nazev}${film.typ === 'okular' ? ', pohled dalekohledem' : film.typ === 'dron' ? ', pohled z dronu' : ''}`); }
+function popisFilmu(t, k) { if (!t) return; $('fiJina').hidden = tymy.length < 2; text($('fiN'), k ? krokPristroje(t, k).nazev : 'Hledá další práci'); text($('fiC'), `${jmenoCety(t.m, t.i)}, ${METODY[t.m].nazev}${film.typ === 'okular' ? ', pohled dalekohledem' : film.typ === 'dron' ? ', pohled z dronu' : ''}`); }
 
 /* ---- Povídání v četě: občas krátká věta u sledované čety místo jejího jména ---- */
 let rec = null, recKrok = '', recCas = -9, recFronta = [];
@@ -4393,8 +4425,11 @@ function naSiti(t, o, nese, kv) {
   if (nese === 'stativ') D('kostka', kr(T(x + Math.cos(a) * 12, zem(x, y), y - Math.sin(a) * 12), RY(a), Sc(9 * posta, 5 * posta, 6 * posta)), '#ff8a3d');
   return o.tluce < .6 ? { poza: 'kladivo', nastroj: null, kotva: b, kz: [0, 11], tluk: o.tluce / .6, kam } : { poza: null, nastroj: 'gnss', kotva: b, predek: true, kz: null, tuka: o.tluce > .85, kam };
 }
+/** V zorném poli dalekohledu se lidé nekreslí, jen hranol nebo lať: zvětšená hlava přes celý obraz by k ničemu nebyla. */
+function vOkularu(x, y) { const v = kamera.vl; if (v?.typ !== 'okular') return false; const dx = v.na[0] - v.o[0], dy = v.na[2] - v.o[2], l = Math.hypot(dx, dy) || 1, a = x - v.o[0], b = y - v.o[2], u = (a * dx + b * dy) / l; return u > -40 && Math.abs(a * dy - b * dx) / l < 26 + Math.max(0, u) / v.f * 1.3; }
 /** Nakreslí postavu a vrátí polohu konce nástroje (kam míří paprsek). */
 function osoba(p, o) {
+  if (vOkularu(p.kx ?? p.x, p.ky ?? p.y)) { G.skryj = true; const v = telo(p, o); G.skryj = false; return v; }
   if (!G.cizi) return telo(p, o); const x = p.kx ?? p.x, y = p.ky ?? p.y, h = zem(x, y); G.zm = { x, h, y, f: odkryj(x, h, y, 34, true) }; const v = telo(p, o); G.zm = null; return v;
 }
 function telo(p, o) {
@@ -4412,6 +4447,7 @@ function telo(p, o) {
   const trup = kr(t, T(0, dolu, 0), RZ(w * .05), RX(sklon)); D(civil ? 'teloC' : 'telo', trup, vesta); if (!civil && !v.o.zada && kamera.d < 480) D('napisZad', trup); ustroj(D, trup, v, o.helma, o.druhy); if (o.radio) vysilacka(D, trup);
   if (ge) o.drzi = gesto(ge, trup);
   const vzadu = o.drzi && !ge && o.drzi.reduce((a, b) => a + (b[0] - q.x) * Math.sin(p.u) + (b[2] - q.y) * Math.cos(p.u), 0) < 0;   // za záda nikdo nesahá, nejdřív se musí otočit
+  if (G.nasC) { const R = P === 'kladivo' && o.kotva ? [[o.kotva.x, zem(o.kotva.x, o.kotva.y) + 7, o.kotva.y]] : !vzadu && !ge && o.drzi || null; G.lide.push({ p, x: q.x, y: q.y, u: p.u, jde: !!p.jde, dr: !!o.druhy, prace: R ? 3 : P && P !== 'ruce' ? 2.4 : o.slapni ? 3 : o.tuka ? 1.8 : 0, nizko: dolu < -2 || P === 'sklon', r: R && [0, 1, 2].map(i => R.reduce((a, b) => a + b[i], 0) / R.length) }); }
   const drziM = !vzadu && o.drzi || null; if (drziM) { // ruce se k novému místu přesunou plynule
     const sx = Math.cos(p.u), sy = -Math.sin(p.u), c = [...drziM].sort((a, b) => a[0] * sx + a[2] * sy - b[0] * sx - b[2] * sy), h = p.ruce ||= c.map(a => [...a]), e = 1 - Math.exp(-snimek * 13); c.forEach((a, i) => a.forEach((x, j) => h[i][j] += (x - h[i][j]) * e)); } else p.ruce = null;
   if (o.slapni) sahni(v.boty, t, -2.7, 8 + dolu, 0, o.slapni, 8, undefined, s); else D(v.boty, kr(t, T(-2.7, 8 + dolu, 0), RX(P === 'slape' ? -Math.abs(Math.sin(casHry * 6)) : -n1))); D(v.boty, kr(t, T(2.7, 8 + dolu, 0), RX(-n2)));
@@ -4431,7 +4467,7 @@ function telo(p, o) {
     if (predek >= .3) { // pravá drží tyč nahoře, levá pod kontrolerem, nebo na něm píše
       const c = Math.sin(casHry * 8), u = gn ? 1 : -1; if (o.nastroj === 'lat') for (const i of [-1, 1]) sahni(ru, trup, i * 6, 17.4, 0, bodM(n, i * 2.4, i > 0 ? 17 : 12.5, -.6), 8.6, vesta, s); else sahni(ru, trup, -6, 17.4, 0, tuka ? bodM(n, u * Math.sin(casHry * 2.1) * 1.4, 19 + Math.sin(casHry * 3.3), u * (3.6 + .9 * Math.max(0, c))) : bodM(n, u * -.6, 13.6, u * .6), 8.6, vesta, s); if (o.nastroj !== 'lat') sahni(ru, trup, 6, 17.4, 0, o.krouti ? bodM(kr(n, RY(-otocka()[0] + otocka()[1])), 3.4, 34.4, -3.4) : bodM(n, u * .5, 25, u * .4), 8.6, vesta, s); } doplnVybavu(D, o.nastroj, n);
     if (tuka) D('kostka', gn ? kr(n, T(0, 21, 2.9), Sc(3, 4, .3)) : kr(n, T(0, 17.6, -3.9), RX(-.12), Sc(5.2, 4.4, .4)), '#b8f4ff', 1); if (o.opora) for (const i of [-1, 1]) D('kostka', kr(n, T(0, 17, 0), RY(i * .9), RX(.42), T(0, -18.4, 0), Sc(.7, 18.4, .7)), '#323a63');
-    return bodM(n, 0, 38.5, 0); }
+    p.maN = casHry; return bodM(n, 0, 38.5, 0); }
   return bodM(t, 0, 24, 6);
 }
 /* Míry přístroje vůči postavě: hlava stativu je ve výšce HLAVA_ST a přístroj se zmenší tak, aby okulár vyšel přesně do úrovně očí.
@@ -4742,7 +4778,7 @@ function kresliVnitrek() {
   }
 }
 const zakaznici = []; let figurkaBarvy = ['#4f8ff0', '#ff7fb0', '#2fc277', '#9a63e8', '#ffffff'];
-function figurkaChodce(x, h, y, u, faze, i) { const m = kr(T(x, h + Math.abs(Math.cos(faze)) * 1.5, y), RY(u), Sc(posta * .95)); D('telo', m, figurkaBarvy[i]); D('castice', kr(m, T(0, 27.6, -1), Sc(5.4)), ['#7a4a2b', '#2a2540', '#d9a441', '#8a3a2a', '#4a4a55'][i]); for (const s of [-1, 1]) D('noha', kr(m, T(s * 2.4, 8, 0), RX(Math.sin(faze) * .7 * s))); }
+function figurkaChodce(x, h, y, u, faze, i) { if (vOkularu(x, y)) return; const m = kr(T(x, h + Math.abs(Math.cos(faze)) * 1.5, y), RY(u), Sc(posta * .95)); D('telo', m, figurkaBarvy[i]); D('castice', kr(m, T(0, 27.6, -1), Sc(5.4)), ['#7a4a2b', '#2a2540', '#d9a441', '#8a3a2a', '#4a4a55'][i]); for (const s of [-1, 1]) D('noha', kr(m, T(s * 2.4, 8, 0), RX(Math.sin(faze) * .7 * s))); }
 /** Četa uvnitř budovy nebo tunelu. */
 function kresliUvnitr(t, v) {
   const g = t.g, s = t.s, kr_ = krokTed(t), tun = t.m !== 'budova', dul = t.m === 'dul', M = MAPA.vnitrek; if (!M) return; const venku = t.stav === 'pripoj', kk = t.kk ? t.ki : -1, F = M.h + t.typ.vys(t.k) + 1.5, stit = (p, u = 0, q = 1) => { const m = kr(T(p[0], p[1], p[2]), RY(u), Sc(q)); D('kostka', kr(m, T(0, -2.6, 0), Sc(5.4, 5.4, .7)), '#ffffff', .35); D('kostka', kr(m, T(0, -.5, 0), Sc(5.6, 1, .9)), '#29386b'); D('kostka', kr(m, T(0, -2.6, 0), Sc(1, 5.4, .9)), '#29386b'); };
@@ -4915,7 +4951,7 @@ function pripravSnimek() {
   }
 
   for (const o of poslove) { G.cizi = !!uci; osoba(o.p, { vesta: '#ff8a3d', v: o.v, helma: '#ffffff', list: '#ffffff' }); }
-  G.okul = []; for (const t of tymy) { G.cizi = !!uci && t !== uci; G.nasC = t === uci; t.pp = G.paprsky.length;
+  G.okul = []; G.lide = []; for (const t of tymy) { G.cizi = !!uci && t !== uci; G.nasC = t === uci; t.pp = G.paprsky.length;
     const v = vzhled(t.m, t.c), radio = t.m === 'ts' && ma('radio');
     if (t instanceof TymTotalka) {
       const s = t.stanice, c = t.chodec; let hlava = null;
@@ -4927,7 +4963,7 @@ function pripravSnimek() {
       const g = osoba(uStativu(t, t.geodet, t.stav === 'bali' && t.figurant && !d || !t.figurant && !uStroje ? null : s, t.stav === 'orientace' ? t.orientacni : c), { vesta: OR, v, radio, helma: t.figurant ? '#ffffff' : '#ffd043', drzi: d && s && (t.figurant || uStroje) ? t.drzi : null, slapni: d && s ? t.slapni : null, kotva: t.figurant ? null : kot, nakl: t.figurant ? 0 : nakl, predek: d, tuka, nastroj: !s ? 'nese' : t.figurant || uStroje ? null : 'vytycka', kam: s && t.figurant ? (t.stav === 'stavi' ? s : t.stav === 'orientace' || t.stav === 'kontrola' ? t.orientacni : c) : s, poza, ...naSiti(t, t.geodet, 'stativ', v.kv) });
       const f = t.figurant && osoba(t.figurant, { vesta: ZL, v, druhy: true, radio, helma: '#3f8cff', nastroj: 'hranol', predek: d, s: t.geodet, kam: s || t.geodet, kotva: kot, nakl, ...naSiti(t, t.figurant, 'hranol', v.kv) });
       if (t.druhy) osoba(t.druhy, { vesta: ZL, v, druhy: true, radio, helma: '#2fc277', nastroj: 'hranol', kam: s || t.geodet, s: t.geodet });
-      if (d) t.hr = f || g; if (hlava) vejir(t, hlava, s.uhel); if (t.paprsek && hlava) G.paprsky.push([hlava, f || g, t.zamereni]);
+      if (d) t.hr = (t.figurant || t.geodet)?.maN === casHry ? f || g : null; /* cíl je jen skutečný hranol, ne člověk bez něj */ if (hlava) vejir(t, hlava, s.uhel); if (t.paprsek && hlava) G.paprsky.push([hlava, f || g, t.zamereni]);
       if (hlava && t.naO) { const [a, b] = d ? poloha2(t) : [0, 0], klid = a + b === 0 || a + b === 2; if (klid && (t.stav === 'orientace' && (d ? t.ki === 1 && t.kp > .75 || t.ki > 1 : t.ki >= 1) || t.stav === 'kontrola' && (!d || t.kp > .28))) G.paprsky.push([hlava, f || g, .5, '#ffd043']); }
     } else if (t instanceof TymNivelace) {
       const st = t.stred; let o = null; if (t.stoji) { const n = t.stav === 'stavi'; const az = Math.atan2(t.lat.x - st.x, t.lat.y - st.y); o = t === uci ? pristrojDetail(t, st, 'nivelak', az, v.kv) : pristroj(st, 'nivelak', n && !t.ki ? Math.min(1, .1 + t.kp * 2) : 1, Math.atan2(t.lat.x - st.x, t.lat.y - st.y), v.kv, undefined, n ? .06 * (1 - hotovoZ(t, 0)) : 0); }
@@ -4940,7 +4976,7 @@ function pripravSnimek() {
         if (ukl && zved < 1) { const q = zved, a = t.zu, px = pb.x + Math.cos(a) * 11, py = pb.y - Math.sin(a) * 11, l = kr(T(mix(px, pb.x, q), mix(zem(px, py) + 1.4, zz + 3.2 * posta, q), mix(py, pb.y, q)), RY(a), T(0, 0, -14 * (1 - q)), RX(Math.PI / 2 * (1 - q)), Sc(posta * .98)); D('lat' + v.kv, l); if (q > .02) rukyL = [bodM(l, -2.4, 12.5, -.6), bodM(l, 2.4, 17, -.6)]; } }
       if (t === uci && t.krok) { const A = t.stav === 'krokuje' ? t.linie[t.usek] : t.stred, B = t.stav === 'krokuje' ? t.stred : pb; for (let i = 1; i <= t.krok; i++) { const x = mix(A.x, B.x, i / t.kroku), y = mix(A.y, B.y, i / t.kroku) + (i % 2 ? 1.6 : -1.6); D('sloup', kr(T(x, zem(x, y) + .5, y), Sc(1.5, .5, 1.1)), i % 10 ? '#ffd043' : '#ff7a1f', .5); } } // odpočítané kroky
       if (t.lat2) osoba(t.lat2, { vesta: ZL, v, druhy: true, helma: '#ff4b5c', nastroj: 'lat', kam: st });
-      const l = osoba(t.lat, { vesta: ZL, v, druhy: true, helma: '#8b5cf6', nastroj: ukl && zved < 1 ? null : 'lat', kam: ukl ? { x: pb.x + Math.sin(t.zu) * 300, y: pb.y + Math.cos(t.zu) * 300 } : st, kotva: t.lat.jde ? null : pb, zdvih: 3.2, predek: t === uci, kz: t !== uci ? null : klade ? [0, 9.5] : slape ? [-2.7, 6] : [0, 8], drzi: rukyL, slapni: nohaL, nakl: t === uci ? kyvani(t) : 0, nesezabu: t.lat.jde, poza: klade ? 'sklon' : slape ? 'slape' : null }); if (o) t.hr = [l[0], o[1], l[2]]; if (t.stav === 'vzad' || t.stav === 'vpred') G.paprsky.push([o, [l[0], o[1], l[2]], .5, '#8b5cf6']);
+      const l = osoba(t.lat, { vesta: ZL, v, druhy: true, helma: '#8b5cf6', nastroj: ukl && zved < 1 ? null : 'lat', kam: ukl ? { x: pb.x + Math.sin(t.zu) * 300, y: pb.y + Math.cos(t.zu) * 300 } : st, kotva: t.lat.jde ? null : pb, zdvih: 3.2, predek: t === uci, kz: t !== uci ? null : klade ? [0, 9.5] : slape ? [-2.7, 6] : [0, 8], drzi: rukyL, slapni: nohaL, nakl: t === uci ? kyvani(t) : 0, nesezabu: t.lat.jde, poza: klade ? 'sklon' : slape ? 'slape' : null }); t.hr = o && t.lat.maN === casHry ? [l[0], o[1], l[2]] : null; if (t.stav === 'vzad' || t.stav === 'vpred') G.paprsky.push([o, [l[0], o[1], l[2]], .5, '#8b5cf6']);
       t.linie.forEach((b, i) => { if (b === pb && !t.lat.jde) return; const m = kr(T(b.x, zem(b.x, b.y), b.y), Sc(posta * .72 * (1 + .5 * b.puls))); D('kolik', m); D('hlavicka', m, b.hotovo ? '#8b5cf6' : '#a3adc4', b.hotovo ? .3 : .1); });
     } else if (t instanceof TymGnss) { const k = krokTed(t), d = t === uci; osoba(t.g, { vesta: OR, v, radio, helma: '#2fc277', nastroj: 'gnss', predek: d, poza: k?.poza, kotva: t.stav === 'meri' ? t.cil : d && t.stav === 'start' ? t.opre ||= { x: t.g.x + 4, y: t.g.y + 10 } : null, nakl: naklonTyce(t) || (d ? kyvani(t) : 0), krouti: d && k?.nazev === 'Kontrola výtyčky' && t.kp < .55, tuka: d && (['Připojení korekcí', 'Uložení bodu'].includes(k?.nazev) || k?.nazev === 'Kontrola výtyčky' && t.kp >= .55), opora: d && k?.klic === 'meriS' }); }
     else if (t instanceof TymSkener) {
@@ -5168,7 +5204,7 @@ function kresli(dt = 0) {
   for (const m in G.dyn) G.dyn[m].ks = 0;
   spoctiSteny(k.PV); const Q = KVALITA[kvalita], vz = G.vyrez; // nehybné věci stačí přebrat, až když se záběr znatelně pohne
   if (!vz || vz.d !== kvalita || Math.abs(vz.s - SVETLO[1]) > .015 || Math.hypot(vz.o[0] - k.oko[0], vz.o[1] - k.oko[1], vz.o[2] - k.oko[2]) > 14 || (k.vl ? !vz.vl || Math.hypot(vz.vl[0] - smerOka()[0], vz.vl[1] - smerOka()[1], vz.vl[2] - smerOka()[2]) > .012 || Math.abs(vz.vl[3] / k.vl.f - 1) > .02 : !!vz.vl) || Math.abs(vz.u - k.u) > .015 || Math.abs(vz.n - k.n) > .02 || Math.abs(vz.a - k.sirka / k.vyska) > .01 || Math.abs(vz.z - k.zakryto - k.karta) > 20 || Math.abs(vz.zx - k.zakrytoX + k.kartaX) > 20) { for (const d of G.stat) d.vyber(Q.dal); G.vyrez = { vl: k.vl && [...smerOka(), k.vl.f], d: kvalita, s: SVETLO[1], o: [...k.oko], u: k.u, n: k.n, a: k.sirka / k.vyska, z: k.zakryto + k.karta, zx: k.zakrytoX - k.kartaX }; }
-  const plochy = pripravSnimek(); G.kulisa = false; const dyn = Object.values(G.dyn); for (const d of dyn) if (d.ks) d.nahraj();
+  G.velke = []; const plochy = pripravSnimek(); G.kulisa = false; const dyn = Object.values(G.dyn); for (const d of dyn) if (d.ks) d.nahraj();
   const davky = [...G.stat, ...dyn], SV = stinovyPruchod(davky, k.x, 20, k.y - k.d * .06, omez(k.d * .72, 240, 1080));
   { // pod otevřeným panelem se nekreslí nic (30 bodů rezerva kvůli zaobleným rohům)
     const x = Math.max(0, k.zakrytoX - 30) * k.dpr, y = Math.max(0, k.zakryto - 30) * k.dpr; if (x + y > 0) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor(y), Math.ceil(platno.width - x), platno.height); } }
@@ -5999,60 +6035,128 @@ for (const u of ['pointerup', 'click', 'keydown']) addEventListener(u, () => { i
 document.addEventListener('visibilitychange', () => { if (!audio) return; if (document.hidden) audio.suspend(); else if (chceZvuk()) audio.resume().catch(() => { }); });
 
 /* --- Zvuky z terénu: všechno se skládá za běhu, bez souborů --------------------------
-   Vrstvy (vítr, déšť, stroj, dron) hrají pořád a mění se jen hlasitost podle toho, jak blízko je kamera. */
+   Každý zvuk se jednou vypočítá do paměti jako nahrávka: rozkmit materiálu (dřevo, ocel, plast), šum a drobná zrnka (tráva, štěrk, sníh).
+   Má několik variant a pokaždé trochu jinou výšku, takže dva kroky ani dva údery neznějí stejně. */
 const chceZvuk = () => S.nastaveni.hudba || S.nastaveni.zvuk || S.nastaveni.teren;
-let pole = null, dalsiPtak = 0, dalsiKrok = 0, dalsiRana = 0;
+let pole = null, dalsiPtak = 0, dalsiKrok = 0, dalsiRana = 0, zvKrok = '';
 /** Jak je místo slyšet: 1 = stojíš u něj, 0 = daleko nebo vysoko. */
 const slyset = p => omez(1.3 - kamera.d / 650, 0, 1) * omez(1 - Math.hypot(kamera.x - p.x, kamera.y - p.y) / (110 + kamera.d * .45), 0, 1);
+/** Plátno pro jednu nahrávku; `kruh` = zvuk, který hraje pořád dokola, takže konec navazuje na začátek. */
+class Nahravka {
+  constructor(delka, sr, kruh) { this.sr = sr; this.n = Math.round(delka * sr); this.d = new Float32Array(this.n); this.kruh = kruh; }
+  pis(i, v) { if (i >= this.n) { if (!this.kruh) return; i %= this.n; } this.d[i] += v; }
+  /** Rozkmitané těleso: [kmitočet, síla, doba doznívání]. */
+  mody(t0, l, z = 1) { const s = this.sr, a = t0 * s | 0; for (const [f, v, d] of l) { const w = TAU * f * (.985 + Math.random() * .03) / s, n = d * 6 * s | 0, k = Math.exp(-1 / (d * s)); let e = v * z; for (let i = 0; i < n; i++) { this.pis(a + i, e * Math.min(1, i / 20) * Math.sin(w * i)); e *= k; } } return this; }
+  /** Šum v pásmu: f může být číslo nebo průběh v čase, sila je průběh 0–1. */
+  sum(t0, delka, f, q, sila) { const s = this.sr, a = t0 * s | 0, n = delka * s | 0; let lo = 0, ba = 0; const r = 1 / q; for (let i = 0; i < n; i++) { const x = i / n, F = 2 * Math.sin(Math.PI * Math.min(typeof f === 'function' ? f(x) : f, s * .16) / s), hi = (Math.random() * 2 - 1) - lo - r * ba; ba += F * hi; lo += F * ba; this.pis(a + i, ba * r * sila(x)); } return this; }
+  /** Zrnka: spousta krátkých lupnutí, tráva, štěrk, papír nebo kapky. */
+  zrna(t0, delka, pocet, f1, f2, v, dozvuk, hustota = Math.random) { for (let i = 0; i < pocet; i++) this.mody(t0 + hustota() * delka, [[f1 * Math.pow(f2 / f1, Math.random()), v * Math.random() ** 2, dozvuk * (.5 + Math.random())]]); return this; }
+  /** Znějící tón s libovolným průběhem výšky a síly; harm = síly vyšších harmonických. */
+  ton(t0, delka, f, sila, harm = [1]) { const s = this.sr, a = t0 * s | 0, n = delka * s | 0; let p = 0; for (let i = 0; i < n; i++) { const x = i / n; p += TAU * (typeof f === 'function' ? f(x) : f) / s; let v = 0; for (let h = 0; h < harm.length; h++) v += harm[h] * Math.sin(p * (h + 1)); this.pis(a + i, v * sila(x)); } return this; }
+}
+const dozni = k => x => Math.exp(-x * k) * Math.min(1, x * 40), oblouk = x => Math.sin(x * Math.PI), rovne = x => Math.min(1, x * 14, (1 - x) * 14), odDo = (a, b) => a + Math.random() * (b - a), kopec = () => (Math.random() + Math.random()) / 2;
+const RECEPTY = { // [délka, kolik variant, hlasitost, jak zvuk vzniká]
+  trava: [.34, 5, .5, z => z.mody(.005, [[odDo(70, 95), .5, .022]]).sum(.004, .07, 330, .9, dozni(5)).zrna(.02, .2, 70, 1500, 6500, .11, .0022, kopec).sum(.06, .2, odDo(2600, 3600), .7, x => .07 * oblouk(x))],
+  pisek: [.32, 4, .45, z => z.mody(.005, [[80, .35, .02]]).sum(.004, .09, 420, .8, dozni(5)).zrna(.01, .24, 190, 2200, 7500, .09, .0014, kopec)],
+  snih: [.36, 5, .5, z => z.mody(.004, [[90, .3, .025]]).zrna(.004, .25, 240, 600, 3200, .16, .0035, kopec).sum(.03, .2, 1500, 1.4, x => .12 * oblouk(x))],
+  tvrdy: [.3, 4, .5, z => z.sum(.002, .02, 2100, 1, dozni(6)).mody(.002, [[135, .55, .018], [310, .3, .012], [870, .14, .006]]).sum(.1, .035, 1500, .9, x => .25 * oblouk(x)).mody(.105, [[180, .16, .012]])],
+  kolik: [.45, 4, .95, z => z.sum(.002, .008, 3800, .8, dozni(4)).mody(.002, [[odDo(400, 450), .8, .026], [1130, .5, .017], [1930, .32, .011], [2780, .2, .007], [3150, .1, .05], [4720, .06, .035], [74, .7, .045]]).zrna(.03, .1, 14, 900, 3000, .04, .003)],
+  kov: [.8, 4, .8, z => z.sum(.002, .006, 5200, .8, dozni(4)).mody(.002, [[1240, .5, .1], [2870, .42, .13], [4310, .28, .08], [6150, .16, .05], [205, .5, .03], [92, .5, .04]])],
+  svorka: [.16, 4, .5, z => { for (const [t, v] of [[.002, .5], [.028, 1]]) z.sum(t, .005, 4200, .8, x => v * Math.exp(-x * 4)).mody(t, [[880, .5, .007], [2260, .45, .005], [4100, .3, .003], [240, .3, .012]], v); }],
+  noha: [.55, 3, .5, z => z.sum(.01, .36, x => 700 + 1100 * x, 2.2, x => .32 * rovne(x) * (.7 + .3 * Math.random())).zrna(.02, .34, 26, 1800, 5200, .07, .004).mody(.4, [[370, .6, .03], [815, .42, .024], [1690, .28, .016], [2950, .14, .012], [120, .4, .025]]).sum(.4, .008, 3000, .8, dozni(4))],
+  zaslap: [.4, 4, .95, z => z.mody(.004, [[60, 1, .05], [104, .5, .03]]).sum(.003, .11, 260, .9, dozni(5)).zrna(.02, .13, 60, 700, 3400, .1, .003, kopec).mody(.006, [[2350, .06, .03], [3700, .04, .02]])],
+  zaba: [.6, 3, .8, z => { for (const [t, v] of [[.004, 1], [.15, .4], [.21, .18]]) z.mody(t, [[640, .34, .05], [1490, .28, .06], [2380, .18, .045], [3900, .1, .03], [84, .8, .04]], v).sum(t, .06, 380, .9, x => v * Math.exp(-x * 6)); }],
+  sroub: [.3, 5, .16, z => { for (let i = 0; i < 6; i++) z.mody(.02 + i * .036 + Math.random() * .008, [[odDo(3200, 3900), .5, .003], [5600, .3, .002]]); z.sum(0, .26, 4200, .8, x => .13 * oblouk(x)); }],
+  zapadka: [.35, 3, .6, z => { for (const t of [.004, .13]) z.sum(t, .005, 4600, .8, dozni(4)).mody(t, [[1820, .4, .02], [3340, .36, .017], [5200, .2, .011], [212, .5, .032], [430, .36, .022]]); }],
+  dopad: [.5, 3, .8, z => z.mody(.004, [[118, .9, .055], [238, .6, .04], [505, .3, .022]]).sum(.003, .04, 700, .8, dozni(5)).zrna(.03, .12, 12, 1100, 3800, .09, .006)],
+  servo: [.95, 3, .13, z => z.ton(.02, .88, x => 150 + 470 * hladce(x, 0, .22) * (1 - .82 * hladce(x, .72, 1)), x => rovne(x) * (.8 + .2 * Math.sin(x * 190)), [.5, .34, .3, .18, .12, .08, .05]).sum(.02, .88, x => 1700 + 1500 * oblouk(x), 2.5, x => .28 * rovne(x)).mody(.9, [[950, .2, .006]])],
+  otoc: [.6, 3, .12, z => z.sum(0, .58, x => 500 + 260 * oblouk(x), 1.2, x => oblouk(x) * (.8 + .2 * Math.sin(x * 60))).zrna(.05, .5, 8, 2000, 4000, .08, .004)],
+  pip: [.2, 1, .16, z => z.ton(.004, .06, 2730, rovne, [1, .05, .22]).ton(.115, .06, 2730, rovne, [1, .05, .22])],
+  pipT: [.1, 1, .1, z => z.ton(.004, .05, 3100, rovne, [1, .04, .16])],
+  klavesa: [.12, 6, .22, z => z.mody(.003, [[odDo(290, 350), .6, .009], [1450, .3, .004], [3300, .16, .002]]).sum(.002, .004, 2600, .8, dozni(4)).mody(.062, [[520, .18, .006], [2200, .1, .003]])],
+  tuk: [.3, 2, .3, z => { for (const t of [.004, .14]) z.mody(t, [[620, .5, .012], [1480, .4, .009], [3100, .2, .006]]); }],
+  papir: [.75, 4, .3, z => { for (let i = 0; i < 4; i++) { const t = Math.random() * .5; z.zrna(t, .16, 70, 1700, 8000, .16, .0016, kopec).sum(t, .17, 3800, .7, x => .1 * oblouk(x)); } }],
+  sprej: [.7, 3, .25, z => z.sum(.01, .6, 6300, .7, x => rovne(x) * (.85 + .15 * Math.random())).sum(.01, .6, 2900, .7, x => .3 * rovne(x)).mody(.004, [[1900, .1, .004]])],
+  pasek: [.8, 3, .26, z => z.sum(.01, .6, x => 2300 + 700 * x, 2.6, x => rovne(x) * (.45 + .55 * Math.abs(Math.sin(x * 74)))).zrna(.02, .58, 26, 3000, 6800, .14, .005).mody(.66, [[2650, .5, .02], [4400, .3, .014], [700, .5, .01]])],
+  zavora: [.12, 3, .3, z => { for (const [t, v] of [[.002, .7], [.046, 1]]) z.sum(t, .005, 5200, .8, x => v * Math.exp(-x * 4)).mody(t, [[2500, .4, .004], [1250, .3, .006]], v); }],
+  sonar: [1.3, 1, .14, z => z.ton(.004, 1.25, 1480, x => Math.exp(-x * 7) * Math.min(1, x * 200)).ton(.42, .8, 1465, x => .22 * Math.exp(-x * 8) * Math.min(1, x * 60))],
+  skener: [1.3, 2, .13, z => z.ton(0, 1.29, 233, x => oblouk(x) ** .5, [.5, .4, .16, .2, .06, .1]).sum(0, 1.29, 2300, 1.4, x => .34 * oblouk(x) ** .5 * (.75 + .25 * Math.sin(x * 160)))],
+  kola: [.5, 4, .35, z => z.sum(0, .48, 340, .9, x => .55 * oblouk(x)).zrna(0, .46, 55, 800, 3800, .13, .004).mody(odDo(.05, .3), [[260, .4, .02], [1150, .14, .012]])],
+  klec: [1, 3, .5, z => z.sum(0, .98, 150, 1, x => .8 * oblouk(x)).mody(odDo(.1, .3), [[310, .3, .09], [742, .2, .12], [1610, .08, .09]]).mody(odDo(.5, .7), [[280, .22, .08], [905, .12, .1]])],
+  /* ptáci podle skutečných hlasů */
+  sykora: [1.3, 2, .1, z => { for (let i = 0; i < 4; i++) { z.ton(.02 + i * .3, .1, x => 4300 - 200 * x, rovne, [1, .08]); z.ton(.14 + i * .3, .13, 3280, x => rovne(x) * .9, [1, .1]); } }],
+  kos: [1.9, 3, .1, z => { let t = .02, f = odDo(1900, 2300); for (let i = 0; i < 6; i++) { const d = odDo(.12, .3), g = omez(f * odDo(.78, 1.3), 1600, 3000), a = f, w = odDo(.02, .07); z.ton(t, d, x => mix(a, g, hladce(x, 0, 1)) * (1 + w * Math.sin(x * 13)), oblouk, [1, .1, .03]); f = g; t += d + odDo(.015, .07); if (t > 1.5) break; } for (let i = 0; i < 5; i++) z.ton(t + i * .03, .025, 5200 + 700 * (i % 2), x => .3 * oblouk(x)); }],
+  penkava: [1.8, 2, .09, z => { let t = .02; for (let i = 0; i < 13; i++) { const f = 4600 - i * 150, d = .1 - i * .003; z.ton(t, d * .72, x => f * (1.12 - .3 * x), oblouk, [1, .1]); t += d; } z.ton(t, .1, x => 2400 + 1700 * x, oblouk); z.ton(t + .11, .13, x => 4000 - 1500 * x, oblouk); }],
+  kukacka: [.85, 1, .1, z => z.ton(.02, .2, 668, oblouk, [1, .12, .04]).ton(.38, .3, 541, oblouk, [1, .12, .04])],
+  cvrcek: [.75, 3, .035, z => { const f = odDo(4300, 4800); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) z.ton(.01 + i * .22 + j * .026, .02, f, oblouk); }],
+  sova: [1.9, 1, .09, z => z.ton(.02, .42, x => 385 - 25 * x, oblouk, [1, .14]).ton(.85, .14, 372, oblouk, [1, .14]).ton(1.06, .75, x => 390 - 40 * x, x => oblouk(x) * (.75 + .25 * Math.sin(x * 70)), [1, .14])],
+  racek: [1.3, 2, .07, z => { for (let i = 0; i < 3; i++) z.ton(.02 + i * .4, .3, x => 900 + 900 * hladce(x, 0, .25) - 500 * hladce(x, .4, 1), oblouk, [.6, .8, .5, .3, .15]); }],
+  /* smyčky, které hrají pořád: jejich konec přesně navazuje na začátek */
+  sDest: [3, 1, .5, z => z.zrna(0, 3, 2400, 1300, 7800, .1, .0018).zrna(0, 3, 160, 500, 1700, .16, .006), 1],
+  sVoda: [3, 1, .5, z => { for (let i = 0; i < 150; i++) { const f = odDo(320, 1500); z.ton(Math.random() * 3, odDo(.02, .07), x => f * (1 + .35 * x), x => .16 * oblouk(x)); } z.zrna(0, 3, 420, 900, 3800, .035, .003); }, 1],
+  sDiesel: [2, 1, .7, z => { for (let i = 0; i < 54; i++) { const t = i * 2 / 54, v = (i % 4 === 0 ? 1 : .78) * odDo(.85, 1.1); z.mody(t, [[54, .6, .018], [108, .5, .013], [186, .34, .01], [342, .22, .007], [610, .1, .005]], v); z.zrna(t + .004, .01, 3, 1500, 3600, .07, .003); } }, 1],
+  sDron: [2, 1, .5, z => { for (const f of [171, 178.5, 186, 192.5]) z.ton(0, 2, f, x => .16 * (1 + .25 * Math.sin(x * TAU * 3 + f)), [.55, 1, .5, .62, .3, .36, .2, .16, .1]); }, 1],
+};
+const nahravky = {};
+function nahraj(n, sr) { return nahravky[n] ||= Array.from({ length: RECEPTY[n][1] }, () => { const [delka, , , f, kruh] = RECEPTY[n], z = new Nahravka(delka, sr, kruh); f(z); let m = 0; for (const v of z.d) m = Math.max(m, Math.abs(v)); for (let i = 0; i < z.n; i++) z.d[i] *= .9 / (m || 1); const b = audio.createBuffer(1, z.n, sr); b.copyToChannel(z.d, 0); return b; }); }
 function postavPole() {
-  const a = audio, hlas = a.createGain(); hlas.gain.value = 0; hlas.connect(a.destination);
-  const buf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const a = audio, hlas = a.createGain(), sr = a.sampleRate; hlas.gain.value = 0; const mez = a.createDynamicsCompressor(); mez.threshold.value = -12; mez.ratio.value = 5; mez.attack.value = .002; mez.release.value = .16; hlas.connect(mez).connect(a.destination);
+  const buf = a.createBuffer(1, sr * 4, sr), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const filtr = (typ, f, q = .7) => { const x = a.createBiquadFilter(); x.type = typ; x.frequency.value = f; x.Q.value = q; return x; }, zdroje = [];
   const vrstva = (z, ...f) => { const g = a.createGain(); g.gain.value = 0; let u = z; for (const x of f) u = u.connect(x); u.connect(g).connect(hlas); z.start(); zdroje.push(z); return g.gain; };
-  const sum = () => { const z = a.createBufferSource(); z.buffer = buf; z.loop = true; return z; }, ton = (typ, f) => { const o = a.createOscillator(); o.type = typ; o.frequency.value = f; return o; };
-  return { hlas, buf, filtr, zdroje, vitr: vrstva(sum(), filtr('lowpass', 280)), dest: vrstva(sum(), filtr('highpass', 1100), filtr('lowpass', 6500)), motor: vrstva(ton('sawtooth', 43), filtr('lowpass', 190)), motor2: vrstva(ton('square', 64.5), filtr('lowpass', 150)), dron: vrstva(ton('sawtooth', 186), filtr('bandpass', 640, 1.2)), dron2: vrstva(ton('sawtooth', 195), filtr('bandpass', 900, 1.2)) };
+  const sum = () => { const z = a.createBufferSource(); z.buffer = buf; z.loop = true; return z; }, smycka = (n, r = 1) => { const z = a.createBufferSource(); z.buffer = nahraj(n, sr)[0]; z.loop = true; z.playbackRate.value = r; return z; };
+  /* ozvěna: venku pár slabých odrazů, v tunelu a dole dlouhý dozvuk */
+  const odraz = (delka, k, prvni) => { const b = a.createBuffer(2, delka * sr | 0, sr); for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); let l = 0; for (let i = 0; i < x.length; i++) { const u = i / x.length; l += ((Math.random() * 2 - 1) - l) * mix(.5, .1, u); x[i] = l * Math.exp(-u * k) * Math.min(1, i / (prvni * sr)); } } return b; }, ozvena = b => { const c = a.createConvolver(), g = a.createGain(); c.buffer = b; g.gain.value = 0; c.connect(g).connect(hlas); return [c, g.gain]; };
+  const [venku, venkuG] = ozvena(odraz(.55, 6, .03)), [uvnitr, uvnitrG] = ozvena(odraz(1.7, 6, .004)), vitrF = filtr('bandpass', 300, .5), diesel = smycka('sDiesel');
+  return { hlas, buf, filtr, zdroje, sr, venku, venkuG, uvnitr, uvnitrG, vitrF: vitrF.frequency, dieselR: diesel.playbackRate, vitr: vrstva(sum(), vitrF), listi: vrstva(sum(), filtr('highpass', 2400), filtr('lowpass', 6800)), dest: vrstva(smycka('sDest')), dest2: vrstva(sum(), filtr('highpass', 900), filtr('lowpass', 5200)), voda: vrstva(smycka('sVoda')), voda2: vrstva(sum(), filtr('bandpass', 620, .6)), motor: vrstva(diesel, filtr('lowpass', 1500)), auto: vrstva(smycka('sDiesel', 1.9), filtr('lowpass', 800)), dron: vrstva(smycka('sDron'), filtr('lowpass', 3200)), dron2: vrstva(sum(), filtr('bandpass', 1900, .8)) };
 }
-/** Krátký tón (f1 → f2) nebo šum (typ 'sum', f1 = střed pásma). */
-function cink(typ, f1, f2, sila, delka, kdy = 0) {
-  if (!pole || sila < .004) return; const a = audio, t = a.currentTime + .02 + kdy, g = a.createGain(); let z, v;
-  if (typ === 'sum') { z = a.createBufferSource(); z.buffer = pole.buf; const f = pole.filtr('bandpass', f1, f2); z.connect(f); v = f; } else { v = z = a.createOscillator(); z.type = typ; z.frequency.setValueAtTime(f1, t); z.frequency.exponentialRampToValueAtTime(f2, t + delka); }
-  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(sila, t + Math.min(.012, delka * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + delka); v.connect(g).connect(pole.hlas); z.start(t, typ === 'sum' ? Math.random() : undefined); z.stop(t + delka + .03);
+/** Přehraje jednu variantu zvuku. s = hlasitost, v = výška, kdy = za kolik vteřin, kde = místo na mapě (podle něj zní zleva nebo zprava). */
+function hraj(n, s = 1, { v = 1, kdy = 0, kde = null } = {}) {
+  if (!pole || s < .01) return; const a = audio, t = a.currentTime + .01 + kdy, l = nahraj(n, pole.sr), z = a.createBufferSource(), g = a.createGain(), f = pole.filtr('lowpass', 2600 + 13000 * omez(1.15 - kamera.d / 900, 0, 1)); let i = Math.random() * l.length | 0; if (l.length > 1 && i === l.minule) i = (i + 1) % l.length; l.minule = i;
+  z.buffer = l[i]; z.playbackRate.value = v * (.96 + Math.random() * .08); g.gain.value = RECEPTY[n][2] * s * (.88 + Math.random() * .24); let u = z.connect(f).connect(g);
+  if (kde && a.createStereoPanner) { const p = naObraz(kde.x, zem(kde.x, kde.y) + 20, kde.y), w = a.createStereoPanner(); w.pan.value = p.w > 0 ? omez((p.x / kamera.sirka - .5) * 1.1, -.65, .65) : 0; u = u.connect(w); }
+  u.connect(pole.hlas); u.connect(pole.venku); u.connect(pole.uvnitr); z.start(t);
 }
-const rana = (s, kdy = 0) => { cink('triangle', 1900, 900, .1 * s, .09, kdy); cink('sum', 2600, 1.2, .16 * s, .05, kdy); cink('sine', 190, 90, .16 * s, .1, kdy); }; // kladivo na kov
-const pipnuti = p => { const s = slyset(p); cink('sine', 2350, 2350, .05 * s, .07); cink('sine', 2350, 2350, .05 * s, .07, .12); }; // přístroj po změření
-/** Co je slyšet u kroku, který četa právě dělá. */
+const pipnuti = p => hraj('pip', slyset(p), { kde: p }); // přístroj po změření
+/** Po čem se jde. */
+const povrch = (o, t) => t?.g?.h != null && t.stav !== 'jde' ? t.m === 'dul' ? 'pisek' : 'tvrdy' : MAPA.sv.snih ? 'snih' : Math.abs(o.y - MAPA.cestaY(o.x)) < 15 ? 'tvrdy' : MAPA.sv.palmy ? 'pisek' : 'trava';
+/** Co je slyšet u kroku, který četa právě dělá: [zvuk, za kolik vteřin znovu (0 = jen jednou), hlasitost, výška]. */
 const ZVUK_KROKU = {
-  hreb: s => rana(s), zaba: s => cink('sum', 420, .9, .25 * s, .12), chuze: s => { cink('sum', 700, .6, .1 * s, .09); }, kroky: s => cink('sum', 700, .6, .1 * s, .09), nohy: s => cink('sum', 1500, 3, .16 * s, .06), nohy2: s => cink('sum', 900, 2, .18 * s, .09), nasazeni: s => cink('triangle', 900, 600, .05 * s, .06),
-  sprej: s => cink('sum', 5200, .8, .1 * s, .42), zamek: s => cink('sawtooth', 240, 420, .025 * s, .35), polar: s => cink('sawtooth', 300, 240, .018 * s, .3), poloha2: s => cink('sawtooth', 260, 380, .02 * s, .4), sken: s => cink('sawtooth', 330, 335, .02 * s, .55), koule: s => cink('triangle', 700, 420, .06 * s, .08), fotky: s => cink('sum', 3800, 2, .09 * s, .05), zapis: s => cink('sine', 1500, 1500, .03 * s, .05), tablet: s => cink('sine', 1300, 1300, .03 * s, .05), sonar: s => cink('sine', 1750, 1700, .04 * s, .45), kufr: s => cink('triangle', 520, 260, .09 * s, .08),
-  metr: s => { for (let i = 0; i < 4; i++) cink('sum', 3300, 6, .05 * s, .03, i * .1); }, druzice: s => cink('sine', 1180, 1180, .014 * s, .05), druzice0: s => cink('sine', 620, 600, .02 * s, .09), korekce: s => cink('sine', 1500, 1900, .015 * s, .08), radar: s => { cink('sum', 520, .8, .07 * s, .2); cink('sine', 900, 880, .012 * s, .06); }, vykres: s => cink('sum', 4200, .6, .035 * s, .2), mapa: s => cink('sum', 4200, .6, .035 * s, .2),
-  stitky: s => cink('sawtooth', 280, 250, .014 * s, .3), pudorys: s => cink('sine', 2350, 2350, .02 * s, .05), strop: s => cink('sine', 2350, 2350, .02 * s, .05), konvergence: s => cink('sine', 2350, 2350, .02 * s, .05), pasmo: s => cink('sum', 2900, 5, .05 * s, .04), sachta: s => cink('sum', 240, 1.4, .1 * s, .3), rozchod: s => cink('sum', 1500, 4, .05 * s, .06), meznik: s => rana(s), finbox: s => cink('triangle', 1300, 900, .04 * s, .04), finstozar: s => cink('sum', 2000, 4, .07 * s, .05), kompenzator: s => cink('triangle', 1500, 1200, .03 * s, .03),
+  hreb: ['kolik', .8], meznik: ['kolik', .9, 1, .75], zaba: ['zaba', 0], chuze: ['krok', .42], kroky: ['krok', .5], nohy: ['noha', 1.1], nohy2: ['zaslap', .7], nasazeni: ['zapadka', 0], kufr: ['zapadka', 0],
+  sprej: ['sprej', 1], zamek: ['servo', 0], polar: ['klavesa', 0], poloha2: ['otoc', .9], sken: ['skener', 1.05], koule: ['tuk', 1.6], fotky: ['zavora', 1.1], zapis: ['klavesa', .45], tablet: ['klavesa', .5], sonar: ['sonar', 1.6], metr: ['pasek', 1.5], pasmo: ['pasek', 1.5], druzice: ['pipT', 2.4], druzice0: ['pipT', 3.2, .7, .8], korekce: ['pipT', 0],
+  radar: ['kola', .42], rozchod: ['kola', .5], vykres: ['papir', 1.7], mapa: ['papir', 1.9], stitky: ['papir', 1.4, .8, 1.2], pudorys: ['pip', 2.2, .7], strop: ['pip', 2.2, .7], konvergence: ['pip', 2.2, .7], sachta: ['klec', .95], finbox: ['zapadka', 1.3, .6], finstozar: ['sroub', .8, 2], kompenzator: ['tuk', 0],
 };
 /* Tyhle zvuky jdou přesně s pohybem: kladivo, kroky, zašlápnutí, svorky, šrouby a kufr. */
 const PRESNE = new Set(['hreb', 'chuze', 'kroky', 'nohy', 'nohy2', 'zaba', 'kufr', 'nasazeni', 'meznik']); let zvP = {}, zvT = null;
-const kopnuti = s => { cink('sum', 330, .9, .22 * s, .11); cink('sine', 110, 60, .14 * s, .1); }, cvak = s => { cink('triangle', 2100, 1300, .05 * s, .03); cink('sum', 2600, 3, .07 * s, .025); };
 function zvukyPrace() {
   if (!pole || !uci || pauza) return; if (zvT !== uci) { zvT = uci; zvP = {}; } const t = uci, k = krokTed(t), n = k?.nazev, s = omez(1.2 - kamera.d / 900, .45, 1), v = okularO ? .7 : 1, tik = (co, x, f) => { const b = zvP[co]; zvP[co] = x; if (b !== undefined && b !== x) f(); };
   [t.stin?.jde && t.stanice ? t.stin : t.geodet || t.pristroj || t.g, t.figurant || t.lat || t.pom, t.pom2].forEach((o, i) => {
-    if (o?.jde && !o.veze && o.faze != null) tik('k' + i, Math.floor(o.faze / Math.PI), () => MAPA.sv.snih ? cink('sum', 1900, .8, .06 * s * v, .13) : cink('sum', 620 + Math.random() * 260, .6, .065 * s * v, .085)); else delete zvP['k' + i];
-    if (o?.tluce > 0 && o.tluce < .6) tik('t' + i, Math.floor(casHry * 5 / Math.PI), () => rana(.9 * s)); else delete zvP['t' + i];
+    const kde = o && { x: o.kx ?? o.x, y: o.ky ?? o.y };
+    if (o?.jde && !o.veze && o.faze != null) { const c = Math.floor(o.faze / Math.PI); tik('k' + i, c, () => hraj(povrch(kde, t), (i ? .55 : .75) * s * v, { v: (c & 1 ? .95 : 1.04) * (i ? 1.06 : 1), kde })); } else delete zvP['k' + i];
+    if (o?.tluce > 0 && o.tluce < .6) tik('t' + i, Math.floor(casHry * 5 / Math.PI), () => hraj('kolik', s, { v: .88 + o.tluce * .5, kde })); else delete zvP['t' + i]; // čím hlouběji je kolík, tím výš úder zní
   });
-  if (!k) return; const p = t.kk === k.klic ? t.kp : 0;
-  if (k.poza === 'kladivo') tik('m', Math.floor(casHry * 5 / Math.PI), () => rana(.9 * s)); else delete zvP.m;
-  if (n === 'Zašlápnutí nohou' && p) { const x = p * 3, i = Math.min(2, x | 0); tik('z', i * 10 + Math.floor((x - i) * 9 / Math.PI), () => kopnuti(s)); } else if (n === 'Zašlápnutí žáby' && p) tik('z', Math.floor(p * 2 + .5), () => kopnuti(s)); else if (n === 'Položení žáby') tik('z', p > .68, () => p > .68 && (kopnuti(s), cvak(s * .6))); else delete zvP.z;
-  if (n === 'Rozložení stativu') tik('n', Math.floor(p * 9), () => cvak(s)); else delete zvP.n;
-  if (['Centrace', 'Krabicová libela', 'Přesná horizontace', 'Postavení a libela'].includes(n) || n === 'Nasazení přístroje' && p > .62) tik('s', Math.floor(casHry * 1.25), () => cink('sum', 2900, 6, .028 * s, .05)); else delete zvP.s;
-  if (n === 'Přesná horizontace') tik('h', p > .95, () => cink('sine', 1760, 1760, .03 * s, .09)); else delete zvP.h;
-  if (t.viko != null) tik('v', t.viko > .5, () => { cvak(s); cink('triangle', 420, 240, .08 * s, .09, .12); });
+  if (!k) return; const p = t.kk === k.klic ? t.kp : 0, g = polohaTymu(t), kde = t.stanice || t.stred || { x: g.x, y: g.y }, h = (n, q = 1, o) => hraj(n, q * s, { kde, ...o });
+  if (k.poza === 'kladivo') tik('m', Math.floor(casHry * 5 / Math.PI), () => h('kolik', 1, { v: .88 + p * .3 })); else delete zvP.m;
+  if (n === 'Zašlápnutí nohou' && p) { const x = p * 3, i = Math.min(2, x | 0); tik('z', i * 10 + Math.floor((x - i) * 9 / Math.PI), () => h('zaslap')); } else if (n === 'Zašlápnutí žáby' && p) tik('z', Math.floor(p * 2 + .5), () => h('zaslap', .9, { v: 1.1 })); else if (n === 'Položení žáby') tik('z', p > .68, () => p > .68 && h('zaba')); else delete zvP.z;
+  if (n === 'Rozložení stativu') tik('n', Math.floor(p * 9), () => h(Math.floor(p * 9) % 3 === 1 ? 'noha' : 'svorka')); else delete zvP.n;
+  if (['Centrace', 'Krabicová libela', 'Přesná horizontace', 'Postavení a libela'].includes(n) || n === 'Nasazení přístroje' && p > .62) tik('s', Math.floor(casHry * 1.25), () => h('sroub')); else delete zvP.s;
+  if (n === 'Přesná horizontace') tik('h', p > .95, () => h('pipT')); else delete zvP.h;
+  if (t.viko != null) tik('v', t.viko > .5, () => { h('zapadka'); h('dopad', .55, { kdy: .24 }); });
 }
 function hlidejTeren() {
   if (!S.nastaveni.teren || !audio || audio.state !== 'running' || uvod || document.hidden) { if (pole) { const p = pole; pole = null; p.hlas.gain.setTargetAtTime(0, audio.currentTime, .15); setTimeout(() => { for (const z of p.zdroje) z.stop(); p.hlas.disconnect(); }, 900); } return; }
   pole ||= postavPole(); const t = audio.currentTime, na = (g, v) => g.setTargetAtTime(v, t, .35), v = MAPA.velka, stavi = v && S.stavba.svet === S.svet && S.stavba.stavi, noc = doba.noc > .5, uvnitr = !!uci && uci.g?.h != null && uci.stav !== 'jde';
-  na(pole.hlas.gain, S.nastaveni.hlasitost * 1.5); na(pole.vitr, (uvnitr ? .02 : .05 + .03 * Math.sin(casHry * .23) + .03 * Math.sin(casHry * .61)) * (MAPA.sv.snih ? 1.8 : 1)); na(pole.dest, (pocasi.dest || 0) * (uvnitr ? .02 : .1));
-  let m = 0, dr = 0; if (stavi && S.stavba.e !== 5) m = slyset(v); for (const c of tymy) { if (c.m === 'finis' && c.stav === 'poklada' && c.g) m = Math.max(m, slyset(naUseku(c, c.sx))); if (c.m === 'koleje' && c.ps != null) m = Math.max(m, slyset(c.misto(c.ps))); if (c.m === 'mobil' && c.stav === 'jede') m = Math.max(m, .5 * slyset(polohaTymu(c))); if (c.m === 'dron' && c.toci) dr = Math.max(dr, slyset(c)); }
-  na(pole.motor, m * .13 * (1 + .15 * Math.sin(casHry * 3))); na(pole.motor2, m * .07); na(pole.dron, dr * .07); na(pole.dron2, dr * .06);
-  if (casHry > dalsiPtak) { dalsiPtak = casHry + (noc ? .9 : 2.5) + Math.random() * (noc ? 1.4 : 6); if (!pocasi.dest && !uvnitr && !MAPA.sv.snih) { if (noc) for (let i = 0; i < 3; i++) cink('sine', 4300, 4250, .012, .045, i * .07); else { const f = 2300 + Math.random() * 1700; for (let i = 0, n = 2 + Math.random() * 3 | 0; i < n; i++) cink('sine', f * (1 + .12 * (i % 2)), f * (.86 + Math.random() * .34), .014, .1, i * .15); } } }
-  if (stavi && S.stavba.e > 1 && S.stavba.e < 6 && casHry > dalsiRana) { dalsiRana = casHry + .7 + Math.random() * 2.2; const s = slyset(v) * .5; for (let i = 0; i < 3; i++) rana(s, i * .24); }
-  if (casHry > dalsiKrok) { dalsiKrok = casHry + .5; let nej = uci, sk = uci ? 1 : .3; if (!uci) for (const c of tymy) { const s = slyset(polohaTymu(c)); if (s > sk) { sk = s; nej = c; } } const k = nej && !pauza && krokTed(nej); if (k && !(uci && PRESNE.has(k.obr))) ZVUK_KROKU[k.obr]?.(uci ? .8 : sk * .6); }
+  const chybi = Object.keys(RECEPTY).find(n => !nahravky[n]); if (chybi) nahraj(chybi, pole.sr); // zvuky se chystají po jednom, ať se hra nezadrhne
+  const dule = uvnitr && uci.m !== 'budova', poryv = .55 + .3 * Math.sin(casHry * .23) + .25 * Math.sin(casHry * .61 + 1) + .12 * Math.sin(casHry * 1.7), sila = (uvnitr ? .15 : 1) * (MAPA.sv.snih ? 1.6 : 1) * (.7 + .5 * omez(kamera.d / 900, 0, 1)); // poryvy větru, výš fouká víc
+  na(pole.hlas.gain, S.nastaveni.hlasitost * 2); na(pole.vitr, .11 * Math.max(.1, poryv) * sila); na(pole.vitrF, 220 + 260 * Math.max(0, poryv)); na(pole.listi, MAPA.sv.snih || MAPA.sv.palmy ? .002 : .014 * Math.max(0, poryv) ** 2 * sila); na(pole.dest, (pocasi.dest || 0) * (uvnitr ? .03 : .22)); na(pole.dest2, (pocasi.dest || 0) * (uvnitr ? .008 : .035)); na(pole.venkuG, uvnitr ? 0 : .35); na(pole.uvnitrG, dule ? 1.1 : uvnitr ? .4 : 0);
+  const reka = uvnitr ? 0 : slyset({ x: MAPA.rekaX(kamera.y), y: kamera.y }); na(pole.voda, reka * .1); na(pole.voda2, reka * .05);
+  let m = 0, au = 0, dr = 0, dk = 0; if (stavi && S.stavba.e !== 5) m = slyset(v) * .8; for (const c of tymy) { if (c.m === 'finis' && c.stav === 'poklada' && c.g) m = Math.max(m, slyset(naUseku(c, c.sx))); if (c.m === 'koleje' && c.ps != null) m = Math.max(m, slyset(c.misto(c.ps))); if (c.m === 'mobil' && c.stav === 'jede') au = Math.max(au, slyset(polohaTymu(c))); if (c.m === 'dron' && c.toci) { const q = slyset(c); if (q > dr) { dr = q; dk = c.vys || 0; } } }
+  na(pole.motor, m * .3); na(pole.dieselR, .94 + .1 * Math.sin(casHry * .7) + .04 * Math.sin(casHry * 2.3)); na(pole.auto, au * .16); dr *= kamera.vl?.typ === 'dron' ? .5 : 1 - .5 * dk; na(pole.dron, dr * .17); na(pole.dron2, dr * .03); // z výšky je dron slyšet míň
+  if (casHry > dalsiPtak) { dalsiPtak = casHry + (noc ? 1.1 : 3.5) + Math.random() * (noc ? 1.5 : 8); if (!pocasi.dest && !uvnitr && !MAPA.sv.snih) { const x = Math.random(), kde = { x: kamera.x + (Math.random() - .5) * kamera.d, y: kamera.y }; hraj(noc ? x < .06 ? 'sova' : 'cvrcek' : MAPA.sv.palmy ? 'racek' : x < .35 ? 'sykora' : x < .65 ? 'kos' : x < .92 ? 'penkava' : 'kukacka', .5 + Math.random() * .5, { kde }); } }
+  if (stavi && S.stavba.e > 1 && S.stavba.e < 6 && casHry > dalsiRana) { dalsiRana = casHry + 2 + Math.random() * 4; const s = slyset(v) * .4; for (let i = 0; i < 3; i++) hraj('kov', s, { kdy: i * .42 + Math.random() * .05, kde: v }); }
+  let nej = uci, sk = uci ? 1 : .3; if (!uci) for (const c of tymy) { const s = slyset(polohaTymu(c)); if (s > sk) { sk = s; nej = c; } } const k = nej && !pauza && krokTed(nej), zn = k && nej.i + nej.m + k.nazev; if (!k) { zvKrok = ''; return; } const novy = zn !== zvKrok; zvKrok = zn;
+  if (uci && PRESNE.has(k.obr)) return; const q = ZVUK_KROKU[k.obr]; if (!q || !(novy || q[1] && casHry > dalsiKrok)) return; dalsiKrok = casHry + q[1] * (.9 + Math.random() * .2); const g = polohaTymu(nej), stroj = nej.m === 'robot' || nej.m === 'sken';
+  hraj(q[0] === 'krok' ? povrch(g, nej) : q[0] === 'otoc' && stroj ? 'servo' : q[0], (uci ? .8 : sk * .55) * (q[2] || 1), { v: q[3] || 1, kde: { x: g.x, y: g.y } });
 }
 setInterval(hlidejTeren, 250);
 
@@ -6107,7 +6211,7 @@ const naKancelari = m => { const k = MAPA.kancelar, h = teren(k.x, k.y), a = naO
 function pusteno(e, klepnuti) {
   const p = prsty.get(e.pointerId); if (!p) return; prsty.delete(e.pointerId); platno.classList.remove('tahne');
   if (!klepnuti || tazeno || prsty.size || !G) return;
-  if (film) return novyZaber(); if (kamera.vl) return;
+  if (film) return $('fiDal').onclick(); if (kamera.vl) return;
   const m = misto(e), pr = tymy.find(t => t.prihoda?.obr && Math.abs(t.prihoda.obr[0] - m.x) < 80 && Math.abs(t.prihoda.obr[1] + 8 - m.y) < 30);
   if (pr) { if (pr.prihoda.mimo && !sledovana) { const g = polohaTymu(pr); letNa(g.x, g.y, Math.min(kamera.d, 800)); } vyresPrihodu(pr); return UI.obnov(); }
   if (cv) { cvKlep(m); return; }
@@ -6526,7 +6630,7 @@ function obnovVyuku() {
   $('vyI').style.width = (t.kk === k.klic ? t.kp : t.stav === 'skenuje' && t.m === 'sken' ? t.mer : 0) * 100 + '%'; $('vyDal').hidden = !(uci && t.kk === k.klic);
 }
 $('vyOko').onclick = () => { okularO = !okularO; kamera.zv = 1; obnovVyuku(); zvuk(660); };
-$('zFilm').onclick = filmStart; $('fiX').onclick = filmKonec; $('fiDal').onclick = () => { if (film) { film.naT -= 9; novyZaber(); } };
+$('zFilm').onclick = filmStart; $('fiX').onclick = filmKonec; $('fiDal').onclick = () => { if (film) { film.naT = Math.max(film.naT, 14); novyZaber(); } }; $('fiJina').onclick = () => { if (film) novaCetaFilmu(); };
 $('vyX').onclick = () => { sledovana = null; okularO = false; document.body.classList.remove('oko'); obnovVyuku(); }; $('vyMin').onclick = () => { S.nastaveni.vyklad = !S.nastaveni.vyklad; obnovVyuku(); };
 $('vyDal').onclick = () => { if (uci && vyKrok) { videlKrok(uci, vyKrok); pauza = false; if (uci.kk) uci.kp = .97; } };
 $('vyZnovu').onclick = () => { if (!uci?.kk) return; if (uci.kp < .12 && uci.ki > 0) uci.ki--; uci.kp = 0; pauza = false; obnovVyuku(); }; $('vyPauza').onclick = () => { pauza = !pauza; obnovVyuku(); };
