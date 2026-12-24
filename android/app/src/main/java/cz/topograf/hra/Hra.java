@@ -1,5 +1,6 @@
 package cz.topograf.hra;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -107,7 +108,8 @@ public class Hra extends Activity {
         web.evaluateJavascript("!!(window.zpet && window.zpet())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
 
-    @SuppressWarnings("deprecation")
+    // Od Androidu 13 volá zpět dispečer zaregistrovaný v onCreate, tohle je pro starší systémy.
+    @SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { zpet(); }
 
     @Override public void onWindowFocusChanged(boolean ma) { super.onWindowFocusChanged(ma); if (ma) celaObrazovka(); }
