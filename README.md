@@ -15,6 +15,8 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Denní doba:** den, zlatá hodina, soumrak a svítání (`DEN` = délka v sekundách); jen vzhled, na měření vliv nemá. Kancelář na mapě roste podle nakoupeného vybavení (`kresliKancelar`).
 - **Vzhled čet:** obor mění oblečení (`OBLECENI`), úroveň přidává opasek, čelovku a zlatou helmu, dovednosti mění boty, přístroj a doplňky (`vzhled`, `ustroj`). Stejně vypadá i portrét v obchodě (`portret`).
 - **Méně klikání:** čety s oborem se učí samy, přepínač „Učí se samy“ to zapne všem; „Vylepšovat samo“ (od úrovně 10) kupuje levné úrovně metod.
+- **Další čety přicházejí s úrovní:** první četu oboru hráč najme, další se přidají samy na úrovních 5, 10, 20, 35 a 50 (`CETA_NA`, `narok`, `pridavejCety`), pokud se vejdou na mapu. Jejich nábor je v ceně úrovně.
+- **Pracovní oblečení:** všichni v terénu nosí reflexní bundy a kalhoty (`OBLECENI`, `REF`), lidé z příhod civilní (`civil`).
 - **Počasí a příhody:** déšť, mlha, vítr nebo vedro některým metodám pomůžou a jiným uškodí (`POCASI`). Drobné příhody v terénu (`PRIHODY`) vyřeší klepnutí a četa pak chvíli pracuje dvakrát rychleji. Co se u čety objeví (soused, zvíře, auto…), určuje `PRIHODA_V`, kreslí to `kresliPrihodu()`.
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
 - **Smlouvy na čas** a **káva** odměňují aktivní hru. Za dvojitou šibeniční je bedna, ve které může být lepší přístroj.

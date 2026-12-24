@@ -147,7 +147,7 @@ em.jde { width: 20px; height: 20px; border-radius: 50%; background: #1f9d57 url(
 .nejde { animation: nejde .3s; } @keyframes nejde { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .dvojice { display: grid; grid-template-columns: 1.25fr 1fr; gap: 9px; } .dvojice .koupit { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 7px 15px; min-height: 68px; } .dvojice .za { text-align: left; font-size: 16px; } .dvojice .vedle { font-size: 16px; } .dvojice small { display: inline; margin-left: 7px; }
 .cesta p { margin: 6px 0 12px; font-size: 15px; } .cesta b { font: 600 16px var(--nadpis); }
-.dilky { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; } .dilky i { height: 13px; border-radius: 7px; background: #dfe6ef; } .dilky i.ma { background: var(--oranzova); }
+.dilky { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; } .dilky i { height: 13px; border-radius: 7px; background: #dfe6ef; } .dilky i.ma { background: var(--oranzova); } .dilky i.ceta { background: #bfe8cf; box-shadow: inset 0 0 0 2px var(--zelena); } .dalsiC { margin: 14px 0 10px; font-size: 15px; line-height: 1.4; }
 .odkaz { border: 0; background: #e5eefb; border-radius: 14px; min-height: 44px; padding: 0 18px; margin-top: 12px; font: 600 15.5px var(--nadpis); color: #1d4fa8; }
 
 /* lidé */
@@ -734,7 +734,7 @@ const METODY = {
   },
   finis: {
     nazev: '3D navádění finišeru', barva: '#ffbf8a', jednotka: 'stavba', cena: 800000, rust: 5, max: 2, zdarma: 0,
-    hodnota: 620, rychlost: 14, cas: 1,
+    hodnota: 690, rychlost: 14, cas: 1,
     popis: 'Totálky u silnice vedou finišer podle projektu a geodet za ním kontroluje výšku čerstvého asfaltu. Položená silnice na mapě zůstane.',
     praxe: 'Dřív se podél silnice natahoval ocelový drát a finišer ho ohmatával čidlem. Dnes totálky sledují hranoly na jeho stožárech a stroj má celý projekt v počítači.',
     kratce: 'Silnice', lide: 'Stavby', vylep: 160000, mereni: 'kontroluje o 25 % rychleji', chuze: 'pokládá',
@@ -751,7 +751,10 @@ const METODY = {
    Milníky se střídají: rychlejší měření → rychlejší chůze → dvojnásobná cena.        */
 const MILNIK = 5, UR_MAX = 150;
 const pocetMilniku = (ur, i) => Math.floor((Math.floor(ur / MILNIK) + 2 - i) / 3);   // i: 0 měření, 1 chůze, 2 cena
-const popisMilniku = (m, ur) => [METODY[m].mereni, (METODY[m].chuze || 'chodí') + ' o 20 % rychleji', 'cena bodu ×2'][(ur / MILNIK - 1) % 3];
+/* Další čety se přidávají samy na těchhle úrovních oboru; první se najímá. */
+const CETA_NA = [5, 10, 20, 35, 50];
+const narok = (m, ur) => Math.min(METODY[m].max, 1 + CETA_NA.filter(l => ur >= l).length), novaNa = (m, ur) => CETA_NA.indexOf(ur) > -1 && CETA_NA.indexOf(ur) < METODY[m].max - 1;
+const popisMilniku = (m, ur) => (novaNa(m, ur) ? 'další četa a ' : '') + [METODY[m].mereni, (METODY[m].chuze || 'chodí') + ' o 20 % rychleji', 'cena bodu ×2'][(ur / MILNIK - 1) % 3];
 
 /* Jednorázové vybavení. `potreba` = metoda, která musí být odemčená. */
 const VYBAVENI = [
@@ -1331,7 +1334,7 @@ const U = {
   rucne: (c, o) => ({ t: c > 1 ? `Vlastníma rukama zaměř ${c} bodů` : 'Zaměř svůj první bod', p: 'Klepni třikrát na šedou kuličku v krajině.', c, s: () => S.ruc, o, kam: 'bod' }),
   uroven: (m, c, o) => ({ t: `${METODY[m].nazev} na úroveň ${c}`, p: 'Každá úroveň zvedne výdělek a každá pátá přidá něco navíc.', c, s: () => S.urovne[m], o, kam: 'uroven:' + m }),
   zakazky: (c, o) => ({ t: `Dokonči ${c} zakázek`, p: 'Zakázka je hotová, když jsou zaměřené všechny její body. Pak dostaneš bonus.', c, s: () => S.zakSvet, o, kam: 'bod' }),
-  tym: (m, c, o, t) => ({ t, p: METODY[m].popis, c, s: () => S.tymy[m], o, kam: 'kup:' + m }),
+  tym: (m, c, o, t) => ({ t, p: c > 1 ? `Přidá se sama, když obor vylepšíš na úroveň ${CETA_NA[c - 2]}.` : METODY[m].popis, c, s: () => S.tymy[m], o, kam: 'kup:' + m }),
   dovednost: (c, o) => ({ t: c > 1 ? `Vyškol čety: ${c} dovedností` : 'Nauč četu novou dovednost', p: 'Čety prací sbírají zkušenosti. Za každou úroveň jim vybereš dovednost.', c, s: () => soucet(Object.values(S.cety).flat().map(q => q.k + q.z + q.p)), o, kam: 'cety' }),
   spec: o => ({ t: 'Zvol četě specializaci', p: 'Od 5. úrovně si četa vybere obor. Zkušenosti urychlí školení.', c: 1, s: () => Object.values(S.cety).flat().filter(q => q.sp).length, o, kam: 'cety' }),
   trig: o => ({ t: 'Najdi trigonometrickou věž', p: 'Dřevěná věž stojí na kopci. Klepni na ni.', c: 1, s: () => +S.trig, o, kam: 'trig' }),
@@ -1340,13 +1343,13 @@ const U = {
 };
 function ukolySveta(n = S.svet) {
   const q = cenaSveta(n), u = n === 0 ? [
-    U.rucne(1, 500), U.uroven('ts', 4, 700), U.zakazky(4, 1500), U.tym('ts', 2, 1500, 'Najmi druhou četu'), U.dovednost(1, 2000), U.smlouva(1, 4000), U.tym('niv', 1, 6000, 'Odemkni nivelaci'),
+    U.rucne(1, 500), U.uroven('ts', 4, 700), U.zakazky(4, 1500), U.tym('ts', 2, 1500, 'Získej druhou četu'), U.dovednost(1, 2000), U.smlouva(1, 4000), U.tym('niv', 1, 6000, 'Odemkni nivelaci'),
     U.tym('robot', 1, 12000, 'Měř v jednom: One-man totálka'), U.vybaveni(3, 12000), U.zakazky(60, 15000), U.trig(18000), U.tym('gnss', 1, 25000, 'Odemkni GNSS'), ...(MISTNI[S.mapa] ? [U.tym('mistni', 1, 40000, 'Najmi zvláštní četu: ' + MISTNI[S.mapa].nazev.toLowerCase())] : []), U.spec(40000), U.smlouva(4, 60000), U.tym('sken', 1, 90000, 'Pořiď laserový skener'), U.tym('dron', 1, 250000, 'Pošli do vzduchu dron'), U.tym('finis', 1, 280000, 'Naveď finišer na stavbě silnice'), U.tym('radar', 1, 300000, 'Najdi, co leží pod zemí'), U.tym('lod', 1, 400000, 'Spusť na řeku měřicí loď'), U.tym('mobil', 1, 900000, 'Vyjeď s mobilním mapováním'),
   ] : [
-    U.zakazky(6, 2500 * q), U.tym('ts', 3, 6000 * q, 'Postav tři čety s totální stanicí'), U.tym('niv', 1, 8000 * q, 'Odemkni nivelaci'), U.smlouva(2, 15000 * q), U.vybaveni(5, 20000 * q),
-    U.tym('gnss', 2, 40000 * q, 'Pořiď dva GNSS rovery'), U.dovednost(Math.min(80, 20 + 8 * n), 50000 * q), U.zakazky(240, 90000 * q), U.trig(90000 * q), U.tym('sken', 1, 150000 * q, 'Pořiď laserový skener'), U.smlouva(6, 120000 * q), U.tym('finis', 1, 300000 * q, 'Naveď finišer na stavbě silnice'), ...(SVETY[S.mapa].vnitrek ? [U.tym(VNITRNI[SVETY[S.mapa].vnitrek.typ][0], 1, 200000 * q, VNITRNI[SVETY[S.mapa].vnitrek.typ][1])] : MISTNI[S.mapa] ? [U.tym('mistni', 1, 120000 * q, 'Najmi zvláštní četu: ' + MISTNI[S.mapa].nazev.toLowerCase())] : []), U.tym('dron', 2, 500000 * q, 'Rozšiř letku na dva drony'), U.tym('lod', 2, 700000 * q, 'Postav malou flotilu'), U.tym('mobil', 1, 900000 * q, 'Vyjeď s mobilním mapováním'),
+    U.zakazky(6, 2500 * q), U.tym('ts', 3, 6000 * q, 'Měj tři čety s totální stanicí'), U.tym('niv', 1, 8000 * q, 'Odemkni nivelaci'), U.smlouva(2, 15000 * q), U.vybaveni(5, 20000 * q),
+    U.tym('gnss', 2, 40000 * q, 'Měj v terénu dva GNSS rovery'), U.dovednost(Math.min(80, 20 + 8 * n), 50000 * q), U.zakazky(240, 90000 * q), U.trig(90000 * q), U.tym('sken', 1, 150000 * q, 'Pořiď laserový skener'), U.smlouva(6, 120000 * q), U.tym('finis', 1, 300000 * q, 'Naveď finišer na stavbě silnice'), ...(SVETY[S.mapa].vnitrek ? [U.tym(VNITRNI[SVETY[S.mapa].vnitrek.typ][0], 1, 200000 * q, VNITRNI[SVETY[S.mapa].vnitrek.typ][1])] : MISTNI[S.mapa] ? [U.tym('mistni', 1, 120000 * q, 'Najmi zvláštní četu: ' + MISTNI[S.mapa].nazev.toLowerCase())] : []), U.tym('dron', 2, 500000 * q, 'Rozšiř letku na dva drony'), U.tym('lod', 2, 700000 * q, 'Postav malou flotilu'), U.tym('mobil', 1, 900000 * q, 'Vyjeď s mobilním mapováním'),
   ], h = S.hrdina?.m;
-  if (h && h !== 'ts' && n === 0) { u[1] = U.uroven(h, 4, 700); u[3] = U.tym('ts', 1, 1500, 'Najmi druhou četu: totálku ve dvou'); const i = u.findIndex(q => q.kam === 'kup:' + h); if (i > 0) u[i] = U.tym(h, 2, u[i].o, `${METODY[h].nazev}: přiber druhou četu`); }
+  if (h && h !== 'ts' && n === 0) { u[1] = U.uroven(h, 4, 700); u[3] = U.tym('ts', 1, 1500, 'Najmi druhou četu: totálku ve dvou'); const i = u.findIndex(q => q.kam === 'kup:' + h); if (i > 0) u[i] = U.tym(h, 2, u[i].o, `${METODY[h].nazev}: získej druhou četu`); }
   return u;
 }
 
@@ -1422,16 +1425,29 @@ const cenaTymu = m => Math.round(METODY[m].cena * Math.pow(METODY[m].rust, S.tym
 const cenaVybaveni = v => v.cena * cenaSveta();
 /** Cena `n` úrovní najednou: základ × 1,15^úroveň, sečteno přes všechny kupované úrovně. */
 function cenaUrovni(m, n = 1) {
+  let c = cenaSamychUrovni(m, n); if (S.tymy[m]) for (let j = Math.max(S.tymy[m], narok(m, uroven(m))); j < narok(m, uroven(m) + n); j++) c += Math.round(METODY[m].cena * Math.pow(METODY[m].rust, j - zdarma(m)) * .5 * cenaSveta()); // v ceně úrovně je i nábor další čety
+  return c;
+}
+function cenaSamychUrovni(m, n) {
   const q = KONF.rustCeny, u = uroven(m); if (S.hrdina?.m === m && u < 25) { let c = 0; for (let i = u; i < u + n; i++) c += Math.pow(q, i - 1) * slevaOboru(m, i); return Math.round(METODY[m].vylep * c * cenaSveta()); }
   return Math.round(METODY[m].vylep * Math.pow(q, u - 1) * (Math.pow(q, n) - 1) / (q - 1) * cenaSveta());
 }
 
 function kupTym(m) {
   const c = cenaTymu(m);
-  if (S.tymy[m] >= METODY[m].max || S.penize < c || procNe(m)) return false;
+  if (S.tymy[m] || S.penize < c || procNe(m)) return false; // další čety přijdou s úrovní oboru
   S.penize -= c; S.tymy[m]++;
   const t = novyTym(m, S.tymy[m] - 1); tymy.push(t); vyprskni(MAPA.dvere.x, MAPA.dvere.y, KONFETY, 24, 55);
   poNakupu(); return true;
+}
+/** Čety, na které už má obor úroveň, se přidají, jakmile je na mapě místo. Jedno místo zůstává pro nový obor. */
+let doCet = 1;
+const cekaCet = m => S.tymy[m] ? Math.max(0, narok(m, uroven(m)) - S.tymy[m]) : 0;
+function pridavejCety(dt) {
+  if ((doCet -= dt) > 0 || uvod) return; doCet = .6; const l = Object.keys(METODY).filter(m => cekaCet(m) && !procNe(m)); if (!l.length) return;
+  const kap = kapacita(), novyObor = kap > 2 && Object.keys(METODY).some(m => !S.tymy[m] && !procNe(m)); if (pocetCet() >= kap - (novyObor ? 1 : 0)) return;
+  const m = l.reduce((a, b) => S.tymy[b] < S.tymy[a] ? b : a); S.tymy[m]++; const t = novyTym(m, S.tymy[m] - 1); tymy.push(t); vyprskni(MAPA.dvere.x, MAPA.dvere.y, KONFETY, 24, 55); zvuk(1480);
+  UI.hlaska(`${METODY[m].nazev}: přibyla ${S.tymy[m]}. četa`, `Z kanceláře vyráží ${jmenoCety(m, t.i)}.`, () => ukazCetu(t)); poNakupu();
 }
 function kupUroven(m, n = 1) {
   n = Math.min(n, UR_MAX - uroven(m)); const c = cenaUrovni(m, n);
@@ -1439,7 +1455,7 @@ function kupUroven(m, n = 1) {
   const milnik = Math.floor((uroven(m) + n) / MILNIK) > Math.floor(uroven(m) / MILNIK);
   S.penize -= c; S.urovne[m] += n; zvuk(milnik ? 1320 : 620);
   if (milnik) { UI.hlaska(METODY[m].nazev + ': ' + popisMilniku(m, uroven(m) - uroven(m) % MILNIK), 'Dosáhl jsi milníku.'); for (const t of tymy) if (t.m === m) { const p = polohaTymu(t); vyprskni(p.x, p.y, KONFETY, 22, 55); } }
-  poNakupu(); return true;
+  doCet = 0; poNakupu(); return true;
 }
 function kupVybaveni(id) {
   const v = VYBAVENI.find(x => x.id === id);
@@ -1560,7 +1576,7 @@ function kresliPrihodu(t, P, pryc) {
       P.hoste.forEach((o, i) => {
         const chodi = b === 'chodi' && !pryc ? Math.sin(P.cas * .8 + i * 2) * 14 : 0, cx = pryc ? o.x + Math.cos(P.k) * 50 : c.x + o.dx - Math.sin(P.k) * chodi, cy = pryc ? o.y + Math.sin(P.k) * 50 : c.y + o.dy + Math.cos(P.k) * chodi, dx = cx - o.x, dy = cy - o.y, d = Math.hypot(dx, dy), v = Math.min(d, (druh === 'vuz' ? 55 : pryc ? 30 : 38) * snimek);
         o.jde = d > (o.jde ? .6 : 4) || chodi && d > .3; if (o.jde && d > 0) { o.x += dx / d * v; o.y += dy / d * v; o.faze += snimek * 9; }
-        if (druh === 'lide') { const druhy_ = P.hoste[1 - i]; return osoba(o, { v: o.v ||= { ...vzhled('ts', novaCeta()), o: a[i], ur: 1 }, helma: '#ffffff', nastroj: null, kam: b === 'hada' && druhy_ ? druhy_ : st, ukazuje: b === 'hada' ? Math.sin(casHry * 3 + i * 3) > 0 : !pryc && Math.sin(P.cas * 1.3) > .55 }); }
+        if (druh === 'lide') { const druhy_ = P.hoste[1 - i]; return osoba(o, { v: o.v ||= { ...vzhled('ts', novaCeta()), o: { ...a[i], civil: 1 }, ur: 1 }, helma: '#ffffff', nastroj: null, kam: b === 'hada' && druhy_ ? druhy_ : st, ukazuje: b === 'hada' ? Math.sin(casHry * 3 + i * 3) > 0 : !pryc && Math.sin(P.cas * 1.3) > .55 }); }
         const cil = o.jde ? Math.atan2(dx, dy) : druh === 'vuz' ? o.u : Math.atan2(c.x - o.x, c.y - o.y); if (!o.u) o.u = cil; o.u += Math.atan2(Math.sin(cil - o.u), Math.cos(cil - o.u)) * (1 - Math.exp(-snimek * 5)); const zv = druh === 'zvire', vel = (zv ? b * 1.15 : a === 'lokomotiva' ? .7 : a === 'sklapec' ? .8 : a === 'vozikR' ? .8 : 1.05) * (pryc ? Math.min(1, P.zm = (P.zm ?? 1.6) - snimek * .5) : Math.min(1, P.cas * 2 + .2));
         const m = kr(nad(o.x, o.y, zv && o.jde ? Math.abs(Math.sin(o.faze * .7)) * 1.4 : 0), RY(o.u - (a === 'lokomotiva' ? Math.PI / 2 : 0)), RZ(zv && o.jde ? Math.sin(o.faze * .7) * .05 : 0), Sc(Math.max(.001, vel * (a === 'bagr' ? .62 : 1)))); if (a === 'bagr') return kresliBagr(m, casHry * .12 % 1, o.jde); D(a, m, typeof b === 'string' ? b : undefined); if (a === 'sklapec') D('korba', kr(m, T(0, 8.4, -22)));
       }); return;
@@ -2312,11 +2328,12 @@ const POSTUP = {
     ['ceka', 'Příprava', 'Čekání na počasí', 'Prší, asfalt se nepokládá.', 'Voda horkou směs rychle ochladí. Pak nejde pořádně zhutnit a silnice se brzy rozpadne.', 'dest', 0, null, 1],
     ['priprava', 'Příprava', 'Připojení 3D boxu', 'Geodet vyleze na lištu a zvenku na levé zábradlí připevní řídicí box. Kabely ho spojí s panely a hydraulikou, rádio s totálkami.', 'Bez boxu by spolu nic nemluvilo. Bere výšku od totálek, porovná ji s projektem a řekne liště, kam se pohnout.', 'finbox', .8, 'ruce'],
     ['priprava', 'Příprava', 'Projekt ve stroji', 'Do 3D boxu se nahraje trojrozměrný model silnice.', 'V modelu je pro každé místo přesná výška i sklon. Stroj tak nepotřebuje drát natažený podél silnice.', 'finmodel', .8, 'ruce'],
-    ['priprava', 'Příprava', 'Totálky u silnice', 'Robotické totálky se postaví po obou stranách silnice a zorientují se na známé body.', 'Levá vede levý hranol, pravá pravý. Druhá dvojice už stojí nachystaná vepředu a pátá totálka vzadu slouží ke kontrole.', 'finiser', 1, 'okular'],
+    ['priprava', 'Příprava', 'Totálky u silnice', 'Robotické totálky se postaví po obou stranách silnice a urovnají se.', 'Levá vede levý hranol, pravá pravý. Druhá dvojice už stojí nachystaná vepředu a pátá totálka vzadu slouží ke kontrole.', 'finiser', .6, 'srouby'],
+    ['priprava', 'Příprava', 'Orientace totálek', 'Každá totálka se zorientuje na dva pevné body vedle silnice. Na první zacílí geodet, na druhý se už otočí sama.', 'Teprve teď totálka ví, kde stojí a kam kouká. Všechny musí měřit ve stejných souřadnicích, jinak by při střídání vznikl v asfaltu schod.', 'zamek', .7, 'okular'],
     ['priprava', 'Příprava', 'Stožáry s hranoly', 'Na lištu finišeru se přišroubují dva stožáry s hranoly a změří se, jak vysoko jsou nad její hranou.', 'Totálka vidí jen hranol. Aby stroj znal výšku lišty, musí vědět, kolik je od hranolu dolů.', 'finstozar', .9, 'ruce'],
     ['priprava', 'Příprava', 'Výška lišty', 'Lišta se nahřeje a spustí na tloušťku vrstvy. Geodet ji zkontroluje na několika místech.', 'Studená lišta by asfalt trhala. Špatný začátek by si stroj nesl celým úsekem.', 'finstozar', .7, 'drep'],
     ['poklada', 'Pokládka', 'Finišer jede podle totálek', 'Náklaďák sype asfalt, finišer ho rozprostírá. Levá totálka sleduje levý hranol, pravá pravý a dva dělníci hlídají lištu u panelů.', 'Každý konec lišty má vlastní výšku, proto stroj drží i příčný sklon. Po něm teče voda ze silnice.', 'finiser'],
-    ['prestup', 'Pokládka', 'Střídání totálek', 'Stroj minul vedoucí dvojici. Vedení převezmou totálky nachystané vepředu a pomocníci obě zadní přenesou před ně.', 'S délkou záměry roste chyba výšky, proto se stanice drží zhruba do sta metrů.', 'finstridani'],
+    ['prestup', 'Pokládka', 'Střídání totálek', 'Stroj minul vedoucí dvojici. Vedení převezmou totálky nachystané vepředu. Pomocníci obě zadní přenesou před ně a znovu je zorientují na pevné body.', 'S délkou záměry roste chyba výšky, proto se stanice drží zhruba do sta metrů.', 'finstridani'],
     ['kontrola', 'Kontrola', 'Výtyčka na asfalt', 'Geodet jde za finišerem a staví výtyčku s hranolem na čerstvou vrstvu.', 'Měří se nezávisle na stroji a ještě před válcem, dokud se dá něco opravit.', 'hranol', .5, 'ruce'],
     ['kontrola', 'Kontrola', 'Odchylka od projektu', 'Kontroler ukáže, o kolik milimetrů je povrch výš nebo níž, než má být.', 'Vrstva ještě pod válcem sedne, s tím se počítá. Když odchylka roste, upraví se nastavení lišty.', 'finodch', .5, 'ruce'],
     ['konec', 'Závěr', 'Hutnění', 'Válec přejíždí asfalt, dokud je horký.', 'Zhutněný povrch nepropouští vodu a vydrží těžká auta.', 'finvalec', 1, 'ruce'],
@@ -2369,7 +2386,7 @@ let uci = null, pauza = false;                                  // četa, na kte
 /** Kolik sekund trvá krok sledované čety. Rychlé úkony (hodit žábu, uložit bod) trvají stejně jako v terénu, dlouhé (centrace, libela) jsou zkrácené. */
 const DELKY = { 'Výluka koleje': 5.5, 'Zajišťovací značky': 7, 'Vozík na kolej': 5.5, 'Rozchod a převýšení': 1.8, 'Osa koleje': 1.8, 'Kontrolní měření koleje': 6, 'Body u jámy': 6.5, 'Olovnice v jámě': 6.5, 'Gyroteodolit': 7, 'Pořad chodbou': 3, 'Hloubka patra': 6, 'Nové body ve stropě': 5, 'Důlní mapa': 7, 'Rozložení stativu': 5.5, 'Zašlápnutí nohou': 4.2, 'Nasazení přístroje': 6.5, 'Centrace': 8, 'Krabicová libela': 7, 'Přesná horizontace': 12, 'Výška přístroje': 7, 'Zadání stanoviska': 4, 'Zacílení na druhý bod': 5, 'Hledání hranolu': 5, 'Druhá poloha dalekohledu': 6, 'Kontrola orientace': 4, 'Zamčení na hranol': 3.5, 'Kontrolní orientace': 7, 'Balení': 6,
   'Urovnání výtyčky': 1.8, 'Zacílení na hranol': 2, 'Povel z kontroleru': .9, 'Úhly a délka': 1.3, 'Zápis bodu': 1, 'Položení žáby': .75, 'Zašlápnutí žáby': 1.1, 'Lať na podložku': 2.2, 'Postavení a libela': 6, 'Kompenzátor a ostření': 2.6,
-  'Připojení 3D boxu': 7, 'Stativ a skener': 7, 'Rozmístění koulí': 9, 'Urovnání na bodě': 1.8, 'Observace': 3, 'Uložení bodu': 1, 'Delší observace': 5, 'Rozložení dronu': 9, 'Sebrání terče': 1.8, 'Kontrola prostoru': 4, 'Plán letu': 5, 'Položení terče': 2.2, 'Zaměření terče': 5.5, 'Usazení modelu': 6, 'Podklady od správců': 5, 'Nastavení půdy': 5, 'Ponor sondy': 5, 'Rychlost zvuku': 6, 'Připojení u vchodu': 6.5, 'Body u portálu': 6.5, 'Volné stanovisko': 5, 'Zaměření štítků': 6, 'Stěny a sloupy': 1.6, 'Body na ostění': 1.6, 'Metrovka': 4.5, 'Srovnání s minulým měřením': 6, 'Štítky do dalšího patra': 4, 'Štítky dál do tunelu': 4, 'Porovnání s projektem': 6, 'Profil a směr ražby': 7, 'Projekt ve stroji': 6, 'Totálky u silnice': 9, 'Stožáry s hranoly': 7.5, 'Výška lišty': 6, 'Výtyčka na asfalt': 1.8, 'Odchylka od projektu': 2, 'Hutnění': 7, 'Zaměření hotové vrstvy': 6, 'Kontrola snímků': 3.5, 'Sbalení a baterie': 11, 'Zacílení na lať vzad': 2.2, 'Čtení vzad': 2.4, 'Čtení vpřed': 2.4, 'Výpočet převýšení': 1.4, 'Kontrola výtyčky': 3, 'Volba rozlišení': 3 };
+  'Připojení 3D boxu': 7, 'Stativ a skener': 7, 'Rozmístění koulí': 9, 'Urovnání na bodě': 1.8, 'Observace': 3, 'Uložení bodu': 1, 'Delší observace': 5, 'Rozložení dronu': 9, 'Sebrání terče': 1.8, 'Kontrola prostoru': 4, 'Plán letu': 5, 'Položení terče': 2.2, 'Zaměření terče': 5.5, 'Usazení modelu': 6, 'Podklady od správců': 5, 'Nastavení půdy': 5, 'Ponor sondy': 5, 'Rychlost zvuku': 6, 'Připojení u vchodu': 6.5, 'Body u portálu': 6.5, 'Volné stanovisko': 5, 'Zaměření štítků': 6, 'Stěny a sloupy': 1.6, 'Body na ostění': 1.6, 'Metrovka': 4.5, 'Srovnání s minulým měřením': 6, 'Štítky do dalšího patra': 4, 'Štítky dál do tunelu': 4, 'Porovnání s projektem': 6, 'Profil a směr ražby': 7, 'Projekt ve stroji': 6, 'Totálky u silnice': 7, 'Orientace totálek': 9, 'Stožáry s hranoly': 7.5, 'Výška lišty': 6, 'Výtyčka na asfalt': 1.8, 'Odchylka od projektu': 2, 'Hutnění': 7, 'Zaměření hotové vrstvy': 6, 'Kontrola snímků': 3.5, 'Sbalení a baterie': 11, 'Zacílení na lať vzad': 2.2, 'Čtení vzad': 2.4, 'Čtení vpřed': 2.4, 'Výpočet převýšení': 1.4, 'Kontrola výtyčky': 3, 'Volba rozlišení': 3 };
 const delkaKroku = k => DELKY[k.nazev] || 3.5;
 /* Čtení výkladu práci nebrzdí: neznámý krok proběhne normálně rychle a po něm se jen na chvilku počká.
    Co se nestihlo přečíst, dočte se při dalším opakování. */
@@ -2442,6 +2459,7 @@ const FAZE = {
   'Připojení 3D boxu': [[0, 'upevňuje box na levé zábradlí'], [.4, 'táhne kabely k liště na obě strany'], [.85, 'páruje rádio s totálkami']],
   'Projekt ve stroji': [[0, 'nahrává model silnice'], [.6, 'kontroluje, že úsek a vrstva souhlasí']],
   'Totálky u silnice': [[0, 'staví levou totálku'], [.33, 'staví pravou totálku'], [.67, 'vzadu staví kontrolní totálku']],
+  'Orientace totálek': [[0, 'cílí levou totálkou na pevný bod'], [.17, 'levá se sama otáčí na druhý bod'], [.33, 'cílí pravou totálkou na pevný bod'], [.5, 'pravá se sama otáčí na druhý bod'], [.67, 'orientuje kontrolní totálku'], [.85, 'ověřuje orientaci na druhém bodě']],
   'Stožáry s hranoly': [[0, 'šroubuje stožáry na lištu'], [.6, 'měří výšku hranolu nad hranou lišty']],
   'Výška lišty': [[0, 'lišta klesá na podklad'], [.5, 'metrem kontroluje tloušťku vrstvy']],
   'Výtyčka na asfalt': [[0, 'staví hrot na čerstvou vrstvu'], [.6, 'bublina je v kroužku']],
@@ -3141,6 +3159,8 @@ class TymFinis {
     }
     if (!nej) return false; this.usek = nej; this.sx = nej.x0; this.plan = this.na((nej.x0 + nej.x1) / 2);
     this.stanice3 = [[45, -1], [45, 1], [-40, 1], [45 + ROZESTUP, -1], [45 + ROZESTUP, 1]].map(([x, b]) => this.misto(nej.x0 + x, b)); this.stanice3[2].kon = true; if (nej.tr?.kruh) [0, 3].forEach((i, k) => Object.assign(this.stanice3[i], { x: nej.tr.v.x - 6 + 13 * k, y: nej.tr.v.y + 6 - 12 * k, sx: Infinity })); /* z ostrůvku je vidět celý kruh */ /* vedoucí dvojice, kontrolní, nachystaná dvojice */
+    { const K = [-75, -15, 55, 120, 180].flatMap(d => (nej.tr?.kruh ? [1] : [1, -1]).map(b => ({ ...this.na(nej.x0 + d, b * 47), b }))), dobre = K.filter(p => p.x > 20 && p.x < W - 20 && MAPA.prekazky.every(o => vzd(p, o) > o.r + 5) && MAPA.les(p.x, p.y).d > 6 && Math.abs(p.y - MAPA.cestaY(p.x)) > 26 && Math.abs(p.x - MAPA.rekaX(p.y)) > 30 && MAPA.domy.every(o => vzd(p, o) > 34) && this.stanice3.every(o => vzd(p, o) > 20)), Z = dobre.length > 1 ? dobre : K; this.pevne = []; // pevné body podél trasy, co nejdál od sebe
+      while (this.pevne.length < Math.min(4, Z.length)) this.pevne.push(Z.filter(p => !this.pevne.includes(p)).reduce((a, p) => { const d = this.pevne.length ? Math.min(...this.pevne.map(o => vzd(o, p))) : -vzd(p, this.stanice3[0]); return !a || d > a.d ? { p, d } : a; }, null).p); }
     this.nese = null; for (const q of this.pomoc) q.krok = q.cil = q.vec = null; this.posledni = this.sx; this.mereni = 0; return true;
   }
   na(s, b = 0) { return naUseku(this, s, b); }
@@ -3152,8 +3172,13 @@ class TymFinis {
   misto(x, b) { const p = this.na(x, b * 32); return { x: p.x, y: p.y, sx: x, b, uhel: 0 }; }
   /** Dvě totálky, které právě navádějí. Stojí vždycky každá na jiné straně. */
   get vede() { return [-1, 1].map(b => this.stanice3.find(s => s.b === b && !s.kon && !s.konci && s.st === undefined)).filter(Boolean); }
+  /** Dva pevné body, na které se stanice orientuje: nejbližší a ten, který je od něj úhlově nejdál. */
+  terce(s) { if (s.terce) return s.terce; const v = p => vzd(p, s) + (p.b === s.b ? 0 : 80), l = [...this.pevne].sort((a, b) => v(a) - v(b)), u = p => Math.atan2(p.y - s.y, p.x - s.x), od = p => Math.abs(Math.sin((u(p) - u(l[0])) / 2)), d = l.slice(1).reduce((a, b) => !a || od(b) > od(a) ? b : a, null) || l[0]; return s.terce = [l[0], d]; }
+  /** Jak daleko je orientace stanice číslo `i`: 0 nezačala, 1 hotovo, null = už se neřeší. */
+  orientace(s, i) { if (this.stav === 'priprava') { const h = hotovoZ(this, 3); return i < 3 ? omez(h * 3 - i, 0, 1) : omez(h * 1.4, 0, 1); } return s.st === undefined ? 1 : Math.max(0, s.st - 1); }
   /** Kde stojí geodet v daném kroku přípravy. */
-  uStroje(i) { const s = this.stanice3[Math.min(2, i === 2 ? this.kp * 3 | 0 : 0)]; return i < 2 ? this.na(this.sx - 27.5, -8.4) : i === 2 ? { x: s.x + 12.4 * posta, y: s.y + 2 } : this.na(this.sx - 40, i === 3 ? 11 : 4); } // box se montuje z lávky na liště
+  uStroje(i) { const s = this.stanice3[Math.min(2, i === 2 ? this.kp * 3 | 0 : 0)]; return i < 2 ? this.na(this.sx - 27.5, -8.4) : i === 2 ? { x: s.x + 12.4 * posta, y: s.y + 2 } : i === 3 ? this.zaTotalkou(this.stanice3[Math.min(2, this.kp * 3 | 0)]) : this.na(this.sx - 40, i === 4 ? 11 : 4); }
+  zaTotalkou(s) { const t = this.terce(s)[0], d = vzd(t, s) || 1; return { x: s.x + (s.x - t.x) / d * 11.4 * posta, y: s.y + (s.y - t.y) / d * 11.4 * posta }; } // box se montuje z lávky na liště
   update(dt) {
     const m = rychlostMereni('finis', this), mokro = vlivPocasi('finis', 'v') === 0, g = this.g, p = this.pom, chuze = METODY.gnss.rychlost * nasobic('finis', 'chuze') * (this === uci ? .8 : 1), klid = this === uci ? .32 : 1, p2 = this.pom2;
     this.stoji = mokro && !['hleda', 'jde'].includes(this.stav); this.je += ((['hleda', 'jde'].includes(this.stav) ? 0 : 1) - this.je) * (1 - Math.exp(-dt * 2.5));
@@ -3162,7 +3187,7 @@ class TymFinis {
       case 'hleda': g.jde = p.jde = p2.jde = false; if ((this.cas -= dt) > 0) break; this.cas = .8; if (this.naplanuj()) { const a = this.na(this.sx - 54, -8.4); g.jdiNa(a.x, a.y); this.pomoc.forEach((q, i) => { const c = this.stanice3[3 + i]; q.o.jdiNa(c.x + 13, c.y); }); this.stav = 'jde'; } break;
       case 'jde': { const a = g.krok(dt, chuze), b = p.krok(dt, chuze), c = p2.krok(dt, chuze); if (a && b && c) { this.stav = 'priprava'; this.kk = null; this.ki = this.kp = 0; this.kde = -1; } break; }
       case 'priprava': {
-        if (mokro) { g.jde = false; break; } const i = this.kk ? this.ki : 0, kde = i === 2 ? 10 + (this.kp * 3 | 0) : i; if (kde !== this.kde) { const dolu = this.kde < 2 && i === 2; this.kde = kde; const c = this.uStroje(i); g.jdiNa(c.x, c.y); if (dolu) g.trasa.unshift(this.na(this.sx - 50, -8.4), this.na(this.sx - 50, -30)); }
+        if (mokro) { g.jde = false; break; } const i = this.kk ? this.ki : 0, kde = i === 2 || i === 3 ? i * 10 + Math.min(2, this.kp * 3 | 0) : i; if (kde !== this.kde) { const dolu = this.kde < 2 && i === 2; this.kde = kde; const c = this.uStroje(i); g.jdiNa(c.x, c.y); if (dolu) g.trasa.unshift(this.na(this.sx - 50, -8.4), this.na(this.sx - 50, -30)); }
         if (g.krok(dt, chuze) && prace(this, 'priprava', dt * m, dt)) { this.stav = 'poklada'; this.pas = { tr: this.usek.tr, x0: this.sx - 16, x1: this.sx - 16, t: 45 }; this.pasy.push(this.pas); } break;
       }
       case 'poklada': {
@@ -3200,7 +3225,7 @@ class TymFinis {
     for (const q of this.pomoc) {
       const p = q.o; if (q.krok === 'pro') { if (p.krok(dt, v)) { l.splice(l.indexOf(q.vec), 1); p.jdiNa(q.cil.x + 13, q.cil.y); q.krok = 'nese'; } continue; }
       if (q.krok === 'nese') { if (p.krok(dt, v)) { q.cil.st = 0; l.push(q.cil); q.krok = 'stavi'; } continue; }
-      p.jde = false; if (q.krok === 'stavi') { if ((q.cil.st += dt / 2.6) >= 1) { delete q.cil.st; q.krok = null; } continue; }
+      p.jde = false; if (q.krok === 'stavi') { if ((q.cil.st += dt / 2.6) >= 2) { delete q.cil.st; q.krok = null; } continue; }
       const [z, dal] = l.filter(s => s.b === q.b && !s.kon && !s.konci), k = l.find(s => s.kon); let vec = null;
       if (z && dal && z.sx < sx - 26) { z.konci = true; if (dal.sx + 26 < this.usek.x1) { vec = z; q.cil = this.misto(dal.sx + ROZESTUP, q.b); } }
       else if (q.b === 1 && k && k.sx < sx - 120) { vec = k; q.cil = this.misto(sx - 45, 1); q.cil.kon = true; }
@@ -3395,9 +3420,24 @@ class Tvar {
 const tvar = f => { const t = new Tvar(); f(t); return new Float32Array(t.v); };
 
 /* Modely. Kde je `ton`, barvu určuje až konkrétní kus (vesta, střecha…). */
-const VESTA_PRUH = '#f4fbff', PLET = '#ffcfa3', TON = { ton: 1 };
+const VESTA_PRUH = '#e6edf5', PLET = '#ffcfa3', TON = { ton: 1 };
 const MODELY = {
+  // reflexní bunda se zipem, kapsami a dvěma pruhy, na zádech svislé pruhy a nápis
   telo: tvar(t => {
+    const P = VESTA_PRUH, H = { hladke: true }, na = (x, y, z = 0) => T(x, y, z);
+    t.koule(0, 14, 0, 6, '#ffffff', { s: [1, 1.12, .86], ...TON }); t.valec(0, 8.2, 0, 5.7, 6.05, 5, 14, '#ffffff', { ...H, m: Sc(1, 1, .87), ...TON });
+    for (const y of [8.7, 11.9]) t.valec(0, y, 0, 6.02 + (y - 8.7) * .03, 6.1 + (y - 8.7) * .03, 1.3, 14, P, { ...H, m: Sc(1, 1, .88) });
+    for (const x of [-1, 1]) for (const z of [-1, 1]) { t.kvadr(x * 3.1, 13.2, z * 4.35, 1.2, 3.4, .9, P); t.kvadr(0, 0, 0, 1.2, 2.6, .9, P, { m: kr(T(x * 3, 16.4, z * 4.1), RX(-z * .55)) }); }
+    t.kvadr(0, 8.6, 5.15, .5, 9.4, .5, '#29386b'); t.valec(0, 18.4, 0, 4, 3.5, 1.5, 12, '#29386b', H);
+    t.kvadr(3.1, 9.6, 5, 2.6, 2.3, .6, '#29386b', { uz: .92 }); t.kvadr(-3.1, 9.6, 5, 2.6, 2.3, .6, '#29386b', { uz: .92 }); t.kvadr(1.5, 13.6, 5.25, 1.1, 1.7, .3, '#ffffff', { bezObrysu: true }); t.kvadr(1.5, 14.4, 5.4, .7, .5, .2, '#e8364a', { bezObrysu: true });
+    t.koule(0, 8.6, 0, 5, '#33477f', { s: [1, .62, .86] });
+    t.koule(0, 24.6, 0, 6.2, PLET, { s: [1, .95, .95] });
+    const tvarO = { nx: 9, ny: 7, bezObrysu: true };   // drobné rysy obličeje bez obrysu, ať zůstane čistý
+    for (const s of [-1, 1]) { t.koule(s * 2.4, 24.1, 5.35, 1.15, '#2a2540', { ...tvarO, s: [1, 1.4, .6] }); t.koule(s * 2.4 + .35, 24.7, 5.95, .4, '#ffffff', tvarO); t.koule(s * 4.1, 22, 4.1, 1.35, '#ff9d8a', { ...tvarO, s: [1, .7, .6] }); t.koule(s * 6.1, 24, 0, 1.4, PLET, { nx: 7, ny: 5 }); }
+    t.koule(0, 22.9, 6, .95, '#ffb487', tvarO); t.koule(0, 21.5, 5.1, 1.6, '#c0503f', { ...tvarO, od: .5, s: [1, .75, .5] });
+    t.koule(0, 25.4, -1.4, 6.2, '#7a4a2b', { od: .1, po: .56, s: [1.02, 1, .95], bezObrysu: true });
+  }),
+  teloC: tvar(t => {
     t.koule(0, 14, 0, 6, '#ffffff', { s: [1, 1.12, .86], ...TON }); t.valec(0, 11.4, 0, 6.06, 6.12, 1.8, 14, VESTA_PRUH, { hladke: true, m: Sc(1, 1, .88) });
     t.kvadr(-2.6, 14.6, 4.4, 1.5, 4, 1, VESTA_PRUH, { m: RX(-.02) }); t.kvadr(2.6, 14.6, 4.4, 1.5, 4, 1, VESTA_PRUH);
     t.koule(0, 9.2, 0, 5, '#3b5bab', { s: [1, .72, .86] });
@@ -3425,8 +3465,13 @@ const MODELY = {
   antena: tvar(t => { t.kvadr(0, 9.6, -7.2, 8, 8.4, 4.4, '#323a63'); t.kvadr(0, 13, -9.6, 5, 3, .5, '#7dffb0'); t.valec(2.6, 18, -7.2, .5, .4, 17, 6, '#e9eef6', { hladke: true }); t.valec(2.6, 32, -7.2, 3, 3.6, 1.5, 12, '#f4f8ff', { hladke: true }); t.valec(-2.6, 18, -7.2, .5, .3, 8, 6, '#e9eef6', { hladke: true }); }),
   cislo: tvar(t => { t.kvadr(0, 11.2, 5.2, 5.6, 5.4, .8, '#ffffff'); t.kvadr(-.9, 12.2, 5.6, .9, 3.4, .5, '#29386b'); t.kvadr(1, 12.2, 5.6, .9, 3.4, .5, '#29386b'); }),
   helma: tvar(t => { t.koule(0, 26.8, -.3, 6.9, '#ffffff', { po: .5, ny: 5, ...TON }); t.valec(0, 26.3, -.3, 7, 6.9, .9, 16, '#ffffff', { hladke: true, ...TON }); t.kvadr(0, 26.6, 6, 7, .8, 2.6, '#ffffff', TON); t.kvadr(0, 32.8, -.3, 1.8, 1.4, 8, '#ffffff', TON); }),
-  noha: tvar(t => { t.valec(0, -7.4, 0, 2.1, 2.4, 7.6, 8, '#3b5bab', { hladke: true }); t.koule(0, -7.6, 1.1, 2.7, '#7a4a2b', { nx: 8, ny: 6, s: [.95, .75, 1.35] }); }),
-  ruka: tvar(t => { t.valec(0, -7.4, 0, 1.7, 2.1, 7.8, 8, '#ffffff', { hladke: true, ...TON }); t.koule(0, -8.4, 0, 2.1, PLET, { nx: 8, ny: 6 }); }),
+  noha: tvar(t => { t.valec(0, -7.4, 0, 2.1, 2.4, 7.6, 8, '#33477f', { hladke: true }); t.valec(0, -5.6, 0, 2.3, 2.34, 1.2, 8, VESTA_PRUH, { hladke: true }); t.kvadr(0, -3.6, 1.9, 2.6, 2.6, 1, '#262f55'); t.valec(0, -9.3, 1.1, 2.4, 2.5, .9, 10, '#262b3a', { hladke: true, m: Sc(1, 1, 1.35) }); t.koule(0, -7.6, 1.1, 2.7, '#7a4a2b', { nx: 8, ny: 6, s: [.95, .75, 1.35] }); }),
+  ruka: tvar(t => { t.valec(0, -7.4, 0, 1.7, 2.1, 7.8, 8, '#ffffff', { hladke: true, ...TON }); t.valec(0, -7.5, 0, 1.95, 1.9, 1.5, 8, '#29386b', { hladke: true }); t.valec(0, -4.8, 0, 1.98, 2.05, 1.3, 8, VESTA_PRUH, { hladke: true }); t.koule(0, -8.4, 0, 2.1, PLET, { nx: 8, ny: 6 }); }),
+  rukaC: tvar(t => { t.valec(0, -7.4, 0, 1.7, 2.1, 7.8, 8, '#ffffff', { hladke: true, ...TON }); t.koule(0, -8.4, 0, 2.1, PLET, { nx: 8, ny: 6 }); }),
+  ksiltovka: tvar(t => { t.koule(0, 26.4, -.4, 6.7, '#ffffff', { po: .5, ny: 5, ...TON }); t.kvadr(0, 0, 0, 7.6, .8, 5.4, '#ffffff', { m: kr(T(0, 26.3, 7.6), RX(.12)), uz: .9, ...TON }); t.koule(0, 32.9, -.4, .8, '#ffffff', { nx: 6, ny: 5, ...TON }); t.kvadr(0, 27.8, 5.6, 3.6, 2.4, .8, '#29386b', { m: RX(-.02) }); t.kvadr(0, 28.4, 6.05, 2.2, .7, .4, '#ffffff', { bezObrysu: true }); }),
+  /* nápis GEODET přes záda, písmena po oblouku; zdálky se nekreslí */
+  napisZad: tvar(t => { const Z = { G: [[0, 0, 1, 5], [0, 0, 3, 1], [0, 4, 3, 1], [2, 0, 1, 2.6], [1.4, 2, 1.6, .9]], E: [[0, 0, 1, 5], [0, 0, 2.8, 1], [0, 2, 2.4, 1], [0, 4, 2.8, 1]], O: [[0, 0, 1, 5], [2, 0, 1, 5], [0, 0, 3, 1], [0, 4, 3, 1]], D: [[0, 0, 1, 5], [2, .6, 1, 3.8], [0, 0, 2.5, 1], [0, 4, 2.5, 1]], T: [[1, 0, 1, 5], [0, 4, 3, 1]] };
+    [...'GEODET'].forEach((c, i) => { const a = (i - 2.5) * .27, m = kr(T(-Math.sin(a) * 5.95, 13.55, -Math.cos(a) * 5.2), RY(Math.PI + a), Sc(.42)); for (const [x, y, w, h] of Z[c]) t.kvadr(x - 1.5 + w / 2, y, 0, w, h, .9, '#29386b', { m, bezObrysu: true }); }); }),
   hranol: tvar(t => { for (let i = 0; i < 6; i++) t.valec(0, i * 6, 0, .85, .85, 6, 7, i % 2 ? '#ffffff' : '#ff4b4b', { hladke: true }); t.koule(0, 38.5, 0, 3.6, '#ffb91f'); t.koule(0, 38.5, 1.5, 2.6, '#8be0ff'); t.koule(0, 38.5, -1.5, 2.6, '#8be0ff'); }),
   vytycka: tvar(t => { for (let i = 0; i < 6; i++) t.valec(0, i * 6, 0, .85, .85, 6, 7, i % 2 ? '#ffffff' : '#ff4b4b', { hladke: true }); t.koule(0, 38.5, 0, 3.6, '#ffb91f'); t.koule(0, 38.5, 1.5, 2.6, '#8be0ff'); t.koule(0, 38.5, -1.5, 2.6, '#8be0ff');  t.kvadr(0, 19, 0, 1.6, 1.6, 3, '#3e4670'); t.kvadr(0, 17.4, -2.6, 6.4, 5, 1.1, '#2a2f4d', { m: RX(-.12) }); t.kvadr(0, 18, -3.3, 5.2, 3.6, .4, '#6fe3ff', { m: RX(-.12) }); }), // výtyčka s kontrolerem pro one-man
   gnss: tvar(t => { for (let i = 0; i < 6; i++) t.valec(0, i * 6, 0, .85, .85, 6, 7, i % 2 ? '#ffffff' : '#ff4b4b', { hladke: true }); t.valec(0, 36, 0, 4.4, 5.2, 2.2, 14, '#ff8a3d', { hladke: true }); t.koule(0, 38, 0, 5.2, '#ffffff', { po: .5, ny: 5, s: [1, .85, 1] }); t.kvadr(0, 20, 1.6, 4, 6, 1.4, '#34406e'); t.kvadr(0, 21, 2.4, 3, 4, .3, '#7dffb0'); }),
@@ -3693,7 +3738,7 @@ const BARVY_VYBAVY = {
   gnss_2: ['#ff8a3d', '#19b5c9', '#ff4b4b', '#19b5c9'], gnss_3: ['#ff8a3d', '#ffc928', '#ff4b4b', '#323a63'],
   hranol_2: ['#ff4b4b', '#19b5c9'], hranol_3: ['#ff4b4b', '#323a63'], vytycka_2: ['#ff4b4b', '#19b5c9'], vytycka_3: ['#ff4b4b', '#323a63'],
   lat_2: ['#ffd52e', '#f4f8ff', '#ff4b4b', '#19b5c9'], lat_3: ['#ffd52e', '#f4f8ff', '#ff4b4b', '#ffc928'],
-  noha_2: ['#7a4a2b', '#ff4b5c'], noha_3: ['#7a4a2b', '#b6f23a', '#3b5bab', '#2a3358'],
+  noha_2: ['#7a4a2b', '#ff4b5c'], noha_3: ['#7a4a2b', '#b6f23a', '#33477f', '#262f55'],
 };
 function prebarvi(m) {
   const d = model(m.split('_')[0]).slice(), z = BARVY_VYBAVY[m]; for (let i = 0; i < d.length; i += 13) for (let k = 0; k < z.length; k += 2) { const a = bar(z[k]); if (Math.abs(d[i + 9] - a[0]) + Math.abs(d[i + 10] - a[1]) + Math.abs(d[i + 11] - a[2]) < .004) { d.set(bar(z[k + 1]), i + 9); break; } } return d;
@@ -4179,7 +4224,7 @@ function osoba(p, o) {
   if (!G.cizi) return telo(p, o); const x = p.kx ?? p.x, y = p.ky ?? p.y, h = zem(x, y); G.zm = { x, h, y, f: odkryj(x, h, y, 34, true) }; const v = telo(p, o); G.zm = null; return v;
 }
 function telo(p, o) {
-  const v = o.v, vesta = (o.druhy ? v.o.druha : v.o.vesta) || o.vesta;
+  const v = o.v, civil = v.o.civil, ru = civil ? 'rukaC' : 'ruka', vesta = (o.druhy ? v.o.druha : v.o.vesta) || o.vesta;
   let q = mimoDomy(p); const kb = p.jde || !o.kotva ? 0 : 1; p.ko = (p.ko || 0) + (kb - (p.ko || 0)) * (1 - Math.exp(-snimek * 6)); if (o.kotva) p.kb = o.kotva;
   if (p.kb && p.ko > .01) { const a = Math.sin(p.u || 0), b = Math.cos(p.u || 0), e = posta * .98, [X, Z] = p.kz = (p.kz || (p.kz = o.kz || (o.predek ? [2, 9.5] : [9.6, 6]))).map((c, i) => mix(c, (o.kz || (o.predek ? [2, 9.5] : [9.6, 6]))[i], 1 - Math.exp(-snimek * 6))); q = { x: mix(q.x, p.kb.x - (X * b + Z * a) * e, p.ko), y: mix(q.y, p.kb.y - (Z * b - X * a) * e, p.ko) }; } // hrot výtyčky nebo lať stojí přesně na bodě
   const dx = q.x - (p.kx ?? q.x), dy = q.y - (p.ky ?? q.y); p.kx = q.x; p.ky = q.y; p.u ??= 0;
@@ -4189,18 +4234,18 @@ function telo(p, o) {
   const w = p.jde ? Math.sin(p.faze) : 0, hop = p.jde ? Math.abs(Math.cos(p.faze)) * 1.7 : Math.sin(casHry * 2.4 + p.faze) * .22, s = posta * .98;
   const z = kr(T(q.x, zem(q.x, q.y), q.y), RY(p.u), Sc(s)), t = kr(z, T(0, hop, 0));
   const P = p.jde ? null : o.poza, [dolu, sklon, ruce, n1, n2] = POZY[P] || [0, 0, o.list && p.jde ? -1.15 : null, -w * .75, w * .75], kyv = Math.sin(casHry * 5) * .1;
-  const trup = kr(t, T(0, dolu, 0), RZ(w * .05), RX(sklon)); D('telo', trup, vesta); ustroj(D, trup, v, o.helma, o.druhy); if (o.radio) vysilacka(D, trup);
+  const trup = kr(t, T(0, dolu, 0), RZ(w * .05), RX(sklon)); D(civil ? 'teloC' : 'telo', trup, vesta); if (!civil && !v.o.zada && kamera.d < 480) D('napisZad', trup); ustroj(D, trup, v, o.helma, o.druhy); if (o.radio) vysilacka(D, trup);
   const vzadu = o.drzi && o.drzi.reduce((a, b) => a + (b[0] - q.x) * Math.sin(p.u) + (b[2] - q.y) * Math.cos(p.u), 0) < 0;   // za záda nikdo nesahá, nejdřív se musí otočit
   const drziM = !vzadu && o.drzi || null; if (drziM) { // ruce se k novému místu přesunou plynule
     const sx = Math.cos(p.u), sy = -Math.sin(p.u), c = [...drziM].sort((a, b) => a[0] * sx + a[2] * sy - b[0] * sx - b[2] * sy), h = p.ruce ||= c.map(a => [...a]), e = 1 - Math.exp(-snimek * 13); c.forEach((a, i) => a.forEach((x, j) => h[i][j] += (x - h[i][j]) * e)); } else p.ruce = null;
   if (o.slapni) sahni(v.boty, t, -2.7, 8 + dolu, 0, o.slapni, 8, undefined, s); else D(v.boty, kr(t, T(-2.7, 8 + dolu, 0), RX(P === 'slape' ? -Math.abs(Math.sin(casHry * 6)) : -n1))); D(v.boty, kr(t, T(2.7, 8 + dolu, 0), RX(-n2)));
   const busi = P === 'kladivo', drzi = !!o.nastroj && !busi, predek = drzi && o.predek && !p.jde ? p.ko || 0 : 0, tuka = o.tuka && !p.jde, uder = Math.abs(Math.sin(casHry * 5)), prava = kr(trup, T(6, 17.4, 0), RZ(ruce && !drzi ? -.12 : .3), RX(busi ? -.55 - 1.5 * uder : drzi ? -.85 : ruce ? ruce - kyv : w * .8));
-  if (drziM && !drzi && !busi) { sahni('ruka', trup, -6, 17.4, 0, p.ruce[0], 8.6, vesta, s); sahni('ruka', trup, 6, 17.4, 0, p.ruce[1], 8.6, vesta, s); return bodM(t, 0, 24, 6); }
-  if (predek < .3 && !busi) { D('ruka', kr(trup, T(-6, 17.4, 0), RZ(tuka ? .75 : ruce ? .12 : -.22), RX(tuka ? -1.3 + .22 * Math.max(0, Math.sin(casHry * 8)) : ruce ? ruce + kyv : o.ukazuje ? -1.35 : -w * .8)), vesta); D('ruka', prava, vesta); }
+  if (drziM && !drzi && !busi) { sahni(ru, trup, -6, 17.4, 0, p.ruce[0], 8.6, vesta, s); sahni(ru, trup, 6, 17.4, 0, p.ruce[1], 8.6, vesta, s); return bodM(t, 0, 24, 6); }
+  if (predek < .3 && !busi) { D(ru, kr(trup, T(-6, 17.4, 0), RZ(tuka ? .75 : ruce ? .12 : -.22), RX(tuka ? -1.3 + .22 * Math.max(0, Math.sin(casHry * 8)) : ruce ? ruce + kyv : o.ukazuje ? -1.35 : -w * .8)), vesta); D(ru, prava, vesta); }
   if (busi && o.kotva) { // levá drží kolík, pravá do něj tluče kladivem
     const b = o.kotva, h = zem(b.x, b.y) + kolikNad(o.tluk) * posta, fx = Math.sin(p.u), fy = Math.cos(p.u), a = uder * 1.1, l = 9 * s, R = [b.x - fx * l, h + 1.7 * s + uder * 5 * s, b.y - fy * l], H = [R[0] + fx * l * Math.cos(a), R[1] + l * Math.sin(a), R[2] + fy * l * Math.cos(a)];
     nit(R, H, 1.1, '#b07a45', 0); D('kostka', kr(T(...H), RY(p.u), RX(-a), Sc(s), T(0, -1.7, 0), Sc(2.8, 3.6, 2.8)), '#46507c');
-    sahni('ruka', trup, 6, 17.4, 0, R, 8.6, vesta, s); sahni('ruka', trup, -6, 17.4, 0, o.tluk < .7 ? [b.x - fx * 1.6 - fy * 1.2, h - 2.2, b.y - fy * 1.6 + fx * 1.2] : [b.x - fx * 7 - fy * 6, zem(b.x, b.y) + 7, b.y - fy * 7 + fx * 6], 8.6, vesta, s); return bodM(t, 0, 24, 6);
+    sahni(ru, trup, 6, 17.4, 0, R, 8.6, vesta, s); sahni(ru, trup, -6, 17.4, 0, o.tluk < .7 ? [b.x - fx * 1.6 - fy * 1.2, h - 2.2, b.y - fy * 1.6 + fx * 1.2] : [b.x - fx * 7 - fy * 6, zem(b.x, b.y) + 7, b.y - fy * 7 + fx * 6], 8.6, vesta, s); return bodM(t, 0, 24, 6);
   }
   if (o.nesezabu) D('zaba', kr(t, T(-8.6, 7, 1), RZ(1.4)));
   if (o.list) { const n = kr(trup, T(0, 13.4, 9), RX(-.85)); D('kostka', kr(n, Sc(11, .5, 8.4)), o.list); for (let i = 0; i < 3; i++) D('kostka', kr(n, T(0, .5, -2.4 + i * 2.2), Sc(8.6 - i, .14, .6)), ['#e8364a', '#2f7df6', '#ff8a3d'][i], .2); }
@@ -4208,7 +4253,7 @@ function telo(p, o) {
   if (o.nastroj === 'nese') { const n = kr(t, T(8, 19, -2), RX(1.35), RZ(.1), Sc(.92)); D('stativ' + v.kv, kr(n, T(0, -10, 0))); }
   else if (drzi) { const na = o.nakl || 0, gn = o.nastroj === 'gnss', n = kr(t, T(mix(9.6, o.kz ? o.kz[0] : 2, predek), (o.zdvih || 0) - hop, mix(6, o.kz ? o.kz[1] : 9.5, predek)), RX(na), RZ(na * .7), RY((gn ? Math.PI * predek : 0) + (o.krouti ? otocka()[0] : 0))); D(o.nastroj + v.kv, p.vzhuru ? kr(n, T(0, 47, 0), RZ(Math.PI)) : n);
     if (predek >= .3) { // pravá drží tyč nahoře, levá pod kontrolerem, nebo na něm píše
-      const c = Math.sin(casHry * 8), u = gn ? 1 : -1; if (o.nastroj === 'lat') for (const i of [-1, 1]) sahni('ruka', trup, i * 6, 17.4, 0, bodM(n, i * 2.4, i > 0 ? 17 : 12.5, -.6), 8.6, vesta, s); else sahni('ruka', trup, -6, 17.4, 0, tuka ? bodM(n, u * Math.sin(casHry * 2.1) * 1.4, 19 + Math.sin(casHry * 3.3), u * (3.6 + .9 * Math.max(0, c))) : bodM(n, u * -.6, 13.6, u * .6), 8.6, vesta, s); if (o.nastroj !== 'lat') sahni('ruka', trup, 6, 17.4, 0, o.krouti ? bodM(kr(n, RY(-otocka()[0] + otocka()[1])), 3.4, 34.4, -3.4) : bodM(n, u * .5, 25, u * .4), 8.6, vesta, s); } doplnVybavu(D, o.nastroj, n);
+      const c = Math.sin(casHry * 8), u = gn ? 1 : -1; if (o.nastroj === 'lat') for (const i of [-1, 1]) sahni(ru, trup, i * 6, 17.4, 0, bodM(n, i * 2.4, i > 0 ? 17 : 12.5, -.6), 8.6, vesta, s); else sahni(ru, trup, -6, 17.4, 0, tuka ? bodM(n, u * Math.sin(casHry * 2.1) * 1.4, 19 + Math.sin(casHry * 3.3), u * (3.6 + .9 * Math.max(0, c))) : bodM(n, u * -.6, 13.6, u * .6), 8.6, vesta, s); if (o.nastroj !== 'lat') sahni(ru, trup, 6, 17.4, 0, o.krouti ? bodM(kr(n, RY(-otocka()[0] + otocka()[1])), 3.4, 34.4, -3.4) : bodM(n, u * .5, 25, u * .4), 8.6, vesta, s); } doplnVybavu(D, o.nastroj, n);
     if (tuka) D('kostka', gn ? kr(n, T(0, 21, 2.9), Sc(3, 4, .3)) : kr(n, T(0, 17.6, -3.9), RX(-.12), Sc(5.2, 4.4, .4)), '#b8f4ff', 1); if (o.opora) for (const i of [-1, 1]) D('kostka', kr(n, T(0, 17, 0), RY(i * .9), RX(.42), T(0, -18.4, 0), Sc(.7, 18.4, .7)), '#323a63');
     return bodM(n, 0, 38.5, 0); }
   return bodM(t, 0, 24, 6);
@@ -4304,22 +4349,23 @@ function pomucky(t, s, laser, metr) {
 }
 /** Měřič stojící u stativu: plynule ustoupí na opačnou stranu, než kam přístroj míří. */
 /* ---- Vzhled čety: obor = oblečení, úroveň = hodnost, Sehranost = boty, Přesnost = přístroj, Pověst = kravata a brýle ---- */
-const LESACI = { vesta: '#3d9a55', druha: '#93cf5b', hlava: 'klobouk', barva: '#8a5f38', zada: 'batoh', zb: '#2c6e45' }, STAVARI = { vesta: '#c3ee2e', druha: '#ff9a3d', navic: 'sluchatka', zada: 'tubus' };
-const OBLECENI = {
-  mistni: [{ vesta: '#2fa58a', navic: 'opasek' }, { vesta: '#8b5cf6', navic: 'bryle' }],
+const REF = { o: '#ff7a1f', z: '#ffe02b', l: '#b9ec2a', c: '#ff5a3c' }; // výstražné barvy pracovního oblečení
+const LESACI = { vesta: REF.l, druha: REF.z, hlava: 'klobouk', barva: '#8a5f38', zada: 'batoh', zb: '#2c6e45' }, STAVARI = { vesta: REF.z, druha: REF.o, navic: 'sluchatka', zada: 'tubus' };
+const OBLECENI = { // všichni mají reflexní bundu, zaměření se pozná podle barvy, pokrývky hlavy a doplňků
+  mistni: [{ vesta: REF.l, navic: 'opasek' }, { vesta: REF.c, navic: 'bryle' }],
   ts: [LESACI, STAVARI], robot: [LESACI, STAVARI],
-  niv: [{ vesta: '#eef3fb', druha: '#cfdcf2', navic: 'bryle' }, { vesta: '#ff4b5c', druha: '#ff8fa0', hlava: 'celenka', barva: '#ffffff', hrud: 'cislo' }],
-  radar: [{ vesta: '#ffd043', hlava: 'klobouk', barva: '#e8b21a' }, { vesta: '#6f7fd0', navic: 'sluchatka' }],
-  lod: [{ vesta: '#ff6b4a', hlava: 'celenka', barva: '#ffffff' }, { vesta: '#1f6fd6', hlava: 'klobouk', barva: '#f0e2b8' }],
-  budova: [{ vesta: '#ff8a3d', hlava: 'celenka', barva: '#29386b' }, { vesta: '#2fc277', navic: 'bryle' }],
-  tunel: [{ vesta: '#ffd043', navic: 'opasek' }, { vesta: '#ff5a4e', navic: 'bryle' }],
-  koleje: [{ vesta: '#ff7a1f', hlava: 'celenka', barva: '#ffd043' }, { vesta: '#c3ee2e', navic: 'sluchatka' }],
-  dul: [{ vesta: '#e0a040', navic: 'opasek' }, { vesta: '#4f8ff0', navic: 'bryle' }],
-  finis: [{ vesta: '#ffd043', hlava: 'celenka', barva: '#ffffff' }, { vesta: '#4b7ff0', navic: 'bryle' }],
-  mobil: [{ vesta: '#ffd043' }, { vesta: '#8b6cf0' }],
-  gnss: [{ vesta: '#c49a52', hlava: 'klobouk', barva: '#6f7a3a', zada: 'tubus' }, { vesta: '#4b7ff0', zada: 'antena' }],
-  sken: [{ vesta: '#9a6be0', hlava: 'baret', barva: '#5b349c', zada: 'tubus' }, { vesta: '#17a398', navic: 'gogle' }],
-  dron: [{ vesta: '#9be15d' }, { vesta: '#ff5247' }],
+  niv: [{ vesta: REF.z, druha: REF.o, navic: 'bryle' }, { vesta: REF.c, druha: REF.z, hlava: 'ksiltovka', barva: '#ffffff' }],
+  radar: [{ vesta: REF.z, hlava: 'klobouk', barva: '#e8b21a' }, { vesta: REF.l, navic: 'sluchatka' }],
+  lod: [{ vesta: REF.c, hlava: 'ksiltovka', barva: '#29386b' }, { vesta: REF.z, hlava: 'klobouk', barva: '#f0e2b8' }],
+  budova: [{ vesta: REF.o, hlava: 'ksiltovka', barva: '#29386b' }, { vesta: REF.l, navic: 'bryle' }],
+  tunel: [{ vesta: REF.z, navic: 'opasek' }, { vesta: REF.c, navic: 'bryle' }],
+  koleje: [{ vesta: REF.c, navic: 'opasek' }, { vesta: REF.l, navic: 'sluchatka' }],
+  dul: [{ vesta: REF.o, navic: 'opasek' }, { vesta: REF.l, navic: 'bryle' }],
+  finis: [{ vesta: REF.c, navic: 'opasek' }, { vesta: REF.l, navic: 'bryle' }],
+  mobil: [{ vesta: REF.z }, { vesta: REF.l }],
+  gnss: [{ vesta: REF.l, hlava: 'klobouk', barva: '#6f7a3a', zada: 'tubus' }, { vesta: REF.z, zada: 'antena' }],
+  sken: [{ vesta: REF.z, hlava: 'ksiltovka', barva: '#5b349c', zada: 'tubus' }, { vesta: REF.l, navic: 'gogle' }],
+  dron: [{ vesta: REF.l, hlava: 'ksiltovka', barva: '#29386b' }, { vesta: REF.c, hlava: 'ksiltovka', barva: '#ffffff' }],
 };
 const HODNOSTI = [[4, 'opasek s nářadím'], [7, 'čelovku a nárameníky'], [10, 'zlatou helmu a hvězdu']];
 const kvalitaVybavy = n => n >= 4 ? '_3' : n >= 2 ? '_2' : '';
@@ -4404,6 +4450,7 @@ function uStativu(t, p, st, cil) {
   const k = 1 - Math.exp(-snimek * (kol ? 4.5 : 7)), o = t.ob ||= { x: 0, y: 0, u: 0 }; o.x += (ox - o.x) * k; o.y += (oy - o.y) * k; const r = t.stin ||= {}; r.x = p.x + o.x; r.y = p.y + o.y; const pres = kol && Math.hypot(ox - o.x, oy - o.y) > 3 || obch && Math.hypot(ox - o.x, oy - o.y) > .6; r.jde = p.jde || pres; if (pres) r.faze2 = (r.faze2 || 0) + snimek * (obch ? 5 : 9); r.faze = pres ? r.faze2 : p.faze; r.veze = p.veze; r.kam = kol && (kol[2] || ((t.stav === 'stavi' || t.stav === 'bali') && st)) || null; const nese = t.m !== 'niv' && cestaPristroje(t) > 0 && cestaPristroje(t) < 1; r.bokem = pres && !nese && !(kol && kol[2]) ? st : null; return r; // stativ se obchází úkrokem, čelem k němu
 }
 /** Stavba silnice: stroje, totálky s paprsky, nový asfalt a lidé kolem. */
+const VYS_PEVNY = 26.6 * posta;
 function kresliFinis(t, v) {
   const tr = t.usek?.tr, kruh = tr?.kruh, vys = tr ? tr.vys : cestaV, HS = x => vys(x) + 1, kus = (x, b = 0) => { const p = t.na(x, b); return T(p.x, HS(x), p.y); }, je = t.je, g = t.g, pri = t.stav === 'priprava', kt = krokTed(t), jede = t.stav === 'poklada' && !t.stoji;
   for (const q of t.pasy) for (let vys = q.tr ? q.tr.vys : cestaV, HS = x => vys(x) + 1, x = q.x0, i = 0; x < q.x1; x += 10, i++) { // nový asfalt, čím starší, tím světlejší
@@ -4414,13 +4461,13 @@ function kresliFinis(t, v) {
   for (let x = tr ? x0 : x0 - 40; x <= (kruh ? x1 - 14 : tr ? x1 : x1 + 45); x += 28) for (const b of kruh ? [18] : [-19, 18]) { const p = t.na(x, b); D('kuzelD', kr(T(p.x, zem(p.x, p.y) + .4, p.y), Sc(je))); }
   for (const [x, o] of kruh ? [] : tr ? [[x1 + 34, -1]] : [[x0 - 52, 1], [x1 + 58, -1]]) { const m = kr(kus(x), RY(t.na(x).u), Sc(je)); for (const q of [-9, 9]) D('kostka', kr(m, T(q, 0, 0), Sc(1.2, 13, 1.2)), '#ffffff'); for (let i = 0; i < 6; i++) D('kostka', kr(m, T(-10 + i * 4, 9, 0), Sc(4, 3.4, 1)), i % 2 ? '#ffffff' : '#ff3f4f', .15); }
   // finišer s lištou, obsluhou a stožáry
-  const spust = pri ? 7 * (1 - hladce(hotovoZ(t, 4), 0, .5)) : 0, kmit = jede ? Math.sin(casHry * 30) * .12 : 0; D('finiser', kr(M, T(0, kmit, 0))); const Lm = kr(M, T(0, 1 + spust, -19)); D('lista', Lm);
+  const spust = pri ? 7 * (1 - hladce(hotovoZ(t, 5), 0, .5)) : 0, kmit = jede ? Math.sin(casHry * 30) * .12 : 0; D('finiser', kr(M, T(0, kmit, 0))); const Lm = kr(M, T(0, 1 + spust, -19)); D('lista', Lm);
   figurka((d, q, b, z) => D(d, kr(M, T(-3, 17.6, -5), Sc(.86), q), b, z), 0, 0, 0, ZL, '#ffffff', null, v, true);
   // dva dělníci na lávce lišty, každý u svého panelu; při přípravě čekají na druhé straně stroje
   t.lav = pri ? 0 : Math.min(1, (t.lav ?? 1) + snimek / 1.4); const la = hladce(t.lav, 0, 1);
   for (const q of [-1, 1]) { const A = Sc(.95), K = (d, m, b, z) => D(d, kr(M, T(mix(15.6, q * 8.3, la), 3.5 * la, mix(q > 0 ? 8 : 20, -27, la)), RY((1 - la) * -1.6), A, m), b, z), kouka = jede ? Math.max(0, Math.sin(casHry * .5 + q * 1.4)) : 0, o = figurka(K, 0, 0, q * .5 * kouka, ZL, q < 0 ? '#ffd043' : '#ffffff', null, v, q > 0, true), b = q > 0 ? v.o.druha || ZL : v.o.vesta || ZL; // ruce na ovládání, chvílemi pohled přes kraj lišty
     for (const e of [-1, 1]) K('ruka', kr(o, T(e * 6, 17.4, 0), RZ(-e * .2), RX(-.2 - 1.05 * la - .12 * Math.sin(casHry * 2.2 + e + q))), b); }
-  const roste = pri ? hladce(hotovoZ(t, 3), 0, .55) : 1, hr = [-1, 1].map(i => { const h = 52 * roste, a = kr(Lm, T(i * 10.6, 5, 0)); if (h > 1) { D('sloup', kr(a, Sc(.9, h, .9)), '#ffd043'); D('sloup', kr(a, T(0, h, 0), Sc(2.5, 1, 2.5)), '#323a63'); D('castice', kr(a, T(0, h + 3.4, 0), Sc(2.9)), '#8be0ff', .45); D('sloup', kr(a, T(0, h + 6, 0), Sc(2.5, 1.4, 2.5)), STRANA_B[i]); } return bodM(a, 0, h + 3.4, 0); });
+  const roste = pri ? hladce(hotovoZ(t, 4), 0, .55) : 1, hr = [-1, 1].map(i => { const h = 52 * roste, a = kr(Lm, T(i * 10.6, 5, 0)); if (h > 1) { D('sloup', kr(a, Sc(.9, h, .9)), '#ffd043'); D('sloup', kr(a, T(0, h, 0), Sc(2.5, 1, 2.5)), '#323a63'); D('castice', kr(a, T(0, h + 3.4, 0), Sc(2.9)), '#8be0ff', .45); D('sloup', kr(a, T(0, h + 6, 0), Sc(2.5, 1.4, 2.5)), STRANA_B[i]); } return bodM(a, 0, h + 3.4, 0); });
   // 3D box: na liště, zvenku na levém zábradlí; kabely vedou k panelům, stožárům a do stroje, rádiem mluví s totálkami
   const bx = pri ? hladce(hotovoZ(t, 0), 0, .4) : 1, kab = pri ? hladce(hotovoZ(t, 0), .4, 1) : 1, Bm = kr(Lm, T(14.6, 8.4 + 5 * (1 - bx), -7), RY(-.6), Sc(1.2 * Math.max(.01, bx))), ant = bodM(Bm, 2.2, 20, 1);
   if (bx > .02) { D('box3d', Bm); for (const y of [9.6, 13.4]) D('kostka', kr(Lm, T(12.6, y, -7), Sc(2.6, .9, 1.4 * bx)), '#8b97bd'); D('castice', kr(Bm, T(-2.2, 6.8, -2.6), Sc(.6)), jede && Math.sin(casHry * 9) > 0 ? '#7dffb0' : '#2fc277', .8);
@@ -4429,20 +4476,23 @@ function kresliFinis(t, v) {
       tah([uzel, bodM(Lm, 10, 9, 1), bodM(M, 9.6, 15.6, -13)], '#c2410c', .6); } }
   if (pri && t.ki < 3) for (let i = 0; i < 4; i++) D('kostka', kr(M, T(8.3, (3 + spust) * (i + .5) / 4.5 - .8, -43 + i * 3), Sc(8, .9, 2.8)), i % 2 ? '#ffd043' : '#e0a81e'); // schůdky na lištu
   // náklaďák couvá k násypce, vysype a odjede; pak přijede další
-  if (!pri || t.ki > 3) { const c = (casHry * (t === uci ? 1 : TEMPO) / 17) % 1, dos = kruh ? 66 : tr ? Math.max(30, Math.min(190, x1 + 40 - t.sx)) : 190, od = (130 * (1 - hladce(c, 0, .24)) + 150 * hladce(c, .84, 1)), zv = hladce(c, .26, .42) * (1 - hladce(c, .76, .84)), x = t.sx + 50 + od, vid = Math.min(1, (dos - od) / (tr ? 24 : 50)) * je; if ((tr || x < oblast.cx1 - 20) && vid > .05) { const p = t.na(x), n = kr(T(p.x, HS(x), p.y), RY(p.u), Sc(posta * .92 * vid)); D('sklapec', n); D('korba', kr(n, T(0, 8.4, -22), RX(-.62 * zv))); if (zv > .5 && jede) for (let i = 0; i < 5; i++) { const f = (casHry * 1.6 + i / 5) % 1; D('castice', kr(n, T(Math.sin(i * 9) * 6, 9 - f * 4, -23 - f * 4), Sc(1.6)), '#262834'); } } }
+  if (!pri || t.ki > 4) { const c = (casHry * (t === uci ? 1 : TEMPO) / 17) % 1, dos = kruh ? 66 : tr ? Math.max(30, Math.min(190, x1 + 40 - t.sx)) : 190, od = (130 * (1 - hladce(c, 0, .24)) + 150 * hladce(c, .84, 1)), zv = hladce(c, .26, .42) * (1 - hladce(c, .76, .84)), x = t.sx + 50 + od, vid = Math.min(1, (dos - od) / (tr ? 24 : 50)) * je; if ((tr || x < oblast.cx1 - 20) && vid > .05) { const p = t.na(x), n = kr(T(p.x, HS(x), p.y), RY(p.u), Sc(posta * .92 * vid)); D('sklapec', n); D('korba', kr(n, T(0, 8.4, -22), RX(-.62 * zv))); if (zv > .5 && jede) for (let i = 0; i < 5; i++) { const f = (casHry * 1.6 + i / 5) % 1; D('castice', kr(n, T(Math.sin(i * 9) * 6, 9 - f * 4, -23 - f * 4), Sc(1.6)), '#262834'); } } }
   // válec popojíždí po vrstvě, ještě horké
   if (t.pas && !t.pas.hotovo && t.pas.x1 - t.pas.x0 > 92) { const L = t.pas.x1 - t.pas.x0, kon = t.stav === 'konec', a = casHry * (t === uci ? .5 : .32), x = kon ? t.pas.x1 - 46 - 34 * (1 - Math.cos(a)) * .9 : t.pas.x1 - 66 - Math.min(24, (L - 92) * .5) * (1 + Math.sin(a)), p = t.na(x, Math.sin(a * .37) * 3), n = kr(T(p.x, HS(x), p.y), RY(p.u), Sc(posta * .92 * hladce(L, 92, 112))); D('valecStroj', n); figurka((d, q, b, z) => D(d, kr(n, T(0, 17.4, -3), Sc(.86), q), b, z), 0, 0, 0, ZL, '#ff8a3d', null, v, true); }
   if (jede && S.nastaveni.efekty) for (let i = 0; i < 9; i++) { const f = (casHry * .35 + i / 9) % 1, p = t.na(t.sx - 24 - f * 16, Math.sin(i * 7) * 10); D('castice', kr(T(p.x, HS(t.sx) + 2 + f * 22, p.y), Sc((2 + 4 * f) * (1 - f))), '#ffffff', .4); } // pára nad horkou směsí
   // totálky: levá vede levý hranol, pravá pravý; naměřenou výšku posílají rádiem do boxu
+  for (const p of t.pevne) { const h = zem(p.x, p.y), k = je * posta; D('kostka', kr(T(p.x, h - 1, p.y), Sc(5 * k, 3.4 * k, 5 * k)), '#cfd3dc'); for (let i = 0; i < 3; i++) D('sloup', kr(T(p.x, h + (2.4 + i * 7) * k, p.y), Sc(1 * k, 7 * k, 1 * k)), i % 2 ? '#ffffff' : '#ff4b4b'); D('sloup', kr(T(p.x, h + 23.4 * k, p.y), Sc(3.4 * k, 6.4 * k, 3.4 * k)), '#ffb91f'); D('castice', kr(T(p.x, h + 26.6 * k, p.y), Sc(3.9 * k)), '#8be0ff', .4); } // pevné body s hranolem
   const l = t.stanice3, vede = t.vede; l.forEach((s, i) => {
-    const po = pri ? i < 3 ? omez(hotovoZ(t, 2) * 3 - i, 0, 1) : hladce(hotovoZ(t, 2), .05, .6) : s.st ?? 1; if (po <= .01) return; const c = s.kon ? [t.g.x, 0, t.g.y] : hr[s.b < 0 ? 1 : 0], cil = Math.atan2(c[2] - s.y, c[0] - s.x), br = STRANA_B[-s.b]; s.uhel = cil; const o = pristroj(s, 'totalka', po, Math.PI / 2 - cil, v.kv);
+    const po = pri ? i < 3 ? omez(hotovoZ(t, 2) * 3 - i, 0, 1) : hladce(hotovoZ(t, 2), .05, .6) : Math.min(1, s.st ?? 1); if (po <= .01) return; const c = s.kon ? [t.g.x, 0, t.g.y] : hr[s.b < 0 ? 1 : 0], br = STRANA_B[-s.b], or = t.orientace(s, i), T2 = t.terce(s), n = or < .5 ? 0 : 1, miri = or < 1 ? [T2[n].x, zem(T2[n].x, T2[n].y) + VYS_PEVNY, T2[n].y] : null, kam = miri || (roste < 1 ? null : c);
+    const cil = kam ? Math.atan2(kam[2] - s.y, kam[0] - s.x) : s.uhel || 0, dU = Math.atan2(Math.sin(cil - (s.uT ?? cil)), Math.cos(cil - (s.uT ?? cil))); s.uT = (s.uT ?? cil) + dU * (1 - Math.exp(-snimek * 3.4)); s.uhel = cil; const o = pristroj(s, 'totalka', po, Math.PI / 2 - s.uT, v.kv); // motory otáčejí přístroj plynule
+    if (miri && or > 0 && po >= 1) { const f = or % .5 * 2; if (Math.abs(dU) < .12 && f > .25) { G.paprsky.push([o, miri, 1, '#ffb52e']); if (f > .6) D('castice', kr(T(...miri), Sc(3.2 + 1.6 * Math.sin(f * 20))), '#7dffb0', .9); } }
     if (!vede.includes(s) || po < 1 || roste < 1) return; G.paprsky.push([o, c, 1, br]); if (t === uci && !t.stoji) for (let j = 0; j < 3; j++) { const f = (casHry * .45 + j / 3) % 1; D('castice', kr(T(mix(o[0], ant[0], f), mix(o[1] + 6, ant[1], f) + 16 * Math.sin(f * Math.PI), mix(o[2], ant[2], f)), Sc(1.1)), br, .9); } });
   // lidé
-  const mer = t.kk === 'kontrola' || t.stav === 'konec' && t.kk, i = pri ? t.ki : -1, st = l[Math.min(2, t.kp * 3 | 0)], uS = pri && i === 2 && st, naL = bodM(Lm, -11.6, 9 + 16 * Math.abs(Math.sin(casHry * 1.5)), -1.4);
+  const mer = t.kk === 'kontrola' || t.stav === 'konec' && t.kk, i = pri ? t.ki : -1, st = l[Math.min(2, t.kp * 3 | 0)], uS = pri && (i === 2 ? st : i === 3 ? t.terce(st)[0] : null), naL = bodM(Lm, -11.6, 9 + 16 * Math.abs(Math.sin(casHry * 1.5)), -1.4);
   const vz = (t.sx - g.x) / (posta * .92), nahore = pri && t.ki < 3 && vzd(g, t.na(g.x, -8.4)) < 7 ? hladce(vz, 44, 33) * (3 + spust) * posta * .92 : 0; // po schůdkách na lávku lišty
   sPatrem(nahore > .05 ? HS(t.sx) + nahore : null, () => osoba(g, { vesta: OR, v, helma: '#ff8a3d', nastroj: pri && t.kk ? null : 'vytycka', predek: !!mer, kotva: mer && t.kk === 'kontrola' ? t.meri : null, nakl: mer && t === uci ? kyvani(t) : 0, tuka: mer && t === uci && (t.ki === 1 || t.kp > .6), kam: uS || (pri ? i < 2 ? { x: bodM(Bm, 0, 0, 0)[0], y: bodM(Bm, 0, 0, 0)[2] } : t.na(t.sx - 18) : t.stav === 'poklada' ? t.na(t.sx) : null), poza: pri && t.kk ? kt?.poza : mer ? 'ruce' : null, list: pri && t.kk && i === 1 ? '#ffffff' : null,
-    drzi: !g.jde && i === 0 && t.kk ? [bodM(Bm, -3.2, 3.4, -2.4), bodM(Bm, -2.4, 6 + Math.sin(casHry * 3), -2.6)] : !g.jde && i === 3 ? [naL, bodM(Lm, -9.6, 14 + 10 * Math.abs(Math.sin(casHry * 1.5)), -1.4)] : !g.jde && i === 4 ? [bodM(Lm, -2, 3, -11), bodM(Lm, -6, 3, -11)] : null }));
-  t.pomoc.forEach((q, i) => { const sta = q.krok === 'stavi' ? q.cil : pri && t.ki === 2 && t.kk && hotovoZ(t, 2) < .6 ? l[3 + i] : null; osoba(q.o, { vesta: ZL, v, druhy: true, helma: i ? '#ffd043' : '#ffffff', nastroj: q.krok === 'nese' || t.stav === 'jde' ? 'nese' : null, kam: sta || t.na(t.sx), poza: sta ? 'srouby' : null }); });
+    drzi: !g.jde && i === 0 && t.kk ? [bodM(Bm, -3.2, 3.4, -2.4), bodM(Bm, -2.4, 6 + Math.sin(casHry * 3), -2.6)] : !g.jde && i === 4 ? [naL, bodM(Lm, -9.6, 14 + 10 * Math.abs(Math.sin(casHry * 1.5)), -1.4)] : !g.jde && i === 5 ? [bodM(Lm, -2, 3, -11), bodM(Lm, -6, 3, -11)] : null }));
+  t.pomoc.forEach((q, i) => { const sta = q.krok === 'stavi' ? q.cil : pri && (t.ki === 2 || t.ki === 3) && t.kk && hotovoZ(t, 3) < .72 ? l[3 + i] : null; osoba(q.o, { vesta: ZL, v, druhy: true, helma: i ? '#ffd043' : '#ffffff', nastroj: q.krok === 'nese' || t.stav === 'jde' ? 'nese' : null, kam: sta || t.na(t.sx), poza: sta ? 'srouby' : null }); });
   if (mer && l.length) { const o = l.find(s => s.kon && s.st === undefined); if (o && t.kk === 'kontrola' && t.ki === 1) G.paprsky.push([[o.x, zem(o.x, o.y) + 30 * posta, o.y], [t.meri.x, zem(t.meri.x, t.meri.y) + 38 * posta, t.meri.y], 1, '#ffb52e']); }
 }
 /* ---- Velká stavba: krajina se propadne do jámy, dům roste patro po patře ---- */
@@ -6024,7 +6074,7 @@ function casti(o, kde, seznam) {
 }
 /** Vysvětlivka, která se rozbalí až na požádání. */
 function vic(o, klic, nadpis, html) { const d = prvek(o, 'details', 'vic', `<summary>${nadpis}</summary>`); if (html) prvek(d, 'div', '', html); d.open = UI.rozbaleno.has(klic); d.ontoggle = () => UI.rozbaleno[d.open ? 'add' : 'delete'](klic); return d; }
-const dalsiMilnik = m => (Math.floor(uroven(m) / MILNIK) + 1) * MILNIK, sipka = '<svg class="sip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const pribude = (m, n) => narok(m, uroven(m) + n) > Math.max(S.tymy[m], narok(m, uroven(m))), dalsiMilnik = m => (Math.floor(uroven(m) / MILNIK) + 1) * MILNIK, sipka = '<svg class="sip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function otevriMetodu(m, cast) { UI.posun = UI.detail ? UI.posun : $('obchod').scrollTop; UI.metoda = m; UI.ceta = null; UI.detail = true; if (cast) UI.cast.metoda = cast; prepni('tymy', true); }
 function zpetNaPrehled() { UI.detail = false; UI.ceta = sledovana = null; UI.obnov('vse'); $('obchod').scrollTop = UI.posun || 0; }
 
@@ -6043,8 +6093,8 @@ function listPrehled(o) {
     e.dataset.m = m; e.style.setProperty('--b', d.barva); b.onclick = () => otevriMetodu(m, cekajiciBody(m) ? 'lide' : 'vyl');
     if (!S.tymy[m]) { UI.prvky.push(() => text(i, procNe(m) || d.popis)); koupit(e, { cls: 'rk', co: 'Najmout', cena: () => cenaTymu(m), duvod: () => procNe(m), klik: () => kupTym(m) }).dataset.co = 'najmi'; return; }
     const kolik = () => UI.naBonus ? Math.min(UR_MAX, dalsiMilnik(m)) - uroven(m) : 1;
-    UI.prvky.push(() => { const u = uroven(m), n = cekajiciBody(m); text(i, `Úroveň ${u}, ${S.tymy[m]} ${tvarPoctu(S.tymy[m], 'četa', 'čety', 'čet')}`); z.hidden = !n; text(z, String(n)); dil.forEach((q, j) => q.classList.toggle('ma', u >= UR_MAX || j < u % MILNIK)); });
-    if (uroven(m) >= UR_MAX) prvek(e, 'span', 'plno', 'Nejvyšší'); else koupit(e, { cls: 'rk', coFn: () => `Úroveň ${uroven(m) + kolik()}`, cena: () => cenaUrovni(m, kolik()), klik: () => kupUroven(m, kolik()), drz: true, zamek: () => uroven(m) >= UR_MAX }).dataset.co = 'uroven';
+    UI.prvky.push(() => { const u = uroven(m), n = cekajiciBody(m); text(i, `Úroveň ${u}, ${S.tymy[m]} ${tvarPoctu(S.tymy[m], 'četa', 'čety', 'čet')}${cekaCet(m) ? ', další čeká na místo' : ''}`); dil[MILNIK - 1].classList.toggle('ceta', u < UR_MAX && novaNa(m, dalsiMilnik(m))); z.hidden = !n; text(z, String(n)); dil.forEach((q, j) => q.classList.toggle('ma', u >= UR_MAX || j < u % MILNIK)); });
+    if (uroven(m) >= UR_MAX) prvek(e, 'span', 'plno', 'Nejvyšší'); else koupit(e, { cls: 'rk', coFn: () => pribude(m, kolik()) ? '+ nová četa' : `Úroveň ${uroven(m) + kolik()}`, cena: () => cenaUrovni(m, kolik()), klik: () => kupUroven(m, kolik()), drz: true, zamek: () => uroven(m) >= UR_MAX }).dataset.co = 'uroven';
   };
   for (const m of mam) radek(w, m);
   if (nove.length) {
@@ -6068,12 +6118,12 @@ function listMetoda(o, m) {
   const v = VYBAVENI.filter(x => x.potreba === m), kde = casti(o, 'metoda', [['vyl', 'Vylepšení'], ['lide', d.lide, () => cekajiciBody(m)], ['tech', 'Technika', () => v.some(x => !ma(x.id) && S.penize >= cenaVybaveni(x)), true]]), w = prvek(o, 'div', 'obsah');
   if (kde === 'vyl') { // cesta k dalšímu bonusu a dvě tlačítka
     const c = prvek(w, 'div', 'cesta', '<span class="dilky">' + '<i></i>'.repeat(MILNIK) + '</span><p></p>'), dilky = c.querySelectorAll('i'), cp = c.querySelector('p');
-    UI.prvky.push(() => { const u = uroven(m), max = u >= UR_MAX; dilky.forEach((e, i) => e.classList.toggle('ma', max || i < u % MILNIK)); if (cp.dataset.u !== String(u)) { cp.dataset.u = u; cp.innerHTML = max ? 'Nejvyšší úroveň' : `Bonus na úrovni ${dalsiMilnik(m)}: <b>${popisMilniku(m, dalsiMilnik(m))}</b>`; } });
+    UI.prvky.push(() => { const u = uroven(m), max = u >= UR_MAX; dilky.forEach((e, i) => e.classList.toggle('ma', max || i < u % MILNIK)); dilky[MILNIK - 1].classList.toggle('ceta', !max && novaNa(m, dalsiMilnik(m))); if (cp.dataset.u !== String(u)) { cp.dataset.u = u; cp.innerHTML = max ? 'Nejvyšší úroveň' : `Bonus na úrovni ${dalsiMilnik(m)}: <b>${popisMilniku(m, dalsiMilnik(m))}</b>`; } });
     const kam = () => { let n = dalsiMilnik(m); while (n + MILNIK <= UR_MAX && cenaUrovni(m, n + MILNIK - uroven(m)) <= S.penize * .5) n += MILNIK; return n; }; // další bonusy naráz, dokud stojí nejvýš polovinu peněz
     if (uroven(m) < UR_MAX) {
       const dv = prvek(w, 'div', 'dvojice'), zamek = () => uroven(m) >= UR_MAX;
-      koupit(dv, { cls: 'hlavni', coFn: () => `Úroveň ${uroven(m) + 1}`, cena: () => cenaUrovni(m, 1), klik: () => kupUroven(m, 1), drz: true, zamek }).dataset.co = 'uroven';
-      koupit(dv, { cls: 'vedle', coFn: () => `Až na ${kam()}`, cena: () => cenaUrovni(m, kam() - uroven(m)), klik: () => kupUroven(m, kam() - uroven(m)), zamek });
+      koupit(dv, { cls: 'hlavni', coFn: () => `Úroveň ${uroven(m) + 1}${pribude(m, 1) ? ' + četa' : ''}`, cena: () => cenaUrovni(m, 1), klik: () => kupUroven(m, 1), drz: true, zamek }).dataset.co = 'uroven';
+      koupit(dv, { cls: 'vedle', coFn: () => `Až na ${kam()}${pribude(m, kam() - uroven(m)) ? ' + četa' : ''}`, cena: () => cenaUrovni(m, kam() - uroven(m)), klik: () => kupUroven(m, kam() - uroven(m)), zamek });
       prvek(w, 'p', 'drobne', 'Každá úroveň zvedne cenu bodu o 12 %. Podržením kupuješ rychleji.');
     }
     prvek(w, 'h3', '', 'Vydělej víc'); const a = prvek(w, 'div', 'akce'); tlacitkoCviceni(a, m); tlacitkoPorady(a, m); if (KVIZ[m]) tlacitkoKvizu(a, m);
@@ -6083,8 +6133,8 @@ function listMetoda(o, m) {
       const b = prvek(w, 'button', 'clovek', `<img src="${portret(m, q.c)}" alt=""><span><b>${jmenoCety(m, q.i)}</b><i></i><span class="pruh"><i></i></span></span><em class="n" hidden></em>${sipka}`), im = b.querySelector('img'), u = b.querySelector('i'), p = b.querySelector('.pruh i'), z = b.querySelector('em'); b.style.setProperty('--b', jeHrdina(q.c) ? S.hrdina.barva : d.barva); b.onclick = () => ukazCetu(q, true);
       UI.prvky.push(() => { const max = q.c.ur >= maxUr(q.c), n = volneBody(q.c) + (q.c.ur >= SPEC_OD && !q.c.sp ? 1 : 0); zmenObrazek(im, portret(m, q.c)); p.style.width = (max ? 100 : q.c.xp / xpNaUroven(q.c.ur) * 100) + '%'; text(u, (max && !jeHrdina(q.c) ? 'Mistři' : `Úroveň ${q.c.ur}`) + (jeHrdina(q.c) ? ', ' + titul(q.c).toLowerCase() : q.c.sp ? ', ' + SPEC[m][q.c.sp - 1][0].toLowerCase() : '')); z.hidden = !n; text(z, String(n)); });
     }
-    if (S.tymy[m] < d.max) koupit(w, { cls: 'hlavni prib', co: 'Přibrat', cena: () => cenaTymu(m), duvod: () => procNe(m), klik: () => kupTym(m) }).dataset.co = 'najmi';
-    prvek(w, 'p', 'drobne', S.tymy[m] < d.max ? `Můžeš jich mít až ${d.max}.` : 'Víc už se jich na mapu nevejde.');
+    const p = prvek(w, 'p', 'dalsiC'); UI.prvky.push(() => { const n = S.tymy[m], l = CETA_NA.find((l, i) => i + 1 >= n && i < d.max - 1 && uroven(m) < l), h = cekaCet(m) ? procNe(m) ? `Další četa je připravená. ${procNe(m)}.` : 'Další četa je připravená a přidá se, až na mapě přibude místo.' : l ? `Další četa se přidá na úrovni <b>${l}</b>. Teď má obor úroveň ${uroven(m)}.` : 'Víc čet už obor mít nemůže.'; if (p.dataset.h !== h) { p.dataset.h = h; p.innerHTML = h; } });
+    if (S.tymy[m] < d.max && uroven(m) < UR_MAX) koupit(w, { cls: 'hlavni', coFn: () => `Úroveň ${uroven(m) + 1}${pribude(m, 1) ? ' + četa' : ''}`, cena: () => cenaUrovni(m, 1), klik: () => kupUroven(m, 1), drz: true, zamek: () => uroven(m) >= UR_MAX }).dataset.co = 'uroven';
   } else { radaPristroju(w, m); if (v.length) { prvek(w, 'h3', '', 'Příslušenství'); v.forEach(x => kartaVybaveni(w, x)); } }
 }
 /** Přístroj metody: co četa používá, co může padnout z bedny a co přijde potom. */
@@ -6729,7 +6779,7 @@ const ROZHODNUTI = {
   'Kontrola na bodech': ['Mračno leží 6 cm od známého bodu u cesty. Co s tím?', 'Dráhu auta podle bodů narovnám', 'Posunu známý bod k mračnu', 'Nechám to být, mračno má miliony bodů', 'Poloha auta mezi domy ujíždí. Známé body ji vrátí na místo.'],
 };
 /** Jak se který úkon ovládá: podle názvu, jinak podle obrázku, jinak tažením. */
-const UKONY = { 'Krabicová libela': 'nohy', 'Postavení a libela': 'nohy', 'Přesná horizontace': 'srouby', 'Zacílení na lať vzad': 'cil', 'Čtení vzad': 'lat', 'Čtení vpřed': 'lat', 'Úhly a délka': 'klid', 'Zašlápnutí nohou': 'buch', 'Hutnění': 'tah', 'Výtyčka na asfalt': 'libela', 'Zaměření štítků': 'cil', 'Body na ostění': 'cil', 'Volné stanovisko': 'srouby', krabicova: 'libela', hranol: 'cil', metr: 'metr', druzice: 'cekej', korekce: 'cekej', zamek: 'cekej' };
+const UKONY = { 'Krabicová libela': 'nohy', 'Postavení a libela': 'nohy', 'Přesná horizontace': 'srouby', 'Zacílení na lať vzad': 'cil', 'Čtení vzad': 'lat', 'Čtení vpřed': 'lat', 'Úhly a délka': 'klid', 'Zašlápnutí nohou': 'buch', 'Hutnění': 'tah', 'Výtyčka na asfalt': 'libela', 'Orientace totálek': 'cil', 'Zaměření štítků': 'cil', 'Body na ostění': 'cil', 'Volné stanovisko': 'srouby', krabicova: 'libela', hranol: 'cil', metr: 'metr', druzice: 'cekej', korekce: 'cekej', zamek: 'cekej' };
 const NAVOD = { nohy: 'Posouvej délku nohou, dokud bublina nesjede do kroužku.', srouby: 'Toč šrouby: táhni po nich prstem. Nejdřív dva dolní, pak horní.', cil: 'Táhni obrazem, až bude kříž na středu, a pak změř.', lat: 'Přečti lať na prostřední nitce.', klid: 'Přístroj teď měří. Ničeho se nedotýkej!', buch: 'Klepej na obrázek a zašlápni nohy do země.', libela: 'Táhni tyč proti náklonu a udrž bublinu v kroužku.', metr: 'Vytáhni metr od značky na zemi přesně do osy a pusť.', cekej: 'Sleduj stav. Potvrď, až bude řešení opravdu dobré.', tah: 'Táhni oranžovým jezdcem a proveď úkon.' };
 const cvLide = t => [t.geodet, t.figurant, t.druhy, t.g, t.pom, t.pom2, ...(t.lide || [])].filter(Boolean);
 function tlacitkoCviceni(w, m, t) {
@@ -7214,6 +7264,7 @@ function ukazKam(kam) {
   if (kam === 'bod') { const b = navodBod(); if (b) letNa(b.x, b.y, 560); }
   else if (kam === 'trig') letNa(MAPA.trig.x, MAPA.trig.y - 20, 620);
   else if (kam.startsWith('uroven:')) { UI.ceta = null; UI.metoda = kam.slice(7); prepni('tymy'); zvyrazni(`[data-m=${kam.slice(7)}] [data-co=uroven]`); }
+  else if (kam.startsWith('kup:') && kam.split(':').length < 3 && S.tymy[kam.split(':')[1]]) return ukazKam('uroven:' + kam.split(':')[1]);
   else if (kam.startsWith('kup:')) { const [, m, v] = kam.split(':'); UI.ceta = null; if (v || S.tymy[m]) { otevriMetodu(m, v ? 'tech' : 'lide'); zvyrazni(v ? `[data-v="${v}"] .koupit` : '[data-co=najmi]'); } else { UI.rozbaleno.add('dalsiM'); UI.metoda = m; prepni('tymy'); UI.obnov('vse'); zvyrazni(`[data-m=${m}] [data-co=najmi]`); } }
   else if (kam === 'cety') { const t = tymy.find(q => volneBody(q.c) || (q.c.ur >= SPEC_OD && !q.c.sp)) || [...tymy].sort((a, b) => b.c.ur - a.c.ur)[0]; UI.cast.ceta = 'dov'; ukazCetu(t); zvyrazni('.plus, .obory button, [data-co=skoleni]'); }
   else if (kam === 'vyb') { UI.cast.kancl = 'vyb'; prepni('kancl'); zvyrazni('.koupit.mam, .koupit'); }
@@ -7792,7 +7843,7 @@ function aktualizuj(dt) {
   casHry += dt; aktualizujZakazky(dt); mestoKrok(dt); oblast.r += (Math.min(RCELA, OBLASTI[oblast.st][1]) - oblast.r) * (1 - Math.exp(-dt * 1.1));
   if (urciOblast()) { const n = kapacita(), c = prehled(); if (!uvod) { UI.hlaska('Mapa se rozrostla!', n < 99 ? `Odkryl se další kus kraje. Uživí se tu až ${n} čet.` : 'Celé místo leží před tebou, čet může být, kolik chceš.', () => { sledovana = null; letNa(c.x, c.y, c.d); }); zvuk(1240); } UI.obnov(true); }
   uvolniMisto(dt); for (const t of tymy) if (cv && cv.t === t) cvUpdate(t, dt); else t.update(t === uci ? dt : dt * TEMPO);
-  aktualizujSmlouvy(dt); aktualizujPocasi(dt); vylepsujSamo(dt);
+  aktualizujSmlouvy(dt); aktualizujPocasi(dt); vylepsujSamo(dt); pridavejCety(dt);
   pocitejTrzby(dt); const a = 1 - Math.exp(-dt / 20); // klouzavý průměr s časovou konstantou 20 s
   prijem += (toceno.vse / dt - prijem) * a; S.prijemIdle += (toceno.idle / dt - S.prijemIdle) * a; toceno.vse = toceno.idle = 0;
 }
@@ -7834,7 +7885,7 @@ if (pokracuje) dopocitej((Date.now() - S.cas) / 1000);
 requestAnimationFrame(t => { minule = t; smycka(t); });
 
 // Přístup z konzole pro ladění a balancování, např. Topograf.stav.penize = 1e6
-window.Topograf = { zacniPrihodu, PRIHODY, vyresPrihodu, otevriMetodu, otevriMesto, mestoPostav, zvolHrdinu, PRISTROJE, otevriTechniku, otevriBednu, otevriBednuOkno, bednaKlep, otevriDl, dlStav, zacniDl, get bed() { return bed; }, otevriKancl, otevriStavbu, otevriSpis, SPISY, get velka() { return MAPA.velka; }, get cv() { return cv; }, kresliCvic, cvMista, ROZHODNUTI, zacniCvic, cvKlep, naObraz, otevriPoradu, PORADA, POSTUP, krokTed, obnovVyuku, set sledovana(t) { sledovana = t; }, get uci() { return uci; }, portret, skoleni, klepni: klepniNaBod, get stav() { return S; }, get tymy() { return tymy; }, get zakazky() { return zakazky; }, get prijem() { return prijem; }, kamera, aktualizuj, kresli, obrazky, naObraz, zem, MAPA, kupTym, kupUroven, kupVybaveni, cenaTymu, cenaUrovni, METODY, VYBAVENI, UI, prepni, ukazCetu, svet, hodnotaBodu, get trzby() { return trzby; }, vstupDoHry, odevzdejMapu, prepniSvet, vyzvedniUkol, aktualniUkol, rozdelBody, letNa, prijmiSmlouvu, uvarKavu, zmenPocasi, get pocasi() { return pocasi; }, get doba() { return doba; }, set hodiny(v) { hodiny = v; }, DEN, set doPrihody(v) { doPrihody = v; }, kupKancl, KANCL, cilSveta, cekajiciBody, get nabidka() { return nabidka; }, get smlouva() { return smlouva; } };
+window.Topograf = { CETA_NA, zacniPrihodu, PRIHODY, vyresPrihodu, otevriMetodu, otevriMesto, mestoPostav, zvolHrdinu, PRISTROJE, otevriTechniku, otevriBednu, otevriBednuOkno, bednaKlep, otevriDl, dlStav, zacniDl, get bed() { return bed; }, otevriKancl, otevriStavbu, otevriSpis, SPISY, get velka() { return MAPA.velka; }, get cv() { return cv; }, kresliCvic, cvMista, ROZHODNUTI, zacniCvic, cvKlep, naObraz, otevriPoradu, PORADA, POSTUP, krokTed, obnovVyuku, set sledovana(t) { sledovana = t; }, get uci() { return uci; }, portret, skoleni, klepni: klepniNaBod, get stav() { return S; }, get tymy() { return tymy; }, get zakazky() { return zakazky; }, get prijem() { return prijem; }, kamera, aktualizuj, kresli, obrazky, naObraz, zem, MAPA, kupTym, kupUroven, kupVybaveni, cenaTymu, cenaUrovni, METODY, VYBAVENI, UI, prepni, ukazCetu, svet, hodnotaBodu, get trzby() { return trzby; }, vstupDoHry, odevzdejMapu, prepniSvet, vyzvedniUkol, aktualniUkol, rozdelBody, letNa, prijmiSmlouvu, uvarKavu, zmenPocasi, get pocasi() { return pocasi; }, get doba() { return doba; }, set hodiny(v) { hodiny = v; }, DEN, set doPrihody(v) { doPrihody = v; }, kupKancl, KANCL, cilSveta, cekajiciBody, get nabidka() { return nabidka; }, get smlouva() { return smlouva; } };
 </script>
 </body>
 </html>
