@@ -15,7 +15,7 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Denní doba:** den, zlatá hodina, soumrak a svítání (`DEN` = délka v sekundách); jen vzhled, na měření vliv nemá. Kancelář na mapě roste podle nakoupeného vybavení (`kresliKancelar`).
 - **Vzhled čet:** obor mění oblečení (`OBLECENI`), úroveň přidává opasek, čelovku a zlatou helmu, dovednosti mění boty, přístroj a doplňky (`vzhled`, `ustroj`). Stejně vypadá i portrét v obchodě (`portret`).
 - **Méně klikání:** čety s oborem se učí samy, přepínač „Učí se samy“ to zapne všem; „Vylepšovat samo“ (od úrovně 10) kupuje levné úrovně metod.
-- **Počasí a příhody:** déšť, mlha, vítr nebo vedro některým metodám pomůžou a jiným uškodí (`POCASI`). Drobné příhody v terénu (`PRIHODY`) vyřeší klepnutí a četa pak chvíli pracuje dvakrát rychleji.
+- **Počasí a příhody:** déšť, mlha, vítr nebo vedro některým metodám pomůžou a jiným uškodí (`POCASI`). Drobné příhody v terénu (`PRIHODY`) vyřeší klepnutí a četa pak chvíli pracuje dvakrát rychleji. Co se u čety objeví (soused, zvíře, auto…), určuje `PRIHODA_V`, kreslí to `kresliPrihodu()`.
 - **Čety** sbírají zkušenosti, učí se dovednosti a od 5. úrovně mají obor. Jezdí s hráčem na všechna místa.
 - **Smlouvy na čas** a **káva** odměňují aktivní hru. Za dvojitou šibeniční je bedna, ve které může být lepší přístroj.
 - **Zakázka na dny:** samostatný svět s jednou četou, který běží podle skutečných hodin, i když je hra zavřená (`DLOUHE`, `dlPlan`, `dlStav`). Přes den se měří, večer zálohují data, v noci se spí. Každá zakázka má rekognoskaci, síť, měření, výpočet, chybu k odhalení a doměření. Platí bednami se stroji. Ostrov má vlastní terén, vodu a stíny a kreslí se stejně jako hlavní mapa (`dlKrajina`, `dlVyska`, `dlScena`). Hlavní mapa bez hráče nevydělává.
@@ -28,7 +28,7 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Zvláštní profese:** každá mapa má jednu četu, která jinde není (`MISTNI`, 15 map; budova, tunel, koleje a důl mají svou vlastní).
 - **Razítka** se utrácejí v Kanceláři v části Výhody.
 - Každé místo má vlastní terén, místní druh zakázky a pravidlo, které mění výhodnost metod.
-- **Dron s pilotem:** pilot dron donese, zkontroluje, pustí, sleduje ho z ovladače, po přistání ho sbalí a jde dál.
+- **Dron s pilotem:** pilot dron donese, zkontroluje, pustí, sleduje ho z ovladače, po přistání ho složí do kufru, posbírá terče a jde dál (`skladDronu`, `kufrDronu`).
 - **Učení pohledem:** každá metoda pracuje podle skutečných kroků z terénu. U sledované čety karta ukazuje, co se právě dělá, proč, co je vidět na přístroji a živá čísla ze souřadnic.
 - **Porada:** jednou na každé mapě jde každé metodě naklikat správný postup práce. Bez chyby vydělává na té mapě dvojnásob.
 
