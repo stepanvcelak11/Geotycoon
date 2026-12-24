@@ -5,6 +5,8 @@ Všechna videa mají 1080×1920. Hudba i zvuky vznikly pro hru, takže není pot
 - `coming-soon`: teď, než hra vyjde
 - `out-now`: až bude opravdu v Google Play
 
+Všechna videa jsou namluvená anglicky. Hlas je umělý, vytvořil ho model Kokoro (licence Apache 2.0, dovoluje i komerční použití). Když se Instagram při nahrávání zeptá na obsah vytvořený pomocí AI, odpověz podle pravdy.
+
 Obálky jsou ve složkách `covers`. Do profilu dej odkaz na hru na webu: https://stepanvcelak11.github.io/Geotycoon/
 
 **Jak začít:** dávej 2 až 3 akční videa týdně v pořadí níž. První hodinu odpovídej na komentáře. Po týdnu porovnej ve statistikách, kolik lidí dokoukalo a kolik video sdílelo, a z nejlepšího udělej další díl. Klidná videa se hodí mezi ně, hlavně pro geodety.
@@ -58,7 +60,7 @@ Coming soon to Google Play. Play it in your browser now, link in bio.
 
 #roadconstruction #paving #machinecontrol #surveying #indiegame
 
-# Příběh na pokračování (35 až 41 sekund)
+# Příběh na pokračování (37 až 47 sekund)
 
 Tři díly na sebe navazují a každý končí otázkou, co bude dál. Dávej je po sobě ve dnech, třeba úterý, čtvrtek, sobota. Do komentáře pod díl napiš, kdy vyjde další, a na profilu si díly připni nahoru. Když se příběh chytí, další kapitola je Egypt.
 

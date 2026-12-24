@@ -7,18 +7,18 @@ Pracuj shora dolů a každý krok ověř. Komunikuj česky. Texty jsou v `texty-
 AI se u těchto kroků zastaví a počká:
 
 1. přihlášení k účtu Google a dvoufázové ověření,
-2. registrace vývojáře, souhlas s podmínkami a platba 25 USD,
-3. ověření totožnosti dokladem, telefonu kódem a skutečného zařízení s Androidem,
-4. pozvání aspoň 12 testerů a jejich souhlas,
+2. ověření totožnosti, telefonu nebo zařízení s Androidem, pokud ho Play Console ještě chce (registrace a platba 25 USD už jsou hotové, účet existuje),
+3. schválení podmínek a prohlášení v Play Console,
+4. pozvání aspoň 12 testerů a jejich souhlas, pokud se na účet vztahuje povinný test (viz krok 6),
 5. poslední potvrzení při odeslání do ostrého vydání.
 
-**Bezpečnost:** soubory `android/topograf.jks` a `android/klic.properties` nikam nenahrávej, nevypisuj do chatu ani neukládej do gitu. Repozitář je veřejný. Účet zakládej jako osobní (Personal), pokud majitel neřekne jinak.
+**Bezpečnost:** soubory `android/topograf.jks` a `android/klic.properties` nikam nenahrávej, nevypisuj do chatu ani neukládej do gitu. Repozitář je veřejný.
 
 ## 1. Příprava počítače
 
 1. Nainstaluj Git, Android Studio (přinese i Android SDK) a JDK 17 nebo novější.
 2. V Android Studiu otevři **SDK Manager** a nainstaluj **Android SDK Platform 36**.
-3. Stáhni projekt:
+3. Projekt je ve složce `projekt` vedle tohoto balíčku. Když ji nemáš, stáhni ho:
    ```
    git clone -b claude/eloquent-cori-i63mmp https://github.com/stepanvcelak11/Geotycoon.git
    ```
@@ -61,7 +61,7 @@ Když něco nesedí, popiš to majiteli a do obchodu to zatím nenahrávej.
 
 ## 5. Účet a aplikace v Play Console
 
-1. Majitel založí účet na <https://play.google.com/console/signup> (viz „Co musí udělat člověk“).
+1. Účet vývojáře už existuje. Majitel se přihlásí na <https://play.google.com/console> a na úvodní stránce vyřídí případné výzvy k ověření.
 2. **Create app**: název `Topograf: Surveying Idle Game`, jazyk English (United States), Game, Free.
 3. **App content**: vyplň podle `formulare.md`.
 4. **Store listing** (en-US): texty z `texty-en.md` a obrázky:
@@ -77,7 +77,7 @@ Když něco nesedí, popiš to majiteli a do obchodu to zatím nenahrávej.
 
 1. **Internal testing**: nahraj `app-release.aab`, přidej majitele jako testera a vyzkoušej instalaci z obchodu. Play App Signing nech zapnuté.
 2. **Closed testing**: vytvoř verzi ze stejného souboru, země podle majitele, a přidej seznam testerů. Pošli jim odkaz pro přihlášení.
-3. U nového osobního účtu musí být **aspoň 12 testerů přihlášených 14 dní v kuse**. Přizvi jich radši 15 až 20 a popros je, ať hru opravdu hrají. Zapisuj, co napsali a co se podle toho opravilo, Google se na to ptá.
+3. **Zjisti, jestli je test povinný.** Na stránce **Production** to Play Console napíše. Týká se osobních účtů založených po 13. listopadu 2023, u starších osobních a u firemních účtů pokračuj rovnou krokem 7. Když povinný je, musí být **aspoň 12 testerů přihlášených 14 dní v kuse**. Přizvi jich radši 15 až 20 a popros je, ať hru opravdu hrají. Zapisuj, co napsali a co se podle toho opravilo, Google se na to ptá.
 4. Po 14 dnech **Apply for production** a odpověz podle skutečného průběhu testu.
 
 Poznámky k verzi (en-US):
