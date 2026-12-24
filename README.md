@@ -35,6 +35,20 @@ Po dědovi zbyl hráči starý atlas s patnácti bílými místy, od vesnice př
 - **Učení pohledem:** každá metoda pracuje podle skutečných kroků z terénu. U sledované čety karta ukazuje, co se právě dělá, proč, co je vidět na přístroji a živá čísla ze souřadnic.
 - **Porada:** jednou na každé mapě jde každé metodě naklikat správný postup práce. Bez chyby vydělává na té mapě dvojnásob.
 
+## Jazyky
+
+Hra je **anglicky**, čeština je druhý jazyk (Nastavení → Language / Jazyk). Uložená hra je společná.
+
+- `cs.html` je **zdroj**. Všechny úpravy patří sem.
+- `index.html` je anglická verze a **vyrábí se**: `node preklad/sestav.js`. Ručně ji neupravuj, změny by se ztratily.
+- `preklad/en.json` je slovník „český text“ → „anglický text“. Když přibude nový text, skript vypíše „bez překladu“ a nic nezapíše, dokud překlad nedoplníš.
+- `preklad/upravy-en.js` řeší místa, kde nestačí slovník: měna, desetinná tečka, množná čísla.
+- Skript potřebuje Node.js a balíček `acorn` (`npm i -g acorn`).
+
+## Google Play
+
+Složka `android/` je obal pro Android, `google-play/` má texty, obrázky a návod krok za krokem. Zásady ochrany soukromí jsou v `soukromi.html`.
+
 ## Spuštění na počítači
 
 Service Worker funguje jen přes `https://` nebo `http://localhost`, proto hru spusť přes lokální server:
@@ -65,7 +79,12 @@ Každá další změna nahraná do větve se na odkazu projeví sama.
 
 | Soubor | Účel |
 | --- | --- |
-| `index.html` | celá hra (vzhled, logika, vykreslování) |
+| `cs.html` | celá hra česky, zdroj pro všechny úpravy |
+| `index.html` | anglická verze, vyrábí ji `preklad/sestav.js` |
+| `preklad/` | slovník a skript pro angličtinu |
+| `android/` | aplikace pro Google Play |
+| `google-play/` | podklady a návod pro obchod |
+| `soukromi.html` | zásady ochrany soukromí |
 | `manifest.json` | název, barvy a ikony aplikace |
 | `sw.js` | offline režim; při vydání nové verze zvyš `VERZE` |
 | `icons/` | ikony |

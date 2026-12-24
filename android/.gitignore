@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+# Podpisový klíč a heslo NIKDY nepatří do repozitáře
+*.jks
+*.keystore
+klic.properties

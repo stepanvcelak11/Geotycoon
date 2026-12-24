@@ -1,0 +1,75 @@
+plugins { id 'com.android.application' }
+
+// Podpisový klíč: soubor android/klic.properties vytvoří vytvor-klic. Do repozitáře nepatří.
+def klic = new Properties()
+def klicSoubor = rootProject.file('klic.properties')
+if (klicSoubor.exists()) klicSoubor.withInputStream { klic.load(it) }
+
+android {
+    namespace 'cz.topograf.hra'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'cz.topograf.hra'   // po prvním nahrání do Google Play se už nikdy nesmí změnit
+        minSdk 26
+        targetSdk 36
+        versionCode 1                     // každé další nahrání musí mít vyšší číslo
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (klicSoubor.exists()) release {
+            storeFile rootProject.file(klic['storeFile'])
+            storePassword klic['storePassword']
+            keyAlias klic['keyAlias']
+            keyPassword klic['keyPassword']
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (klicSoubor.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.14.0' }
+
+/* Hra se bere přímo z kořene repozitáře. Pro obchod se jen vymění názvy skutečných
+   přístrojů za smyšlené (nazvy-en a nazvy-cs.properties), ať v aplikaci nejsou cizí ochranné známky. */
+abstract class PripravHru extends DefaultTask {
+    @InputFiles abstract ConfigurableFileCollection getHra()   // index.html (anglicky) a cs.html (česky)
+    @InputFiles abstract ConfigurableFileCollection getNazvy() // nazvy-en.properties a nazvy-cs.properties
+    @InputDirectory abstract DirectoryProperty getPisma()
+    @InputDirectory abstract DirectoryProperty getIkony()
+    @OutputDirectory abstract DirectoryProperty getVystup()
+
+    @TaskAction void priprav() {
+        def cil = vystup.get().asFile
+        cil.deleteDir(); cil.mkdirs()
+        [['index.html', 'nazvy-en.properties'], ['cs.html', 'nazvy-cs.properties']].each { stranka, seznam ->
+            String s = hra.files.find { it.name == stranka }.getText('UTF-8')
+            nazvy.files.find { it.name == seznam }.eachLine('UTF-8') { radek ->
+                if (!radek.trim() || radek.startsWith('#')) return
+                def (co, cim) = radek.split(' => ', 2)
+                if (!s.contains(co)) throw new GradleException("$seznam: na stránce $stranka už není text: $co")
+                s = s.replace(co, cim)
+            }
+            def zbylo = (s =~ /(?:Leica|Trimble|Sokkia|\bDJI\b|RIEGL|Zenmuse|Phantom|Mavic|Matrice|Emlid|GSSI|Kongsberg|NORBIT|Teledyne|Amberg|GYROMAT|DISTO|ScanStation|FlexLine|iCON|MCP80|Pegasus)/).collect { it }.unique()
+            if (zbylo) throw new GradleException("Na stránce $stranka zůstaly cizí značky: $zbylo. Doplň je do $seznam.")
+            new File(cil, stranka).setText(s, 'UTF-8')
+        }
+        pisma.get().asFile.listFiles().each { f -> def c = new File(cil, "fonts/${f.name}"); c.parentFile.mkdirs(); c.bytes = f.bytes }
+        ikony.get().asFile.listFiles().each { f -> def c = new File(cil, "icons/${f.name}"); c.parentFile.mkdirs(); c.bytes = f.bytes }
+        new File(cil, 'manifest.json').text = '{}'
+    }
+}
+def koren = rootProject.projectDir.parentFile
+def pripravHru = tasks.register('pripravHru', PripravHru) {
+    hra.from(new File(koren, 'index.html'), new File(koren, 'cs.html'))
+    nazvy.from(rootProject.file('nazvy-en.properties'), rootProject.file('nazvy-cs.properties'))
+    pisma = new File(koren, 'fonts')
+    ikony = new File(koren, 'icons')
+}
+androidComponents { onVariants(selector().all()) { v -> v.sources.assets.addGeneratedSourceDirectory(pripravHru) { it.vystup } } }

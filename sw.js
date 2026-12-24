@@ -1,7 +1,7 @@
 /* Service Worker hry Topograf – offline režim.
    Při vydání nové verze zvyš číslo ve VERZE, stará mezipaměť se smaže. */
-const VERZE = 'topograf-v53';
-const SOUBORY = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+const VERZE = 'topograf-v54';
+const SOUBORY = ['./', 'index.html', 'cs.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/baloo-latin.woff2', 'fonts/baloo-latin-ext.woff2', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
@@ -20,10 +20,11 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   if (r.mode === 'navigate') {
     // Stránka: nejdřív síť (aktuální verze), bez připojení mezipaměť
+    const klic = new URL(r.url).pathname.endsWith('/cs.html') ? 'cs.html' : new URL(r.url).pathname.endsWith('.html') && !r.url.includes('index.html') ? null : './'; // jazyky mají každý svou stránku
     e.respondWith(fetch(r).then(o => {
-      if (o.ok) { const k = o.clone(); e.waitUntil(caches.open(VERZE).then(c => c.put('./', k))); }
+      if (o.ok && klic) { const k = o.clone(); e.waitUntil(caches.open(VERZE).then(c => c.put(klic, k))); }
       return o;
-    }).catch(() => caches.match('./')));
+    }).catch(() => caches.match(klic || './')));
     return;
   }
   // Ostatní soubory: nejdřív mezipaměť
