@@ -58,6 +58,30 @@ Coming soon to Google Play. Play it in your browser now, link in bio.
 
 #roadconstruction #paving #machinecontrol #surveying #indiegame
 
+# Příběh na pokračování (35 až 41 sekund)
+
+Tři díly na sebe navazují a každý končí otázkou, co bude dál. Dávej je po sobě ve dnech, třeba úterý, čtvrtek, sobota. Do komentáře pod díl napiš, kdy vyjde další, a na profilu si díly připni nahoru. Když se příběh chytí, další kapitola je Egypt.
+
+## story-1-the-blank-map
+My grandpa left me a map. Most of it was blank. 🗺️
+Part 1. What do you think is in the crate?
+
+#storytime #indiegame #surveying #cozygames #tycoongame
+
+## story-2-three-centimeters
+Three centimeters. That's all it took to ruin everything. 📏
+Part 2. Did you guess who did it?
+
+#storytime #surveying #construction #indiegame #mystery
+
+## story-3-one-night
+One night. One road. One truck in the wrong place. 🌙
+Part 3. Where should the map go after Egypt?
+
+Coming soon to Google Play. Play it in your browser now, link in bio.
+
+#storytime #roadconstruction #indiegame #surveying #tycoongame
+
 # Klidná (17 až 25 sekund)
 
 ## 1. tripod
