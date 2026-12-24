@@ -2386,7 +2386,7 @@ const kartaKroku = (t, k) => k.klic === 'zaba' ? KARTY.zaba : k.klic === 'meri' 
 /** Co přesně se v kroku děje: [od jaké části kroku, popis]. */
 const FAZE = {
   'Zajišťovací značky': [[0, 'cílí na první značku'], [.33, 'cílí na druhou značku'], [.67, 'třetí značka kontroluje obě předchozí']],
-  'Olovnice v jámě': [[0, 'čeká, až se dráty přestanou houpat'], [.3, 'cílí na první drát'], [.65, 'cílí na druhý drát']],
+  'Olovnice v jámě': [[0, 'staví stativ a nasazuje na něj přístroj'], [.26, 'čeká, až se dráty přestanou houpat'], [.3, 'cílí na první drát'], [.65, 'cílí na druhý drát']],
   'Gyroteodolit': [[0, 'roztáčí setrvačník'], [.25, 'setrvačník kývá kolem severu'], [.75, 'střed kývání je sever']],
   'Rozložení stativu': [[0, 'povoluje svorky na nohách'], [.12, 'zvedá hlavu do výšky brady, nohy se vysouvají'], [.36, 'utahuje svorky'], [.45, 'odklápí nohy jednu po druhé'], [.9, 'hlava je zhruba vodorovně']],
   'Zašlápnutí nohou': [[0, 'zašlapuje první nohu'], [.33, 'zašlapuje druhou nohu'], [.67, 'zašlapuje třetí nohu']],
@@ -4229,6 +4229,10 @@ function naStativ(K, druh, m, uhel, kv = '') {
   const e = MERITKO[druh], sk = druh === 'skener', n = kr(m, T(0, HLAVA_ST, 0), Sc(e)), p = kr(n, T(0, sk ? 0 : 4.6, 0), RY(uhel));
   if (sk) K('zrcatko', kr(p, T(0, 6.6, 0), RX(zrcadlo))); else K('trojnozka', kr(n, RY(uhel))); K(druh + kv, p); if (druh === 'totalka') K('dalekohled' + kv, kr(p, T(0, 7, 0))); doplnVybavu(K, druh, p); return p;
 }
+/** Kufr na totálku; `u` je otevření víka. */
+function kufrTotalky(q, u) {
+  D('kostka', kr(q, Sc(11, 5, 7.5)), '#ff8a3d'); D('kostka', kr(q, T(0, 4.6, 0), Sc(9.6, .6, 6.2)), '#29386b'); D('kostka', kr(q, T(0, 5.1, -3.75), RX(-1.75 * u), T(0, 0, 3.75), Sc(11, 1.7, 7.5)), '#ff9d5c'); D('kostka', kr(q, T(0, 3.6, 3.7), Sc(2.4, 1.6, .6)), '#323a63');
+}
 /** Stativ s přístrojem; vrací střed dalekohledu. */
 function pristroj(s, druh, postup, uhel, kv = '', hlava = postup >= .7, naklon = 0) {
   const v = posta * .98 * odraz(postup), m = kr(T(s.x, zem(s.x, s.y), s.y), RX(Math.sin(casHry * 3) * naklon), RZ(naklon), Sc(Math.max(.001, v))); stativ(m, s, posta * .98, kv); if (hlava) naStativ(D, druh, m, uhel, kv); return bodM(m, 0, druh === 'skener' ? OSA_SKENERU : OSA, 0);
@@ -4256,7 +4260,7 @@ function pristrojDetail(t, s, druh, uhel, kv) {
   if (tot && lib > 0 && lib < 1) { const i = Math.min(2, lib * 3 | 0); t.drzi = [bodM(nohy[i].m0, 0, -12, 2.8), bodM(nohy[i].m0, 0, -nohy[i].Li - nohy[i].dl + 5.5, 1)]; }
   if (tot || druh === 'skener') { // otevřený nebo zavřený kufr
     const k = mistoKufru(s), hk = zem(k.x, k.y), ot = t.stav === 'stavi' && cesta < .5 && (tot ? f('Zašlápnutí nohou') >= 1 : K > .3) || bali && cesta > 0 && cesta < .55 ? 1 : 0, u = t.viko = mix(t.viko ?? 0, ot, 1 - Math.exp(-snimek * 6)), q = kr(T(k.x, hk, k.y), RY(Math.PI / 2 - ps - KUFR - .42), Sc(v * .82));
-    D('kostka', kr(q, Sc(11, 5, 7.5)), '#ff8a3d'); D('kostka', kr(q, T(0, 4.6, 0), Sc(9.6, .6, 6.2)), '#29386b'); D('kostka', kr(q, T(0, 5.1, -3.75), RX(-1.75 * u), T(0, 0, 3.75), Sc(11, 1.7, 7.5)), '#ff9d5c'); D('kostka', kr(q, T(0, 3.6, 3.7), Sc(2.4, 1.6, .6)), '#323a63');
+    kufrTotalky(q, u);
   }
   const vKufru = cesta <= 0 && t.stav === 'stavi', videt = !vKufru || t.viko > .3; if (videt && !(bali && cesta <= 0 && t.viko < .3)) {
     // cesta přístroje: kufr → v náručí → hlava stativu
@@ -4528,13 +4532,20 @@ function kresliUvnitr(t, v) {
   // zaměřené body a z nich vznikající půdorys, u tunelu kroužek po obvodu
   for (const q of t.hotove) if (q.k === t.k || tun) { D('castice', kr(T(...q.p), Sc(2.4)), '#1fd268', .6); const p = t.hotove.find(x => x.k === q.k && x.n === q.n - 1); if (p) tun ? nit(p.p, q.p, .9, '#1fd268') : nit([p.p[0], F + .8, p.p[2]], [q.p[0], F + .8, q.p[2]], 1.6, '#1fd268', .5); if (!tun) nit([q.p[0], F + .8, q.p[2]], q.p, .5, '#1fd268', .5); }
   if (t.stav === 'vyska' && !tun && t.kp > .6) { const c = t.uSteny('vyska'), q = omez((t.kp - .6) * 4, 0, 1); D('kostka', kr(T(c[0], F + 22, c[2] - 4 + 4 * q), Sc(.8, .8, 8 * q)), '#d92f45', .5); }
+  let naRuce = null;
   if (s) sPatrem(venku ? undefined : s.h, () => {
-    const p = t.stav === 'stavi' ? hotovoZ(t, 0) : venku ? Math.min(1, t.kp * 5 + .1) : 1, u = cil ? Math.PI / 2 - Math.atan2(cil[2] - s.y, cil[0] - s.x) : 0; t.otoc = (t.otoc ?? u) + Math.atan2(Math.sin(u - (t.otoc ?? u)), Math.cos(u - (t.otoc ?? u))) * (1 - Math.exp(-snimek * 6)); const o = pristroj(s, 'totalka', p, t.otoc, v.kv);
-    if (cil && p >= .9 && !(t.stav === 'prenes' && !(t.kk && t.kp > .58))) G.paprsky.push([o, cil, 1, barva]);
+    const st0 = t.stav === 'stavi' || venku, q0 = t.stav === 'stavi' ? hotovoZ(t, 0) : t.kp, p = st0 ? Math.min(1, q0 * 11 + .1) : 1, nas = st0 ? hladce(q0, .12, .26) : 1, u = cil ? Math.PI / 2 - Math.atan2(cil[2] - s.y, cil[0] - s.x) : 0; t.otoc = (t.otoc ?? u) + Math.atan2(Math.sin(u - (t.otoc ?? u)), Math.cos(u - (t.otoc ?? u))) * (1 - Math.exp(-snimek * 6)); const o = pristroj(s, 'totalka', p, t.otoc, v.kv, nas >= 1);
+    if (nas < 1 && q0 > .06) { // přístroj jde z náruče na hlavu stativu, ruce ho drží, dokud nesedí
+      const e = posta * .98, dx = (g.kx ?? g.x) - s.x, dy = (g.ky ?? g.y) - s.y, k = .42 * (1 - nas), n = kr(T(s.x + dx * k, zem(s.x, s.y) + (2.4 * Math.sin(nas * Math.PI) - 3 * (1 - nas)) * e, s.y + dy * k), Sc(e)); naStativ(D, 'totalka', n, t.otoc, v.kv);
+      const l = Math.hypot(dx, dy) || 1; naRuce = [-1, 1].map(b => { const c = bodM(n, 0, HLAVA_ST + 5, 0); return [c[0] - dy / l * 3 * b, c[1], c[2] + dx / l * 3 * b]; }); }
+    { const e = posta * .8, x = s.x + 17, y = s.y - 5, ot = nas < 1 ? 1 : 0; t.viko = mix(t.viko ?? 0, ot, 1 - Math.exp(-snimek * 6)); kufrTotalky(kr(T(x, zem(x, y), y), RY(.25), Sc(e)), t.viko); } // kufr čeká vedle stativu
+    if (cil && nas >= 1 && p >= .9 && !(t.stav === 'prenes' && !(t.kk && t.kp > .58))) G.paprsky.push([o, cil, 1, barva]);
   });
   const kam = s || null, vn = t.stav === 'prenes' || t.stav === 'vyska' && !tun;
-  sPatrem(g.h, () => osoba(g, { vesta: OR, v, helma: '#ff8a3d', nastroj: s ? null : 'nese', kam, poza: t.kk && !g.jde ? kr_?.poza : null, list: ['vyska', 'porovna'].includes(t.stav) ? '#ffffff' : null }));
-  sPatrem(t.pom.h, () => osoba(t.pom, { vesta: ZL, v, druhy: true, helma: '#ffffff', nastroj: null, kam: vn && cil ? { x: cil[0], y: cil[2] } : kam, drzi: ruce, poza: null }));
+  sPatrem(g.h, () => osoba(g, { vesta: OR, v, helma: '#ff8a3d', nastroj: s ? null : 'nese', drzi: naRuce, kam, poza: t.kk && !g.jde ? kr_?.poza : null, list: ['vyska', 'porovna'].includes(t.stav) ? '#ffffff' : null }));
+  sPatrem(t.pom.h, () => { // na cestě nese pomocník přístroj v kufru, na rameni jede jen prázdný stativ
+    const o = t.pom; let m = null; if (!s) { const x = o.kx ?? o.x, y = o.ky ?? o.y; m = kr(T(x, zem(x, y), y), RY(o.u || 0), Sc(posta * .9), T(0, 9.5, 10)); ruce = [-1, 1].map(b => bodM(m, 5.6 * b, 3, 0)); }
+    osoba(o, { vesta: ZL, v, druhy: true, helma: '#ffffff', nastroj: null, kam: vn && cil ? { x: cil[0], y: cil[2] } : kam, drzi: ruce, poza: null }); if (m) kufrTotalky(m, 0); });
 }
 /** Traťová četa: vozík na koleji, totálka u značek, hotové řezy a podbíječka. */
 function kresliKoleje(t, v) {
