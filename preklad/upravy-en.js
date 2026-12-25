@@ -9,6 +9,8 @@ module.exports = [
   ["localeCompare(b[1], 'cs')", "localeCompare(b[1], 'en')", 1],
   // mince v horní liště: místo K dolar
   ['M13 9.500v11M19 10.500l-5.500 5 5.500 5', 'M19.700 11.800c-1.300-1.900-7-2-7 .9 0 3 7.200 1.700 7.200 4.900 0 2.900-6 2.800-7.500.7M16.100 7.600v14.900', 1],
+  // počítadlo u zvláštních čet: „patro 1 z 5“
+  ["jednotka: 'patro'", "jednotka: 'level'", null], ["jednotka: 'bod'", "jednotka: 'point'", null], ["jednotka: 'odrazka'", "jednotka: 'reflector'", null], ["jednotka: 'stanice'", "jednotka: 'station'", null],
   // trojice pro počty
   ["'bod', 'body', 'bodů'", "'point', 'points', 'points'", null],
   ["'bedna', 'bedny', 'beden'", "'crate', 'crates', 'crates'", 1],
