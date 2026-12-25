@@ -4011,7 +4011,7 @@ const maxOdstup = () => omez(W * .62 * FOV / Math.min(1.6, kamera.sirka / kamera
 /** Pohled na celé dosud odkryté území. */
 const prehled = () => ({ x: (oblast.x0 + oblast.x1) / 2, y: (oblast.y0 + oblast.y1) / 2, d: Math.min(1250, maxOdstup() * .85) });
 function omezKameru() { const k = kamera; k.d = omez(k.d, sledovana ? 80 : 230, maxOdstup()); 
-  const M = maxOdstup(), t = hladce(k.d, Math.min(1000, M * .6), M), { x0, x1, y0, y1 } = oblast, sx = (x0 + x1) / 2, sy = (y0 + y1) / 2; k.x = omez(k.x, mix(x0 + 60, sx, t), mix(x1 - 60, sx, t)); k.y = omez(k.y, mix(y0 + 60, sy, t), MAPA.vnitrek?.typ === 'dul' ? H + 40 : mix(y1 - 60, sy, t)); } // čím dál, tím blíž středu ostrova
+  const M = maxOdstup(), t = hladce(k.d, Math.min(1000, M * .6), M), { x0, x1, y0, y1 } = oblast, sx = (x0 + x1) / 2, sy = (y0 + y1) / 2, e = sledovana ? -30 : 60; /* sledovaná četa může stát až na kraji */ k.x = omez(k.x, mix(x0 + e, sx, t), mix(x1 - e, sx, t)); k.y = omez(k.y, mix(y0 + e, sy, t), MAPA.vnitrek?.typ === 'dul' ? H + 40 : mix(y1 - e, sy, t)); } // čím dál, tím blíž středu ostrova
 /** Při přiblížení k budově, tunelu nebo dolu vrátí četu uvnitř, která je nejblíž středu pohledu. */
 function cetaUvnitr() {
   const M = MAPA.vnitrek, k = kamera; if (!M || uvod || sledovana || k.d > 680 || Math.abs(k.x - M.x) > M.a + 40 || Math.abs(k.y - M.y) > M.b + (M.typ === 'dul' ? 340 : 100)) return null;
@@ -4041,7 +4041,7 @@ function pohniKamerou(dt) {
   if (uvod) { k.n = 1; k.u = cilU = k.u + dt * .045; k.d = maxOdstup() * (k.sirka < k.vyska ? .74 : .66); k.x = W / 2; k.y = H / 2; return; }
   k.n = k.n < .004 ? 0 : k.n * (1 - a); if (film ? pohniFilm(dt) : vlastniOko(dt)) return;
   if (zaKym !== sledovana) { zaKym = sledovana; k.zv = 1; } if (!sledovana && k.skl) k.skl = Math.abs(k.skl) < .003 ? 0 : k.skl * (1 - a);
-  if (sledovana) { let p = polohaTymu(sledovana), d = sledovana === uci && ['stavi', 'orientace', 'kontrola', 'zaba', 'bali', 'start', 'priprava', 'krizovy', 'zapis', 'sber', 'model'].includes(sledovana.stav) && !(sledovana.m === 'robot' && (sledovana.geodet.jde || krokTed(sledovana)?.nazev === 'Hledání hranolu')) || sledovana === uci && sledovana.stav === 'sit' && (sledovana.geodet || sledovana.g)?.tluce > 0 ? ({ 'Centrace': 118, 'Přesná horizontace': 108, 'Nasazení přístroje': 150, 'Krabicová libela': 135, 'Zašlápnutí nohou': 140, 'Postavení a libela': 135, 'Zadání stanoviska': 108, 'Volba rozlišení': 125, 'Výška přístroje': 112, 'Kontrola orientace': 112, 'Zacílení na druhý bod': 112, 'Druhá poloha dalekohledu': 108, 'Kontrolní orientace': 112, 'Kompenzátor a ostření': 125, 'Rozložení dronu': 140, 'Sbalení a baterie': 140 })[krokTed(sledovana)?.nazev] || 165 : sledovana === uci && (sledovana.m === 'gnss' && ['float', 'fix', 'meri'].includes(sledovana.stav) || sledovana.m === 'robot' && (sledovana.stav === 'meri' && sledovana.paprsek)) ? 185 : 320; if (d < 300 && d !== 185 && sledovana.stanice) { p = sledovana.stanice; if (/^(Nasazení|Balení|Stativ a)/.test(krokTed(sledovana)?.nazev)) { const q = mistoKufru(p); p = { x: mix(p.x, q.x, .55), y: mix(p.y, q.y, .55) }; } } if (sledovana.stav === 'zaba') p = sledovana.lat; const g = sledovana.g; if (sledovana.m === 'dron' && !sledovana.vRuce && d > 300) { p = { x: mix(p.x, g.x, .5), y: mix(p.y, g.y, .5) }; d = omez(400 + vzd(sledovana, g) * 1.7, 400, 1000); } k.x += (p.x - k.x) * a; k.y += (p.y - k.y) * a; k.d += (d * k.zv - k.d) * a; }
+  if (sledovana) { let p = polohaTymu(sledovana), d = sledovana === uci && ['stavi', 'orientace', 'kontrola', 'zaba', 'bali', 'start', 'priprava', 'krizovy', 'zapis', 'sber', 'model'].includes(sledovana.stav) && !(sledovana.m === 'robot' && (sledovana.geodet.jde || krokTed(sledovana)?.nazev === 'Hledání hranolu')) || sledovana === uci && sledovana.stav === 'sit' && (sledovana.geodet || sledovana.g)?.tluce > 0 ? ({ 'Centrace': 118, 'Přesná horizontace': 108, 'Nasazení přístroje': 150, 'Krabicová libela': 135, 'Zašlápnutí nohou': 140, 'Postavení a libela': 135, 'Zadání stanoviska': 108, 'Volba rozlišení': 125, 'Výška přístroje': 112, 'Kontrola orientace': 112, 'Zacílení na druhý bod': 112, 'Druhá poloha dalekohledu': 108, 'Kontrolní orientace': 112, 'Kompenzátor a ostření': 125, 'Rozložení dronu': 140, 'Sbalení a baterie': 140 })[krokTed(sledovana)?.nazev] || 165 : sledovana === uci && (sledovana.m === 'gnss' && ['float', 'fix', 'meri'].includes(sledovana.stav) || sledovana.m === 'robot' && (sledovana.stav === 'meri' && sledovana.paprsek)) ? 185 : 320; if (d < 300 && d !== 185 && sledovana.stanice) { p = sledovana.stanice; if (/^(Nasazení|Balení|Stativ a)/.test(krokTed(sledovana)?.nazev)) { const q = mistoKufru(p); p = { x: mix(p.x, q.x, .55), y: mix(p.y, q.y, .55) }; } else { const c = sledovana.stin || sledovana.geodet || sledovana.g, v = c ? vzd(c, p) : 0; if (v > 34 && v < 110) d = Math.max(d, 130 + v); if (v < 110 && c) p = { x: mix(p.x, c.x, v > 34 ? .5 : .4), y: mix(p.y, c.y, v > 34 ? .5 : .4) }; } /* do záběru patří přístroj i člověk */ } if (sledovana.stav === 'zaba') p = sledovana.lat; const g = sledovana.g; if (sledovana.m === 'dron' && !sledovana.vRuce && d > 300) { p = { x: mix(p.x, g.x, .5), y: mix(p.y, g.y, .5) }; d = omez(400 + vzd(sledovana, g) * 1.7, 400, 1000); } k.x += (p.x - k.x) * a; k.y += (p.y - k.y) * a; if (d < 300) d *= 1 + .8 * k.karta / k.vyska; /* karta ubírá místo, celá postava se má vejít nad ni */ k.d += (d * k.zv - k.d) * a; }
   else if (prelet) { k.x += (prelet.x - k.x) * a; k.y += (prelet.y - k.y) * a; k.d += (prelet.d - k.d) * a; if ((prelet.t += dt) > 1.6) prelet = null; }
   else {
     k.patro = 0; const M = MAPA.vnitrek; if (M?.typ === 'dul') { // do dolu se kouká zepředu, na patro s nejbližší četou
@@ -5306,7 +5306,7 @@ function kresliPopisky() {
   }
   if (film) return kresliRec();
   // stav zakázky; u sledované čety jen ta její, ať je obraz čistý
-  for (const z of zakazky) if (!z.hotova && (!uci || z === uci.zakazka || z === uci.cil?.z)) {
+  for (const z of zakazky) if (!z.hotova && (!uci || k.d > 260 && (z === uci.zakazka || z === uci.cil?.z))) {
     const n = z.body.length, h = z.body.filter(b => b.hotovo).length, p = z.velka ? naObraz(z.s.x, MAPA.velka.h + (domStoji() ? 165 : 60), z.s.y) : z.stavba ? naObraz(z.s.x, teren(z.s.x, z.s.y) + 58, z.s.y) : naObraz(z.s.x, teren(z.s.x, z.s.y), z.s.y); if (!z.stavba) p.y = Math.max(...z.body.map(b => naObraz(b.x, teren(b.x, b.y), b.y).y)) + 26;
     if (z.urgent) bublina(`Spěchá! ${Math.ceil(z.lhuta)} s`, p.x, p.y, '#d92f55'); else if (!sitHotova(z)) { if (k.d < 1000) bublina(`Síť ${z.sit.filter(b => b.hotovo).length}/${z.sit.length}`, p.x, p.y, '#e8364a', '#ffffff', 1, !!z.stavba); } else if (h || k.d < 700) bublina(k.d < 700 || z.velka ? `${z.druh.nazev} ${h}/${n}` : `${h}/${n}`, p.x, p.y, 'rgba(255,255,255,.93)', '#29386b', 1, !!z.stavba);
     for (const b of kPraci(z)) if (b.priorita && !b.hotovo) { const q = naObraz(b.x, zem(b.x, b.y) + 9 * posta, b.y); c.lineWidth = 5; c.strokeStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(q.x, q.y, 15, 0, TAU); c.stroke(); c.strokeStyle = '#ff7a1f'; c.lineCap = 'round'; c.beginPath(); c.arc(q.x, q.y, 15, -Math.PI / 2, -Math.PI / 2 + TAU * b.klep / (ma('zapisnik') ? 2 : 3)); c.stroke(); }
@@ -5332,11 +5332,12 @@ function kresliPopisky() {
   }
   // příhody: klepnutím je hráč vyřeší
   for (const t of tymy) if (t.prihoda) {
-    const g = polohaTymu(t); if (uci && t !== uci && odkryj(g.x, zem(g.x, g.y), g.y, 34, true) < .5) continue; const q = STROJE.includes(t.m) ? g : mimoDomy(g), p = naObraz(q.x, vyskaTymu(t, q) + 6, q.y);
+    t.prihoda.obr = null; const g = polohaTymu(t); if (uci && t !== uci && odkryj(g.x, zem(g.x, g.y), g.y, 34, true) < .5) continue; const q = STROJE.includes(t.m) ? g : mimoDomy(g), p = naObraz(q.x, vyskaTymu(t, q) + 6, q.y);
     // mimo záběr se bublina přichytí k okraji, aby hráči neutekla
-    const x0 = p.x, y0 = p.y; let y = p.y - 34; if (p.w > 0) { p.x = omez(p.x, 92, k.sirka - k.zakrytoX - 92); y = omez(y, 122, k.vyska - k.zakryto - 104); } else continue;
-    t.prihoda.mimo = Math.abs(x0 - p.x) > 60 || Math.abs(y0 - 34 - y) > 60; y += Math.sin(casHry * 7) * 3;
-    c.save(); c.translate(p.x, y); c.scale(1.12, 1.12); bublina(t.prihoda.co[0] + '!', 0, 0, '#ffd043', '#29386b'); c.restore(); t.prihoda.obr = [p.x, y];
+    const x0 = p.x, y0 = p.y, veta = t.prihoda.co[0] + '!'; c.font = '600 13px "Baloo 2", system-ui, sans-serif'; const pul = (c.measureText(veta).width + 18) * .56, hore = 122; let y = p.y - 34; if (p.w > 0) { p.x = omez(p.x, pul + 8, k.sirka - k.zakrytoX - pul - 8); y = omez(y, hore, k.vyska - k.zakryto - 104); } else continue;
+    t.prihoda.mimo = Math.abs(x0 - p.x) > 60 || Math.abs(y0 - 34 - y) > 60; if (uci && t !== uci && t.prihoda.mimo) continue; // u sledované čety cizí příhody od kraje neruší
+    for (let i = 0, dolu = false; i < 8; i++) { const b = bubliny.find(b => Math.abs(b[0] - p.x) < b[2] / 2 + pul + 2 && Math.abs(b[1] - y) < 27); if (!b) break; if (!dolu && b[1] - 27 < hore) dolu = true; y = b[1] + (dolu ? 27 : -27); } bubliny.push([p.x, y, pul * 2]); y += Math.sin(casHry * 7) * 2;
+    c.save(); c.translate(p.x, y); c.scale(1.12, 1.12); bublina(veta, 0, 0, '#ffd043', '#29386b'); c.restore(); t.prihoda.obr = [p.x, y, pul];
   }
   // první krok: šipka nad bodem, na který má hráč klepnout
   if (S.ruc < 1) { const b = navodBod(); if (b) { const p = naObraz(b.x, zem(b.x, b.y) + 16 * posta, b.y), q = naObraz(b.x, zem(b.x, b.y) + 7 * posta, b.y), v = casHry * 1.1 % 1, skok = Math.sin(casHry * 6) * 5; c.save(); c.lineWidth = 4; for (const [r, a] of [[17, 1], [17 + v * 26, 1 - v]]) { c.globalAlpha = a; c.strokeStyle = '#ffd043'; c.beginPath(); c.arc(q.x, q.y, r, 0, TAU); c.stroke(); } c.globalAlpha = 1; c.fillStyle = '#ffd043'; c.beginPath(); c.moveTo(p.x - 11, p.y - 22 + skok); c.lineTo(p.x + 11, p.y - 22 + skok); c.lineTo(p.x, p.y - 7 + skok); c.fill(); c.translate(p.x, p.y - 34 + skok); c.scale(1.35, 1.35); bublina(b.klep ? `Ještě ${3 - b.klep}×` : 'Klepni sem 3×', 0, 0, '#ffd043', '#29386b'); c.restore(); } }
@@ -6278,7 +6279,7 @@ function pusteno(e, klepnuti) {
   const p = prsty.get(e.pointerId); if (!p) return; prsty.delete(e.pointerId); platno.classList.remove('tahne');
   if (!klepnuti || tazeno || prsty.size || !G) return;
   if (film) return $('fiDal').onclick(); if (kamera.vl) return;
-  const m = misto(e), pr = tymy.find(t => t.prihoda?.obr && Math.abs(t.prihoda.obr[0] - m.x) < 80 && Math.abs(t.prihoda.obr[1] + 8 - m.y) < 30);
+  const m = misto(e), pr = tymy.find(t => t.prihoda?.obr && Math.abs(t.prihoda.obr[0] - m.x) < Math.max(40, t.prihoda.obr[2] + 8) && Math.abs(t.prihoda.obr[1] + 3 - m.y) < 24);
   if (pr) { if (pr.prihoda.mimo && !sledovana) { const g = polohaTymu(pr); letNa(g.x, g.y, Math.min(kamera.d, 800)); } vyresPrihodu(pr); return UI.obnov(); }
   if (cv) { cvKlep(m); return; }
   const mys = e.pointerType === 'mouse', b = bodPod(m.x, m.y, mys ? 26 : 36), c = S.ruc > 0 && cetaPod(m.x, m.y, mys ? 16 : 28); // klepnutí na postavu nebo přístroj = sledovat
@@ -7667,7 +7668,7 @@ let doInfo = 0;
 function ukazPocasi() { doInfo = performance.now() + 7000; obnovVedeni(); }
 $('btnPocasi').onclick = () => { if (doInfo > performance.now()) { doInfo = 0; obnovVedeni(); } else ukazPocasi(); };
 function obnovVedeni() {
-  { const b = $('btnPocasi'), i = $('pocasiInfo'), t = pocasi.typ, ano = doInfo > performance.now(), sek = Math.max(1, Math.ceil(pocasi.zbyva)); b.hidden = S.svet === 0 && S.ukol < 5; i.hidden = !ano || b.hidden;
+  { const b = $('btnPocasi'), i = $('pocasiInfo'), t = pocasi.typ, ano = doInfo > performance.now() && !(innerWidth < 821 && $('hlasky').firstChild), sek = Math.max(1, Math.ceil(pocasi.zbyva)); b.hidden = S.svet === 0 && S.ukol < 5; i.hidden = !ano || b.hidden;
     if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true">${IKONY_POCASI[t]}</svg>`; b.setAttribute('aria-label', 'Počasí: ' + nazevPocasi(t)); }
     if (ano) i.innerHTML = `<b>${nazevPocasi(t)}<span>ještě ${sek} s</span></b>` + POCASI[t].popis.map(p => `<p>${p.replace(/ %/g, '\u00a0%')}</p>`).join(''); }
   const u = aktualniUkol(), k = $('ukol');
