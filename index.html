@@ -234,7 +234,7 @@ body.film :is(aside, header, #vedeni, #akce, #akceV, #souradnice, .lupa, #hlasky
 #cvB.svisle { flex-direction: column; } #cvB.karty { display: grid; grid-template-columns: repeat(3, 1fr); } #cvB.karty button { padding: 6px; text-align: center; font-size: 13px; } #cvB.karty canvas { display: block; width: 100%; max-width: 92px; aspect-ratio: 1; border-radius: 11px; margin: 0 auto 4px; }
 #poU { margin: 0 0 8px; } #poH { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; counter-reset: k; } #poH li { counter-increment: k; background: #d8f3e1; color: #14633a; border-radius: 10px; padding: 4px 10px 4px 5px; font: 600 14px var(--nadpis); } #poH li::before { content: counter(k); display: inline-block; min-width: 19px; text-align: center; margin-right: 5px; background: var(--zelena); color: #fff; border-radius: 7px; }
 #poH.cely { display: grid; } #poH.cely li { font: 600 14px/1.35 var(--text); padding: 7px 12px 7px 7px; background: #fff; color: inherit; } #poH.cely b { font: 600 15.5px var(--nadpis); }
-#dlgPorada h2:focus, #dlgKviz h2:focus, #dlgSpis h2:focus, #dlgPojem h2:focus, #dlgStavba h2:focus, #dlgTech h2:focus { outline: none; } #dlgPorada .dtelo { padding-top: 0; }
+#dlgPorada h2:focus, #dlgKviz h2:focus, #dlgSpis h2:focus, #dlgPojem h2:focus, #dlgStavba h2:focus, #dlgTech h2:focus, #dlgMapa h2:focus { outline: none; } #dlgPorada .dtelo { padding-top: 0; }
 #poZ { position: sticky; top: 0; z-index: 1; margin: 10px 0; } .mluvi { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 80px; padding: 9px 14px 9px 9px; border-radius: 20px; background: #fff; font-size: 15px; line-height: 1.4; box-shadow: 0 6px 14px -8px rgba(41,56,107,.35); } .mluvi img { width: 62px; height: 62px; border-radius: 16px; background: var(--b); } .mluvi.ano { background: #d8f3e1; } .mluvi.ne { background: #ffe1e2; } .mluvi b { font: 600 16px var(--nadpis); }
 .poj { display: inline; border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: inherit; text-decoration: underline dotted 2px #2f7df6; text-underline-offset: 3px; cursor: pointer; }
 .pojemO { display: grid; grid-template-columns: 100px 1fr; gap: 14px; align-items: start; margin-bottom: 14px; line-height: 1.45; } .pojemO:not(:has(canvas)) { grid-template-columns: 1fr; } .pojemO canvas { width: 100px; height: 100px; border-radius: 16px; } .pojemO p { margin: 0; } .zapis .pojemO { margin: 0; padding: 2px 16px 16px; } .zapis .pojemO p { padding: 0; font-size: 15.5px; } #pojemTelo .kup { width: 100%; }
@@ -329,6 +329,9 @@ dialog.maly { width: min(440px, calc(100vw - 24px)); }
 #mapka { width: calc(100% - 28px); margin: 14px 14px 0; display: block; background: #fdf3d8; border-radius: 20px; box-shadow: 0 0 0 4px #f0dfae; }
 .misto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; margin-bottom: 14px; } .misto h2, .misto > b { margin: 0; font: 700 27px/1.1 var(--nadpis); } .misto .pruh { grid-column: 1 / -1; height: 14px; border-radius: 7px; margin: 9px 0 0; } .misto p { grid-column: 1 / -1; margin: 8px 0 0; font-size: 14.5px; color: #42557f; }
 .ostrovy { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #dlgAtlas .ostrovy { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); }
+.hotMapa { position: relative; margin-bottom: 16px; } .hotMapa canvas { display: block; width: 100%; max-height: 34vh; object-fit: cover; border-radius: 18px; background: #fdf3d8; box-shadow: 0 0 0 4px #f0dfae; }
+.hotMapa div { position: absolute; right: 12px; bottom: 10px; padding: 7px 15px 8px; border: 4px solid #c62f45; border-radius: 14px; background: rgba(255,255,255,.9); color: #c62f45; font: 700 23px/1.1 var(--nadpis); text-align: center; transform: rotate(-7deg); animation: razitko .35s 1.35s cubic-bezier(.3,1.5,.5,1) both; } @keyframes razitko { from { opacity: 0; transform: rotate(-16deg) scale(2.6); } }
+.vysl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; } .vysl div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; padding: 11px 5px 9px; border-radius: 16px; background: #fff; text-align: center; font-size: 13.5px; line-height: 1.2; } .vysl b { display: flex; align-items: center; min-height: 32px; font: 700 23px/1 var(--nadpis); } .odmena { margin: 0 0 14px; padding: 11px 15px; border-radius: 16px; background: #ffedc2; font: 600 16px/1.35 var(--nadpis); }
 .vyber { display: grid; gap: 10px; margin-bottom: 12px; } .cil { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; border: 0; border-radius: 20px; padding: 10px 14px 12px 8px; text-align: left; font: inherit; font-size: 14px; line-height: 1.35; color: inherit; background: linear-gradient(var(--o1), var(--o2) 70%); }
 .cil img { width: 92px; height: 92px; } .cil b { display: block; font: 600 19px/1.15 var(--nadpis); } .cil i { font: 600 14px var(--nadpis); } .cil p { margin: 3px 0 9px; } .cil em { display: inline-block; font: 600 15px/1 var(--nadpis); background: #16834a; color: #fff; border-radius: 13px; padding: 10px 14px; }
 .ostrov { border-radius: 20px; padding: 8px 12px 13px; background: linear-gradient(var(--o1), var(--o2) 70%); font-size: 13.5px; line-height: 1.35; } .ostrov img { display: block; width: 112px; height: 112px; margin: 0 auto -2px; }
@@ -625,6 +628,11 @@ p.razitka { margin: 0 4px 12px; font-size: 14.5px; line-height: 1.4; color: #425
   <div class="dtelo"><p id="kvU"></p><div id="kvZ" role="status"></div><div id="kvV"></div></div>
 </dialog>
 
+<dialog id="dlgMapa" aria-labelledby="tMapa">
+  <div class="dhlava"><h2 id="tMapa" tabindex="-1" autofocus>The map is finished!</h2><button class="kolo" data-zavri aria-label="Close">×</button></div>
+  <div class="dtelo" id="mapaTelo"></div>
+</dialog>
+
 <dialog id="dlgNavrat" class="maly" aria-labelledby="tNavrat">
   <div class="dhlava"><h2 id="tNavrat">The crew kept working</h2><button class="kolo" data-zavri aria-label="Close">×</button></div>
   <div class="dtelo"><div id="navratText"></div><div class="velke" id="navratKc"></div><button class="kup" id="navratDl">Take a look</button></div>
@@ -667,103 +675,103 @@ const METODY = {
     hodnota: 140, rychlost: 62, cas: 1.5,
     popis: "A surveyor at the instrument, a rod person with the prism. They set up over a control point, orient and measure. Works in the woods too.",
     praxe: "The instrument is set exactly over the point: laser centering and leveling decide the quality of the whole job.",
-    kratce: "Two-person", lide: "Crews", vylep: 700, mereni: "measures 25 % faster",
+    kratce: "Two-person", lide: "Crews", vylep: 700, mereni: "measures 25% faster",
   },
   robot: {
     nazev: "Robotic station", barva: '#ffdf85', jednotka: 'geodet', cena: 35000, rust: 2.8, max: 4, zdarma: 0,
     hodnota: 206, rychlost: 66, cas: 0.95,
     popis: "The surveyor works alone. The oriented station stays at the control point and is watched remotely.",
     praxe: "The surveyor has the controller on the pole, so the result shows right at the point. But never leave the instrument unattended near traffic.",
-    kratce: "One-person", lide: "Surveyors", vylep: 6000, mereni: "measures 25 % faster",
+    kratce: "One-person", lide: "Surveyors", vylep: 6000, mereni: "measures 25% faster",
   },
   niv: {
     nazev: "Leveling", barva: '#cdb8ff', jednotka: "crew", cena: 12000, rust: 3, max: 3, zdarma: 0,
     hodnota: 230, rychlost: 60, cas: 1.3,
     popis: "Precise heights along the road. By pacing, the level is set exactly halfway between the staffs. Steady income from construction, independent of jobs on the map.",
     praxe: "The staff stands on a turning plate so it can't shift even a tenth of a millimeter between foresight and backsight.",
-    kratce: "Leveling", lide: "Crews", vylep: 2200, mereni: "reads the staff 25 % faster",
+    kratce: "Leveling", lide: "Crews", vylep: 2200, mereni: "reads the staff 25% faster",
   },
   radar: {
     nazev: "Utility locating", barva: '#ffd98a', jednotka: "locator", cena: 50000, rust: 3, max: 3, zdarma: 0,
     hodnota: 300, rychlost: 58, cas: 1,
     popis: "A cart with ground-penetrating radar scans what lies underground. The locator then marks pipes and cables with colored spray. Works by the road, independent of jobs.",
     praxe: "Before digging, the builder must have utilities marked. A broken gas pipe or fiber cable costs a fortune.",
-    kratce: "Utilities", lide: "Locators", vylep: 9000, mereni: "marks 25 % faster",
+    kratce: "Utilities", lide: "Locators", vylep: 9000, mereni: "marks 25% faster",
   },
   gnss: {
     nazev: 'GNSS / RTK', barva: '#a5ecb4', jednotka: 'rover', cena: 90000, rust: 3, max: 5, zdarma: 0,
     hodnota: 190, rychlost: 105, cas: 0.8,
     popis: "A single surveyor with an antenna on a pole. Fast in the open, loses its FIX near trees.",
     praxe: "Important points are measured twice with a time gap, because the satellites rearrange in the sky meanwhile.",
-    kratce: 'GNSS', lide: "Rovers", vylep: 15000, mereni: "measures 25 % faster",
+    kratce: 'GNSS', lide: "Rovers", vylep: 15000, mereni: "measures 25% faster",
   },
   lod: {
     nazev: "Survey boat", barva: '#9fd4ff', jednotka: "boat", cena: 180000, rust: 3.4, max: 2, zdarma: 0,
     hodnota: 120, rychlost: 46, cas: 1,
     popis: "Sails the river and measures depth with sonar, leaving a colored map of the bottom behind. Needs no jobs.",
     praxe: "Riverbeds are surveyed regularly, because floods move them and the shipping channel changes.",
-    kratce: "Boat", lide: "Crews", vylep: 30000, mereni: "measures 25 % denser", chuze: 'pluje',
+    kratce: "Boat", lide: "Crews", vylep: 30000, mereni: "measures 25% denser", chuze: 'pluje',
   },
   sken: {
     nazev: "Laser scanner", barva: '#ffc4b0', jednotka: 'skener', cena: 350000, rust: 3.6, max: 3, zdarma: 0,
     hodnota: 250, rychlost: 66, cas: 4.5,
     popis: "Looks all around and captures everything in range at once. Best for buildings and places full of points.",
     praxe: "Scans are taken from several setups with overlap, because the laser can't see around corners. The clouds are then joined into one.",
-    kratce: "Scanner", lide: "Scanners", vylep: 55000, mereni: "scans 25 % faster",
+    kratce: "Scanner", lide: "Scanners", vylep: 55000, mereni: "scans 25% faster",
   },
   dron: {
     nazev: "Drone", barva: '#96ebe6', jednotka: 'dron', cena: 1200000, rust: 5, max: 3, zdarma: 0,
     hodnota: 410, rychlost: 165, cas: 0,
     popis: "The pilot lays out and measures targets, then the drone maps everything below in rows, wherever control is ready.",
     praxe: "Ground control points are marked with targets; without them the photo model wouldn't fit the coordinates.",
-    kratce: "Drone", lide: "Drones", vylep: 180000, mereni: "covers a 10 % wider strip", chuze: "flies",
+    kratce: "Drone", lide: "Drones", vylep: 180000, mereni: "covers a 10% wider strip", chuze: "flies",
   },
   budova: {
     nazev: "Building survey", barva: '#ffd98a', jednotka: 'patro', cena: 240000, rust: 4, max: 3, zdarma: 0, jen: 'dum',
     hodnota: 300, rychlost: 72, cas: 2,
     popis: "Surveyors go through the mall floor by floor and measure walls, columns and floor heights.",
     praxe: "There are no satellites indoors. Coordinates are carried inside with a total station using reflective stickers on columns and walls.",
-    kratce: "Buildings", lide: "Indoor crews", vylep: 60000, mereni: "measures 25 % faster",
+    kratce: "Buildings", lide: "Indoor crews", vylep: 60000, mereni: "measures 25% faster",
   },
   tunel: {
     nazev: "Tunnel survey", barva: '#c9d2ea', jednotka: 'profil', cena: 240000, rust: 4, max: 3, zdarma: 0, jen: 'tunel',
     hodnota: 340, rychlost: 66, cas: 2,
     popis: "Underground they watch whether the mountain is squeezing the tunnel and show the miners which way to dig.",
     praxe: "Each profile of the lining has reflective points. They are measured again and again, daily at first, to see how many millimeters the tunnel closes in.",
-    kratce: "Tunnel", lide: "Tunnel crews", vylep: 60000, mereni: "measures 25 % faster",
+    kratce: "Tunnel", lide: "Tunnel crews", vylep: 60000, mereni: "measures 25% faster",
   },
   koleje: {
     nazev: "Railway survey", barva: '#ffc9a3', jednotka: "section", cena: 240000, rust: 4, max: 2, zdarma: 0, jen: 'nadrazi',
     hodnota: 320, rychlost: 62, cas: 2,
     popis: "They run a measuring trolley along the track and tell the tamper where to move it.",
     praxe: "Track position is tied to reference marks on the catenary masts. Gauge, cant and centerline are checked.",
-    kratce: "Railway", lide: "Track crews", vylep: 60000, mereni: "measures 25 % faster",
+    kratce: "Railway", lide: "Track crews", vylep: 60000, mereni: "measures 25% faster",
   },
   dul: {
     nazev: "Mine survey", barva: '#d8c3a5', jednotka: 'bod', cena: 240000, rust: 4, max: 3, zdarma: 0, jen: 'dul',
     hodnota: 340, rychlost: 66, cas: 2,
     popis: "They ride the cage to three levels, carry the coordinates down and survey the galleries.",
     praxe: "Position and direction are taken down by plumb lines in the shaft or a gyrotheodolite. Points go in the roof; on the floor the carts would destroy them.",
-    kratce: "Mine", lide: "Mine surveyors", vylep: 60000, mereni: "measures 25 % faster",
+    kratce: "Mine", lide: "Mine surveyors", vylep: 60000, mereni: "measures 25% faster",
   },
   mistni: { // obsah se na každé mapě vymění podle MISTNI
     nazev: "Special trade", barva: '#ffd98a', jednotka: 'bod', cena: 140000, rust: 4, max: 1, zdarma: 0, jen: 'misto',
     hodnota: 330, rychlost: 66, cas: 2, popis: '', praxe: '',
-    kratce: "Special", lide: "Special crew", vylep: 50000, mereni: "measures 25 % faster",
+    kratce: "Special", lide: "Special crew", vylep: 50000, mereni: "measures 25% faster",
   },
   finis: {
     nazev: "3D paver guidance", barva: '#ffbf8a', jednotka: 'stavba', cena: 800000, rust: 5, max: 2, zdarma: 0,
     hodnota: 690, rychlost: 14, cas: 1,
     popis: "Roadside total stations guide the paver by the design and a surveyor checks the height of the fresh asphalt behind it. The finished road stays on the map.",
     praxe: "A steel wire used to be stretched along the road and the paver felt it with a sensor. Today total stations track prisms on its masts and the machine carries the whole design.",
-    kratce: "Road", lide: "Sites", vylep: 160000, mereni: "checks 25 % faster", chuze: "paves",
+    kratce: "Road", lide: "Sites", vylep: 160000, mereni: "checks 25% faster", chuze: "paves",
   },
   mobil: {
     nazev: "Mobile mapping", barva: '#d3c4ff', jednotka: 'auto', cena: 4500000, rust: 5, max: 2, zdarma: 0,
     hodnota: 170, rychlost: 125, cas: 1,
     popis: "A car with a scanner and cameras on the roof drives the road the paver built. It maps the whole road plus every job in range with finished control.",
     praxe: "GNSS and an inertial unit hold the car's position. When satellites vanish in a tunnel, inertia carries it for a while.",
-    kratce: "Car", lide: "Cars", vylep: 650000, mereni: "measures 25 % denser", chuze: "drives",
+    kratce: "Car", lide: "Cars", vylep: 650000, mereni: "measures 25% denser", chuze: "drives",
   },
 };
 /* Úroveň metody: každá přidá 12 % k ceně bodu a každá pátá je milník s větší odměnou.
@@ -773,7 +781,7 @@ const pocetMilniku = (ur, i) => Math.floor((Math.floor(ur / MILNIK) + 2 - i) / 3
 /* Další čety se přidávají samy na těchhle úrovních oboru; první se najímá. */
 const CETA_NA = [5, 10, 20, 35, 50];
 const narok = (m, ur) => Math.min(METODY[m].max, 1 + CETA_NA.filter(l => ur >= l).length), novaNa = (m, ur) => CETA_NA.indexOf(ur) > -1 && CETA_NA.indexOf(ur) < METODY[m].max - 1;
-const popisMilniku = (m, ur) => (novaNa(m, ur) ? "another crew and  " : '') + [METODY[m].mereni, (METODY[m].chuze || "walks") + " 20 % faster", "point price ×2"][(ur / MILNIK - 1) % 3];
+const popisMilniku = (m, ur) => (novaNa(m, ur) ? "another crew and  " : '') + [METODY[m].mereni, (METODY[m].chuze || "walks") + " 20% faster", "point price ×2"][(ur / MILNIK - 1) % 3];
 
 /* Jednorázové vybavení. `potreba` = metoda, která musí být odemčená. */
 const VYBAVENI = [
@@ -937,7 +945,7 @@ const FAKTA = [
   { id: 'les', nazev: "Why GNSS dislikes trees", kdy: s => s.float, napoveda: "Wait until a rover loses its FIX",
     text: "Wet leaves and branches weaken and break satellite signals. Some of the signal also arrives after bouncing off nearby surfaces, taking a longer path; that is multipath. The nasty part is that a receiver under trees may report a wrong FIX. So in the woods a surveyor reaches for a total station." },
   { id: 'dron', nazev: "A 3D model from ordinary photos", kdy: s => s.tymy.dron > 0, napoveda: "Unlock the drone",
-    text: "Drone photos usually overlap by 70 to 80 %, so every bit of ground is seen from several places. Software finds matching points and computes the camera positions and the shape of the surface. Ground control points then place the model in coordinates." },
+    text: "Drone photos usually overlap by 70 to 80%, so every bit of ground is seen from several places. Software finds matching points and computes the camera positions and the shape of the surface. Ground control points then place the model in coordinates." },
   { id: 'skener', nazev: "Point by point, hundreds of thousands a second", kdy: s => s.tymy.sken > 0, napoveda: "Get a laser scanner",
     text: "A terrestrial scanner sweeps a laser with a spinning mirror while slowly turning around. It captures hundreds of thousands of points a second, building a cloud where every ledge is visible. Scans from different setups are joined by shared targets or overlapping surfaces." },
   { id: 'lidar', nazev: "The pulse that returns several times", kdy: s => s.vybaveni.lidar, napoveda: "Get LiDAR",
@@ -1008,7 +1016,7 @@ const SVETY = [
       listnac: ['#6ccb46', '#84d84c', '#54bb4c', '#a4dc4a'], jehlic: ['#2fa565', '#3ab56c', '#27956a'], kvetouci: ['#ff9ec4', '#ffb3d1', '#ffc65c'], ker: ['#5fbf4c', '#74cf52', '#49ab52'], kvety: ['#ffffff', '#ffd84a', '#ff7fa6', '#b48bff', '#ff9d5c'],
       vrsek: [1.10, 1.05, .82], voda: ['#29a8f2', '#66d9ff'], obloha: ['#66c2ff', '#ccf2ff'] },
   }, {
-    nazev: 'Josefov', mistni: ["Rampart survey"], typ: "Military fortress", pomnik: 'pevnost', popis: "A brick star among autumn hills and deep woods.", pravidlo: "More forest jobs. Total stations and scanners earn 50 % more.", mod: { ts: 1.5, robot: 1.5, sken: 1.5, les: 3 },
+    nazev: 'Josefov', mistni: ["Rampart survey"], typ: "Military fortress", pomnik: 'pevnost', popis: "A brick star among autumn hills and deep woods.", pravidlo: "More forest jobs. Total stations and scanners earn 50% more.", mod: { ts: 1.5, robot: 1.5, sken: 1.5, les: 3 },
     semeno: 1869, sikmo: [-.4, .12], kancelar: 1490, reka: [560, 60, 230, 2, 18, 95], cesta: [560, 60, 280, 2.2, 18, 130, 0], lavka: 200,
     kopce: [[1250, 250, 46, 200], [860, 1000, 24, 160], [250, 200, 28, 170], [1420, 900, 30, 180], [300, 900, 20, 170]],
     lesy: [[1180, 215, 118], [1305, 270, 92], [1060, 170, 78], [1080, 985, 66], [250, 885, 84]],
@@ -1022,7 +1030,7 @@ const SVETY = [
       listnac: ['#ff8f2e', '#f2632e', '#ffbe3a', '#dd4a35'], jehlic: ['#4b9a5a', '#3f8c5c', '#6aa650'], kvetouci: ['#e8436a', '#ff6f3d', '#ffd24a'], ker: ['#d97f34', '#b9a13f', '#c4553a'], kvety: ['#ffffff', '#ff8a3d', '#d65fae', '#ffd84a', '#8b6fe0'],
       vrsek: [1.12, .98, .74], voda: ['#2f93d6', '#7fd3ef'], obloha: ['#86b9f2', '#ffe9cf'] }, listi: true,
   }, {
-    nazev: 'Matterhorn', mistni: ["Landslide monitoring"], typ: "High mountains", pomnik: 'matterhorn', popis: "A famous peak, frost and a cable car that needs exact heights.", pravidlo: "Snowdrifts slow walking by 20 %. Leveling earns double.", mod: { niv: 2, chuze: .8 },
+    nazev: 'Matterhorn', mistni: ["Landslide monitoring"], typ: "High mountains", pomnik: 'matterhorn', popis: "A famous peak, frost and a cable car that needs exact heights.", pravidlo: "Snowdrifts slow walking by 20%. Leveling earns double.", mod: { niv: 2, chuze: .8 },
     semeno: 1603, sikmo: [.4, -.16], reka: [820, 80, 240, 1, 14, 80], cesta: [610, 45, 230, .5, 22, 140, 2], lavka: 210,
     kopce: [[400, 260, 40, 205], [960, 200, 40, 165], [1390, 250, 60, 215], [500, 930, 40, 190], [1200, 950, 45, 190]],
     lesy: [[130, 330, 62], [1080, 190, 76], [1120, 885, 98], [1230, 945, 74], [560, 955, 84], [130, 940, 64]], pole: [],
@@ -1031,7 +1039,7 @@ const SVETY = [
       listnac: ['#d8ecf6', '#c6e2f0', '#eef8ff'], jehlic: ['#8fc7c0', '#b5dcd9', '#6fb3ac', '#dff2f2'], kvetouci: ['#ff8fa0', '#ffc2cf'], ker: ['#c4dfe9', '#e6f3fa', '#a5cfcf'], kvety: ['#8fc3ff', '#ffffff', '#c6a8ff'],
       vrsek: [1.06, 1.05, 1.04], voda: ['#3f9fe0', '#a5e6ff'], obloha: ['#79b4ee', '#eaf6ff'] }, snih: true,
   }, {
-    nazev: "Paris", mistni: ["Facade survey", 'stavba'], typ: "Big city", pomnik: 'eiffel', popis: "Boulevards, rooftops and the Eiffel Tower. They build on every corner here.", pravidlo: "Mostly buildings. Facade scanners earn double, leveling and total stations 60 % more, GNSS between houses 30 % less. Utility locating earns double.", mod: { radar: 2, sken: 2, ts: 1.6, robot: 1.6, niv: 1.6, gnss: .7, stavba: true },
+    nazev: "Paris", mistni: ["Facade survey", 'stavba'], typ: "Big city", pomnik: 'eiffel', popis: "Boulevards, rooftops and the Eiffel Tower. They build on every corner here.", pravidlo: "Mostly buildings. Facade scanners earn double, leveling and total stations 60% more, GNSS between houses 30% less. Utility locating earns double.", mod: { radar: 2, sken: 2, ts: 1.6, robot: 1.6, niv: 1.6, gnss: .7, stavba: true },
     semeno: 1889, sikmo: [.4, .08], reka: [640, 45, 230, .4, 12, 90], cesta: [640, 22, 260, 0, 8, 130, 1], lavka: 250,
     kopce: [[1330, 170, 26, 170], [260, 960, 14, 170]], lesy: [[1310, 960, 66], [170, 180, 62]],
     pole: [
@@ -1043,7 +1051,7 @@ const SVETY = [
       listnac: ['#6cc25a', '#8ad062', '#58b25e', '#a9d85c'], jehlic: ['#3f9f68', '#4fb070', '#379062'], kvetouci: ['#ff9ec4', '#ffc4dc', '#ffe08a'], ker: ['#5fb656', '#79c863', '#4ca455'], kvety: ['#ffffff', '#ff7fa6', '#ffd84a', '#b48bff'],
       vrsek: [1.05, 1.04, .9], voda: ['#2f8fd8', '#7fcff0'], obloha: ['#8bb8f5', '#ffe6da'] },
   }, {
-    nazev: "Hoover Dam", mistni: ["Rock movement"], typ: "Dam", pomnik: 'hraz', popis: "A red canyon, a concrete dam and a lake behind it. Every millimeter of movement is watched.", pravidlo: "Leveling earns 2.5 times and the survey boat triple. Work on sun-baked rocks is 10 % slower.", mod: { lod: 3, niv: 2.5, mereni: .9 },
+    nazev: "Hoover Dam", mistni: ["Rock movement"], typ: "Dam", pomnik: 'hraz', popis: "A red canyon, a concrete dam and a lake behind it. Every millimeter of movement is watched.", pravidlo: "Leveling earns 2.5 times and the survey boat triple. Work on sun-baked rocks is 10% slower.", mod: { lod: 3, niv: 2.5, mereni: .9 },
     semeno: 1936, sikmo: [0, .12], kancelar: 1490, reka: [820, 34, 200, 1.2, 10, 90], cesta: [690, 45, 250, 1, 16, 120, 0], lavka: 440, prehrada: { y: 255, h: 46 },
     kopce: [[560, 170, 40, 170], [1080, 170, 42, 170], [1420, 420, 34, 170], [220, 420, 36, 170], [1200, 960, 26, 180]],
     lesy: [[230, 200, 66], [1400, 210, 70], [420, 960, 64]], pole: [], trig: [1420, 420], kostel: 1150, domy: [[1250, -80], [1340, -80], [1440, 80], [330, 82], [430, -80]], stavby: [], ovce: [],
@@ -1062,7 +1070,7 @@ const SVETY = [
       listnac: ['#6ccb46', '#84d84c', '#54bb4c', '#a4dc4a'], jehlic: ['#2fa565', '#3ab56c', '#27956a'], kvetouci: ['#ffc65c', '#ff9ec4', '#fff0a0'], ker: ['#5fbf4c', '#74cf52', '#49ab52'], kvety: ['#ffffff', '#ffd84a', '#ff7fa6'],
       vrsek: [1.08, 1.05, .85], voda: ['#29a8f2', '#66d9ff'], obloha: ['#4fb0ff', '#dff6ff'] },
   }, {
-    nazev: 'Sydney', mistni: ["Shoreline"], typ: "By the sea", pomnik: 'opera', popis: "A bay, sailboats and the famous opera house. Satellites have a clear view all around.", pravidlo: "GNSS and drones earn double, total stations 20 % less.", mod: { gnss: 2, dron: 2, ts: .8, robot: .8 },
+    nazev: 'Sydney', mistni: ["Shoreline"], typ: "By the sea", pomnik: 'opera', popis: "A bay, sailboats and the famous opera house. Satellites have a clear view all around.", pravidlo: "GNSS and drones earn double, total stations 20% less.", mod: { gnss: 2, dron: 2, ts: .8, robot: .8 },
     semeno: 1492, sikmo: [-.4, -.16], reka: [700, 95, 260, 3, 16, 90], cesta: [700, 50, 260, 4, 16, 110, 0], lavka: 230,
     kopce: [[1180, 250, 30, 190], [350, 300, 26, 180], [950, 910, 20, 180], [200, 950, 16, 160]],
     lesy: [[1310, 180, 80], [300, 170, 74], [880, 990, 62]],
@@ -1075,7 +1083,7 @@ const SVETY = [
       listnac: ['#5cc65a', '#7fd65a', '#3fb56a'], jehlic: ['#46bf6a', '#62cf5e', '#36ab68'], kvetouci: ['#ff7fb0', '#ff9a5c', '#c98bff'], ker: ['#6fc95a', '#4fb86a', '#9ad65c'], kvety: ['#ff6f91', '#ffffff', '#ffb03a', '#4fc3ff', '#c98bff'],
       vrsek: [.93, 1.04, .80], voda: ['#12c2d6', '#8ff5ea'], obloha: ['#3fc0ff', '#d5fbff'] }, palmy: true,
   }, {
-    nazev: "Giza", mistni: ["Excavations"], typ: "Desert and monuments", pomnik: 'pyramida', popis: "Pyramids, the Sphinx and the Nile. A place already surveyed 4,500 years ago.", pravidlo: "Drones earn triple, monument scanners double. Walking in sand is 15 % slower.", mod: { dron: 3, sken: 2, chuze: .85 },
+    nazev: "Giza", mistni: ["Excavations"], typ: "Desert and monuments", pomnik: 'pyramida', popis: "Pyramids, the Sphinx and the Nile. A place already surveyed 4,500 years ago.", pravidlo: "Drones earn triple, monument scanners double. Walking in sand is 15% slower.", mod: { dron: 3, sken: 2, chuze: .85 },
     semeno: 2560, sikmo: [0, -.12], reka: [1230, 70, 230, 2, 14, 90], cesta: [700, 40, 260, 3, 14, 120, 0], lavka: 300,
     kopce: [[200, 160, 22, 170], [820, 1000, 18, 170], [1480, 300, 20, 150]], lesy: [[1370, 460, 54], [1090, 930, 58]],
     pole: [
@@ -1095,7 +1103,7 @@ const SVETY = [
       listnac: ['#64bd52', '#82cc58', '#4fae55', '#a2d254'], jehlic: ['#3a9a62', '#48aa68', '#338a5c'], kvetouci: ['#ffffff', '#ffb3d1', '#ffd98a'], ker: ['#5cb250', '#72c45c', '#489f50'], kvety: ['#ffffff', '#ffd84a', '#ff7fa6', '#b48bff'],
       vrsek: [1.08, 1.0, .82], voda: ['#2b86c4', '#7cc4e2'], obloha: ['#7ab2f0', '#ffe3cc'] },
   }, {
-    nazev: "Giant Quarry", mistni: ["Overburden volume"], typ: "Open-pit mine", pomnik: 'rypadlo', popis: "A giant pit with benches, haul trucks and a bucket-wheel excavator as big as an apartment block.", pravidlo: "Drones compute volumes and earn 2.5 times, scanners double. Walking on the benches is 15 % slower.", mod: { dron: 2.5, sken: 2, chuze: .85 },
+    nazev: "Giant Quarry", mistni: ["Overburden volume"], typ: "Open-pit mine", pomnik: 'rypadlo', popis: "A giant pit with benches, haul trucks and a bucket-wheel excavator as big as an apartment block.", pravidlo: "Drones compute volumes and earn 2.5 times, scanners double. Walking on the benches is 15% slower.", mod: { dron: 2.5, sken: 2, chuze: .85 },
     semeno: 1967, reka: [1330, 40, 200, 0, 8, 80], cesta: [890, 22, 260, 0, 8, 120, 0], lavka: 240, terasy: 15, terasBarvy: ['#8a5a3c', '#d6a673', '#c4925f', '#e0b684', '#b58557'], holo: true, zivot: 'dul',
     kopce: [[620, 430, -46, 175], [420, 330, -26, 120], [860, 380, -24, 110], [150, 130, 22, 150], [1470, 230, 24, 150]], lesy: [[1490, 700, 62], [1470, 480, 52]], pole: [],
     trig: [160, 170], domy: [[330, -80], [420, -80], [1430, 80], [560, 80]], stavby: [['rypadlo', 640, 410, 66, .9, 1.05], ['nakladak', 430, 520, 20, 1.2, 1], ['nakladak', 860, 560, 20, -.6, 1], ['nakladak', 950, 250, 20, 2.6, 1], ['hangar', 1130, 730, 42, 0, 1]], ovce: [],
@@ -1103,7 +1111,7 @@ const SVETY = [
       listnac: ['#8fbf4e', '#a8cb5a', '#79ab4a', '#c4c858'], jehlic: ['#4f9a5a', '#5fa862', '#458c54'], kvetouci: ['#fff0a0', '#ffffff', '#ffd98a'], ker: ['#9aa850', '#b0b65c', '#84964a'], kvety: ['#ffd84a', '#ffffff', '#ff9d5c'],
       vrsek: [1.0, .86, .7], voda: ['#3a9fb8', '#8fdcd8'], obloha: ['#8fc0e8', '#ffe6bd'] },
   }, {
-    nazev: 'Kinderdijk', mistni: ["Dike check"], typ: "Land below sea level.", pomnik: 'mlyn', popis: "Straight canals, a row of windmills and stripes of tulips to the horizon.", pravidlo: "Centimeters of height decide here: leveling earns triple and the survey boat double. Walking on the flat is 15 % faster.", mod: { niv: 3, lod: 2, chuze: 1.15 },
+    nazev: 'Kinderdijk', mistni: ["Dike check"], typ: "Land below sea level.", pomnik: 'mlyn', popis: "Straight canals, a row of windmills and stripes of tulips to the horizon.", pravidlo: "Centimeters of height decide here: leveling earns triple and the survey boat double. Walking on the flat is 15% faster.", mod: { niv: 3, lod: 2, chuze: 1.15 },
     semeno: 1740, reka: [560, 0, 200, 0, 0, 90], cesta: [560, 0, 250, 0, 0, 120, 0], sikmo: [.42, -.12], lavka: 260, kancelar: 1480,
     kopce: [[1180, 140, 7, 150]], lesy: [[90, 90, 52], [1500, 960, 58]], vody: [[1010, 890, 96, 0], [170, 380, 82, 0]],
     pole: [[640, 90, '#ff4d6a'], [640, 172, '#ffd23e'], [640, 254, '#ff8fc4'], [860, 90, '#a56bf0'], [860, 172, '#ffffff'], [860, 254, '#ff7a3d'], [1200, 700, '#ff4d6a'], [1200, 782, '#ffd23e'], [1200, 864, '#a56bf0'], [180, 850, '#ff8fc4'], [180, 932, '#ffd23e']].map(([x, y, b]) => ({ r: [[x, y], [x + 190, y], [x + 190, y + 66], [x, y + 66]], puda: b, plodina: [b, b, b === '#ffffff' ? '#fff0c0' : '#ffffff', b], typ: 'kvet' })),
@@ -1112,7 +1120,7 @@ const SVETY = [
       listnac: ['#5cc04a', '#78d050', '#4ab04e', '#98d654'], jehlic: ['#2fa565', '#3ab56c', '#27956a'], kvetouci: ['#ffffff', '#ff9ec4', '#ffd98a'], ker: ['#54b84c', '#6cc854', '#44a650'], kvety: ['#ff4d6a', '#ffd23e', '#ff8fc4', '#a56bf0', '#ffffff'],
       vrsek: [1.04, 1.04, .84], voda: ['#3a9ed8', '#90dcf0'], obloha: ['#8cc8f2', '#f2f8ff'] },
   }, {
-    nazev: "Rice Terraces", mistni: ["Splitting the paddies"], typ: "Tropical mountains", pomnik: 'chyse', popis: "Green steps carved into the mountains of the Philippines. Each step is one contour line.", pravidlo: "Walking uphill is 25 % slower. Total stations and leveling earn 2.5 times, drones 60 % more.", mod: { ts: 2.5, robot: 2.5, niv: 2.5, dron: 1.6, chuze: .75 },
+    nazev: "Rice Terraces", mistni: ["Splitting the paddies"], typ: "Tropical mountains", pomnik: 'chyse', popis: "Green steps carved into the mountains of the Philippines. Each step is one contour line.", pravidlo: "Walking uphill is 25% slower. Total stations and leveling earn 2.5 times, drones 60% more.", mod: { ts: 2.5, robot: 2.5, niv: 2.5, dron: 1.6, chuze: .75 },
     semeno: 1995, reka: [900, 105, 190, 1.6, 14, 85], cesta: [520, 60, 230, 1.2, 14, 120, 0], sikmo: [.16, .14], lavka: 850, terasy: 17, terasBarvy: ['#7a6a3c', '#8fdc4e', '#6cc84a', '#b2e85a', '#52b850', '#7fd6b0'], palmy: true, zivot: 'terasy',
     kopce: [[300, 960, 78, 210], [1350, 180, 84, 220], [420, 170, 44, 170], [1320, 960, 52, 180], [760, 1010, 24, 130]], lesy: [[660, 130, 66], [1500, 470, 60], [90, 700, 56]], pole: [],
     trig: [1330, 170], domy: [], stavby: [['chyse', 250, 300, 26, .3, 1], ['chyse', 320, 345, 26, -.4, 1], ['chyse', 420, 690, 26, .2, 1.1], ['chyse', 500, 745, 26, -.6, 1], ['chyse', 1130, 770, 26, .5, 1.1], ['chyse', 1210, 820, 26, -.2, 1], ['chyse', 1180, 340, 26, .8, 1], ['chyse', 1500, 860, 26, 0, 1]], ovce: [],
@@ -1120,7 +1128,7 @@ const SVETY = [
       listnac: ['#48b04a', '#64c24c', '#38a052', '#86cc50'], jehlic: ['#2f9f62', '#3cae66', '#288f5c'], kvetouci: ['#ff7fb0', '#ff9a5c', '#ffd24a'], ker: ['#3fa84c', '#58ba50', '#349648'], kvety: ['#ff6f91', '#ffffff', '#ffb03a', '#c98bff'],
       vrsek: [.98, 1.04, .8], voda: ['#3fa8b0', '#a0e6d0'], obloha: ['#7cc8d8', '#f0fbe0'] },
   }, {
-    nazev: "Iceland", mistni: ["The volcano's breath"], typ: "Volcanoes and geysers", pomnik: 'sopka', popis: "Black lava, hot pools and a volcano that swells before it erupts.", pravidlo: "The ground moves here: GNSS earns triple and utility locating double. Walking on lava is 15 % slower.", mod: { gnss: 3, radar: 2, chuze: .85 },
+    nazev: "Iceland", mistni: ["The volcano's breath"], typ: "Volcanoes and geysers", pomnik: 'sopka', popis: "Black lava, hot pools and a volcano that swells before it erupts.", pravidlo: "The ground moves here: GNSS earns triple and utility locating double. Walking on lava is 15% slower.", mod: { gnss: 3, radar: 2, chuze: .85 },
     semeno: 874, reka: [470, 80, 210, .4, 18, 85], cesta: [830, 40, 240, .6, 14, 120, 0], sikmo: [-.3, -.16], lavka: 330, kancelar: 1480, holo: true, zivot: 'sopka', gejziry: [[250, 640], [330, 720], [760, 340]],
     kopce: [[1080, 300, 40, 220], [180, 200, 38, 190], [900, 1010, 24, 170]], lesy: [[130, 850, 50]], vody: [[880, 150, 62, 14], [700, 470, 48, 8], [140, 470, 70, 4]], bezLodi: true, pole: [],
     trig: [180, 190], domy: [[1300, -80], [1210, -80], [1390, 80], [740, 80]], strechy: ['#ff5a4e', '#2f7df6', '#ffd043'], stavby: [['sopka', 1150, 280, 100, 0, 1.15], ['majak', 1530, 1010, 26, 0, 1]], ovce: [[560, 640], [585, 655], [1330, 900], [1355, 915], [1010, 960]],
@@ -1155,7 +1163,7 @@ const SVETY = [
       listnac: ['#5cc64e', '#7ad655', '#46b352', '#a2dc56'], jehlic: ['#3b9d57', '#4bb062', '#319150'], kvetouci: ['#ff9ccf', '#ffffff', '#ffd98a'], ker: ['#62c553', '#4db556', '#87d25c'], kvety: ['#ff6f91', '#ffffff', '#ffd043'],
       vrsek: [1.0, 1.04, .92], voda: ['#1f9be8', '#86e0ff'], obloha: ['#4fa2f5', '#e6f3ff'] },
   }, {
-    nazev: "Alpine Tunnel", mistni: ["Access road axis"], typ: "Tunnel", pomnik: 'portal', popis: "A mountain that is just being bored through. Lamps glow inside, the boring machine roars and the rock creaks.", pravidlo: "Tunnel crews earn double, total stations 40 % more. Among mountains GNSS earns half.", mod: { tunel: 2, ts: 1.4, robot: 1.4, gnss: .5 },
+    nazev: "Alpine Tunnel", mistni: ["Access road axis"], typ: "Tunnel", pomnik: 'portal', popis: "A mountain that is just being bored through. Lamps glow inside, the boring machine roars and the rock creaks.", pravidlo: "Tunnel crews earn double, total stations 40% more. Among mountains GNSS earns half.", mod: { tunel: 2, ts: 1.4, robot: 1.4, gnss: .5 },
     semeno: 1880, reka: [1290, 48, 200, .6, 14, 84], cesta: [850, 30, 240, .5, 12, 116, 0], lavka: 300, vnitrek: { typ: 'tunel', x: 640, y: 480 },
     kopce: [[1080, 170, 74, 190], [1490, 330, 80, 190], [130, 130, 58, 170], [1470, 960, 46, 170]], lesy: [[1080, 300, 74], [1420, 480, 80], [150, 260, 62], [1080, 640, 62], [420, 990, 80]], pole: [],
     trig: [1080, 170], domy: [[380, -78], [470, 80], [900, 80], [990, 82], [1420, 78]], stavby: [['nakladak', 280, 610, 20, 1.2, .8], ['hangar', 960, 720, 42, 0, .9]], ovce: [[830, 960], [856, 978], [812, 985]],
@@ -1163,7 +1171,7 @@ const SVETY = [
       listnac: ['#69b456', '#86c662', '#55a254', '#c0c85c'], jehlic: ['#2f8650', '#3d985a', '#287748'], kvetouci: ['#ffffff', '#ffb0d0', '#ffe08a'], ker: ['#5fae56', '#4c9c50', '#80bc60'], kvety: ['#8b6fe0', '#ffffff', '#ff6f91'],
       vrsek: [1.1, 1.12, 1.14], voda: ['#2f9fd0', '#a6ecf4'], obloha: ['#4a93e8', '#e2f1ff'] },
   }, {
-    nazev: 'Česká Třebová', mistni: ["Siding survey"], typ: "Station and railway", pomnik: 'lokomotiva', popis: "A railway hub where lines from all over the country meet. One track is closed, the others keep running.", pravidlo: "Track crews earn double, total stations and leveling 30 % more.", mod: { koleje: 2, ts: 1.3, robot: 1.3, niv: 1.3 },
+    nazev: 'Česká Třebová', mistni: ["Siding survey"], typ: "Station and railway", pomnik: 'lokomotiva', popis: "A railway hub where lines from all over the country meet. One track is closed, the others keep running.", pravidlo: "Track crews earn double, total stations and leveling 30% more.", mod: { koleje: 2, ts: 1.3, robot: 1.3, niv: 1.3 },
     semeno: 1845, reka: [1330, 40, 210, .7, 12, 90], cesta: [860, 24, 260, .3, 10, 118, 0], lavka: 280, vnitrek: { typ: 'nadrazi', x: 620, y: 480 },
     kopce: [[1180, 160, 26, 160], [150, 150, 24, 150], [1480, 900, 22, 160]], lesy: [[1180, 220, 76], [1500, 420, 76], [160, 200, 66], [1470, 1000, 62]],
     pole: [{ r: [[300, 950], [520, 946], [524, 1046], [304, 1050]], puda: '#e9c65a', plodina: ['#ffd84a', '#f7bf34'], typ: 'obili' }],
@@ -1172,7 +1180,7 @@ const SVETY = [
       listnac: ['#62c04e', '#80d058', '#4cac50', '#d8c04e'], jehlic: ['#3a9656', '#4aa860', '#308a4e'], kvetouci: ['#ffb0d0', '#ffffff', '#ffd98a'], ker: ['#66bc54', '#52ac56', '#8acc60'], kvety: ['#ff6f91', '#ffffff', '#ffd043', '#8b6fe0'],
       vrsek: [1.02, 1.04, .94], voda: ['#2a9ce0', '#92e2fa'], obloha: ['#5aa6f2', '#eaf4ff'] },
   }, {
-    nazev: 'Příbram', mistni: ["Spoil heap staking"], typ: "Deep mine", pomnik: 'tezniVez', popis: "Silver was mined here for centuries. At the edge of the island you can see what hides under the meadow: a shaft and three levels of galleries.", pravidlo: "Mine surveyors earn double, radars double, scanners 30 % more.", mod: { dul: 2, radar: 2, sken: 1.3 },
+    nazev: 'Příbram', mistni: ["Spoil heap staking"], typ: "Deep mine", pomnik: 'tezniVez', popis: "Silver was mined here for centuries. At the edge of the island you can see what hides under the meadow: a shaft and three levels of galleries.", pravidlo: "Mine surveyors earn double, radars double, scanners 30% more.", mod: { dul: 2, radar: 2, sken: 1.3 },
     semeno: 1875, reka: [1310, 44, 230, .3, 12, 88], cesta: [700, 30, 270, 1.1, 10, 112, 0], lavka: 240, vnitrek: { typ: 'dul', x: 560, y: 1134 },
     kopce: [[260, 250, 62, 170], [980, 210, 70, 180], [1500, 640, 44, 160]], lesy: [[260, 300, 84], [1000, 300, 84], [1500, 560, 74], [120, 560, 58]], pole: [{ r: [[520, 420], [720, 414], [724, 530], [524, 536]], puda: '#b98a5a', plodina: ['#8fbf4a', '#a8d05a', '#7aad42'], typ: 'kvet' }],
     trig: [980, 200], kostel: 1100, domy: [[420, -80], [510, -80], [620, -80], [870, -80], [960, -80], [1180, 80], [1440, -80]], stavby: [['nakladak', 900, 990, 20, 2.2, .8]], ovce: [[700, 220], [730, 236], [688, 246]],
@@ -1205,22 +1213,22 @@ const DOV_IKONY = { // stopky, terč, hvězda
   z: ['#d6e8ff', '<circle cx="12" cy="12" r="9" fill="#fff" stroke="#2f7df6" stroke-width="2.500"/><circle cx="12" cy="12" r="3.500" fill="#e8364a"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5" stroke="#29386b" stroke-width="2" stroke-linecap="round"/>'],
   p: ['#fff0b8', '<path d="M12 2.500l2.900 6.100 6.600.900-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.900z" fill="#ffb92e" stroke="#c97f08" stroke-width="1.500" stroke-linejoin="round"/>'],
   u: ['#d9f3df', '<path d="M12 5L1.500 10 12 15l10.500-5z" fill="#2fa35c" stroke="#1d6e3c" stroke-width="1.500" stroke-linejoin="round"/><path d="M6 13v4.500c3 3 9 3 12 0V13M21 11v6" fill="none" stroke="#29386b" stroke-width="2.200" stroke-linecap="round"/>'] };
-const DOVEDNOSTI = { k: ["Teamwork", "Setup, preparation and packing 20 % faster"], z: ["Precision", "+6 % chance that a point pays triple, and 8 % smaller deviations"], p: ["Reputation", "+6 % chance that finished work brings in a rush job"], u: ["Teacher", "Other crews learn 10 % faster and measure 2 % faster"] };
+const DOVEDNOSTI = { k: ["Teamwork", "Setup, preparation and packing 20% faster"], z: ["Precision", "+6% chance that a point pays triple, and 8% smaller deviations"], p: ["Reputation", "+6% chance that finished work brings in a rush job"], u: ["Teacher", "Other crews learn 10% faster and measure 2% faster"] };
 const PRIPRAVA = ['vlic', 'sber', 'model', 'stavi', 'orientace', 'kontrola', 'bali', 'start', 'priprava', 'vzlet', 'pristani', 'uzaver', 'zapis', 'krizovy', 'konec'];
 const DOV_MAX = 5, CETA_MAX = 10, SPEC_OD = 5;
 const SPEC = {
-  mistni: [["Experts", "Finished work pays triple"], ["Fleet-footed", "Walk 60 % faster between points"]],
+  mistni: [["Experts", "Finished work pays triple"], ["Fleet-footed", "Walk 60% faster between points"]],
   ts: [["Woodsmen", "Points in the woods pay double"], ["Builders", "Buildings pay double"]],
   robot: [["Woodsmen", "Points in the woods pay double"], ["Builders", "Buildings pay double"]],
   niv: [["Meticulous", "Bonus for a closed line ×3"], ["Two staffs", "A second staff waits at the next point, nobody carries it over"]],
-  gnss: [["Boundary keepers", "Plots pay 50 % more"], ["Signal hunters", "FLOAT threatens only right next to trees"]],
+  gnss: [["Boundary keepers", "Plots pay 50% more"], ["Signal hunters", "FLOAT threatens only right next to trees"]],
   sken: [["Heritage crew", "Buildings pay double"], ["Far-sighted", "Scanner range half as long again"]],
   radar: [["Gas crew", "Gas pipes pay triple"], ["Two antennas", "Half the passes are enough"]],
   lod: [["Dredgers", "The check profile pays triple"], ["Treasure hunters", "Sometimes they find a lost item on the bottom and get a reward"]],
-  budova: [["Designers", "A finished floor pays triple"], ["Fleet-footed", "Walk 60 % faster in buildings"]],
-  tunel: [["Mountain watch", "A finished profile pays triple"], ["Fleet-footed", "Walk 60 % faster in the tunnel"]],
-  koleje: [["High-speed rail", "A handed-over track pays triple"], ["Fleet-footed", "Walk 60 % faster with the trolley"]],
-  dul: [["Ore finders", "A finished map pays triple"], ["Fleet-footed", "Walk 60 % faster in the galleries"]],
+  budova: [["Designers", "A finished floor pays triple"], ["Fleet-footed", "Walk 60% faster in buildings"]],
+  tunel: [["Mountain watch", "A finished profile pays triple"], ["Fleet-footed", "Walk 60% faster in the tunnel"]],
+  koleje: [["High-speed rail", "A handed-over track pays triple"], ["Fleet-footed", "Walk 60% faster with the trolley"]],
+  dul: [["Ore finders", "A finished map pays triple"], ["Fleet-footed", "Walk 60% faster in the galleries"]],
   finis: [["Highway crew", "A finished section pays triple"], ["Millimeter crew", "Each height check pays half as much again"]],
   mobil: [["Road crew", "An inventory of the whole road pays triple"], ["Far-sighted", "They cover jobs half as far again from the road"]],
   dron: [["Marathoners", "Double battery, fewer landings"], ["Rescuers", "Rush jobs pay triple"]],
@@ -1229,11 +1237,11 @@ const SPEC = {
 const STROJE = ['dron', 'lod', 'mobil', 'finis'], PESI = ['ts', 'robot', 'niv', 'radar', 'gnss', 'sken'], proVse = (metody, v) => Object.fromEntries(metody.map(m => [m, v]));
 const POCASI = {
   jasno: { nazev: "Clear", popis: ["Business as usual."], vliv: {}, zataz: 0, mlha: 0 },
-  oblacno: { nazev: "Overcast", popis: ["The air doesn't shimmer and the sun doesn't glare.", "Everyone measures 25 % faster."], vliv: proVse([...PESI, ...STROJE], { m: 1.25, v: 1.1 }), zataz: .55, mlha: 0 },
-  vedro: { nazev: "Hot", popis: ["Air shimmers above the ground: leveling reads the staff 30 % slower.", "Lovely light for photos: drones earn 50 % more."], vliv: { niv: { m: .7 }, dron: { c: 1.5 } }, zataz: -.25, mlha: 0 },
-  vitr: { nazev: "Wind", popis: ["Drones and boats fight the wind and are 40 % slower.", "The air is clean: total stations earn 30 % more."], vliv: { dron: { v: .6 }, lod: { v: .6 }, ts: { c: 1.3 }, robot: { c: 1.3 } }, zataz: .2, mlha: 0 },
-  dest: { nazev: "Rain", popis: ["Drones stay grounded and pilots wait, scanners are 40 % slower.", "Wet boots bonus: crews on foot earn 40 % more. But wet soil dampens the radar."], vliv: { dron: { v: 0 }, finis: { v: 0 }, ...proVse(PESI, { c: 1.4 }), sken: { m: .6, c: 1.4 }, radar: { m: .6, c: 1.4 } }, zataz: .9, mlha: .25 },
-  mlha: { nazev: "Fog", popis: ["The prism can't be seen: total stations and scanners measure 35 % slower.", "Fog doesn't bother satellites: GNSS earns 80 % more."], vliv: { ts: { m: .65 }, robot: { m: .65 }, sken: { m: .65 }, gnss: { c: 1.8 } }, zataz: .5, mlha: 1 },
+  oblacno: { nazev: "Overcast", popis: ["The air doesn't shimmer and the sun doesn't glare.", "Everyone measures 25% faster."], vliv: proVse([...PESI, ...STROJE], { m: 1.25, v: 1.1 }), zataz: .55, mlha: 0 },
+  vedro: { nazev: "Hot", popis: ["Air shimmers above the ground: leveling reads the staff 30% slower.", "Lovely light for photos: drones earn 50% more."], vliv: { niv: { m: .7 }, dron: { c: 1.5 } }, zataz: -.25, mlha: 0 },
+  vitr: { nazev: "Wind", popis: ["Drones and boats fight the wind and are 40% slower.", "The air is clean: total stations earn 30% more."], vliv: { dron: { v: .6 }, lod: { v: .6 }, ts: { c: 1.3 }, robot: { c: 1.3 } }, zataz: .2, mlha: 0 },
+  dest: { nazev: "Rain", popis: ["Drones stay grounded and pilots wait, scanners are 40% slower.", "Wet boots bonus: crews on foot earn 40% more. But wet soil dampens the radar."], vliv: { dron: { v: 0 }, finis: { v: 0 }, ...proVse(PESI, { c: 1.4 }), sken: { m: .6, c: 1.4 }, radar: { m: .6, c: 1.4 } }, zataz: .9, mlha: .25 },
+  mlha: { nazev: "Fog", popis: ["The prism can't be seen: total stations and scanners measure 35% slower.", "Fog doesn't bother satellites: GNSS earns 80% more."], vliv: { ts: { m: .65 }, robot: { m: .65 }, sken: { m: .65 }, gnss: { c: 1.8 } }, zataz: .5, mlha: 1 },
 };
 const nazevPocasi = t => t === 'dest' && svet().snih ? "Snow" : POCASI[t].nazev;
 /* ---- Příhody v terénu: [co se stalo, co se stane po klepnutí] ---- */
@@ -1291,18 +1299,18 @@ function udelMedaili(n) {
 const MESTO_ST = [[0, "Hamlet", 80], [150, "Village", 105], [450, "Township", 150], [1100, "City", 187], [2600, "Big city", 999]]; // od kolika obyvatel, jak se jmenuje, kam až sahají parcely
 const MESTO_KROKY = [["Staking out", 25, "Building corners are transferred from the design to the ground. The stakes tell the digger where to dig."], ["Construction", 40, "Builders follow the staked axes. Every floor is checked so the walls stand plumb."], ["As-built check", 25, "Measures where the building really stands. The plat then puts it in the land registry."]];
 const STAVBY_M = { // c povolení, st stupeň města, l obyvatel podle úrovně, max kolik jich smí být
-  dum: { n: "Family house", c: 1, st: 0, l: [40, 80, 140], e: "For every 100 residents you earn 1 % more" },
+  dum: { n: "Family house", c: 1, st: 0, l: [40, 80, 140], e: "For every 100 residents you earn 1% more" },
   park: { n: 'Park', c: 1, st: 0, l: [0, 0, 0], e: "Coffee lasts a second longer", max: 6 },
-  obchod: { n: "Shop", c: 2, st: 0, l: [10, 20, 30], e: "All earnings +2 %", max: 6 },
-  skola: { n: "School", c: 3, st: 1, l: [20, 30, 40], e: "Crews gain 6 % more experience", max: 3 },
-  dilna: { n: "Instrument service", c: 3, st: 1, l: [10, 15, 20], e: "Crews measure 2 % faster", max: 4 },
-  kostel: { n: "Church", c: 4, st: 1, l: [0, 0, 0], e: "Contracts pay 5 % more", max: 2 },
+  obchod: { n: "Shop", c: 2, st: 0, l: [10, 20, 30], e: "All earnings +2%", max: 6 },
+  skola: { n: "School", c: 3, st: 1, l: [20, 30, 40], e: "Crews gain 6% more experience", max: 3 },
+  dilna: { n: "Instrument service", c: 3, st: 1, l: [10, 15, 20], e: "Crews measure 2% faster", max: 4 },
+  kostel: { n: "Church", c: 4, st: 1, l: [0, 0, 0], e: "Contracts pay 5% more", max: 2 },
   bytak: { n: "Apartment house", c: 3, st: 2, l: [160, 300, 480], e: "Many residents in a small space" },
-  urad: { n: "Land registry", c: 4, st: 2, l: [15, 25, 35], e: "Office files pay 10 % more", max: 2 },
-  nadrazi: { n: "Railway station", c: 5, st: 2, l: [20, 30, 40], e: "Crews walk and drive 3 % faster", max: 2 },
+  urad: { n: "Land registry", c: 4, st: 2, l: [15, 25, 35], e: "Office files pay 10% more", max: 2 },
+  nadrazi: { n: "Railway station", c: 5, st: 2, l: [20, 30, 40], e: "Crews walk and drive 3% faster", max: 2 },
   radnice: { n: "Town hall", c: 5, st: 3, l: [20, 30, 40], e: "A permit takes 3 fewer jobs", max: 1 },
-  hvezdarna: { n: "Observatory", c: 5, st: 3, l: [0, 0, 0], e: "All deviations 3 % smaller", max: 2 },
-  vez: { n: "Skyscraper", c: 8, st: 4, l: [500, 800, 1200], e: "Most residents and earnings +3 %", max: 6 },
+  hvezdarna: { n: "Observatory", c: 5, st: 3, l: [0, 0, 0], e: "All deviations 3% smaller", max: 2 },
+  vez: { n: "Skyscraper", c: 8, st: 4, l: [500, 800, 1200], e: "Most residents and earnings +3%", max: 6 },
 };
 const MESTO_X = [-104, 0, 104], MESTO_Z = [-96, 0, 96], mestoRekaX = z => 200 + 5 * Math.sin(z / 40);
 /** Parcely: [x, z, natočení k ulici, vzdálenost od náměstí], seřazené od středu. */
@@ -1335,12 +1343,12 @@ const IK_MESTO = '<path d="M2 25h24" stroke="#29386b" stroke-width="2.200" strok
 
 /* ---- Kancelář: trvalá vylepšení za razítka (platí na všech místech) ------------ */
 const KANCL = [
-  { id: 'jmeno', nazev: "Good name", popis: "All earnings +50 %", max: 20 },
+  { id: 'jmeno', nazev: "Good name", popis: "All earnings +50%", max: 20 },
   { id: 'kapital', nazev: "Starting capital", popis: "You arrive at a new place with money for the first purchases", max: 5 },
   { id: 'technika', nazev: "Own equipment", popis: "You take one more piece of equipment with you (cheapest first)", max: 6 },
-  { id: 'skola', nazev: "Surveyors' school", popis: "Crews gain 40 % more experience", max: 5 },
-  { id: 'boty', nazev: "Archive of records", popis: "8 % more jobs have their control ready in advance", max: 5 },
-  { id: 'kontakty', nazev: "Contacts in offices", popis: "Contracts and rush jobs pay 25 % more", max: 5 },
+  { id: 'skola', nazev: "Surveyors' school", popis: "Crews gain 40% more experience", max: 5 },
+  { id: 'boty', nazev: "Archive of records", popis: "8% more jobs have their control ready in advance", max: 5 },
+  { id: 'kontakty', nazev: "Contacts in offices", popis: "Contracts and rush jobs pay 25% more", max: 5 },
   { id: 'kava', nazev: "Better coffee maker", popis: "Coffee lasts 5 seconds longer", max: 5 },
 ];
 const kancl = id => S.kancl[id] || 0;
@@ -1382,7 +1390,7 @@ function novyStav() {
     verze: 1, penize: 0, vydelano: 0, sit: 0, body: 0, zakazky: 0, porady: 0, klepnuti: 0,
     tymy, urovne, vybaveni: {}, pristroj: {}, bezStroje: 0, bedny: 0, beden: 0, bednyMapa: 0, zvl: {}, sbirka: 2, dl: null, dlH: 0, cesta: [], vetve: {}, domky: [], mezniky: [], fakta: {},      // fakta[id] = 1 odemčeno, 2 přečteno
     trig: false, float: false, dest: false, videl: {}, kroky: {}, kviz: {}, porada: {}, cvic: {}, prihody: 0, ruc: 0, smlouvy: 0,
-    svet: 0, stavba: { svet: -1, e: 0, stavi: false, p: 0 }, staveb: 0, spisy: [], spisu: 0, klid: 1, zakSvet: 0, smlSvet: 0, ukol: 0,   // postup na současném ostrově
+    svet: 0, stavba: { svet: -1, e: 0, stavi: false, p: 0 }, staveb: 0, spisy: [], spisu: 0, klid: 1, zakSvet: 0, smlSvet: 0, ukol: 0, slav: 0,   // slav = pořadí mapy, jejíž dokončení už hra oslavila, zvětšené o jednu; postup na současném ostrově
     mapa: 0, byl: {}, hrdina: null, medaile: {}, presSvet: 0, presnych: 0, mesto: { n: '', p: 0, zk: 0, d: {}, q: [], f: 0, t: 0 },
     razitka: 0, kancl: {},                      // prestiž: razítka a trvalá vylepšení
     cety: Object.fromEntries(Object.keys(METODY).map(m => [m, []])), pribeh: false,
@@ -1504,7 +1512,7 @@ function pridejXP(t, kolik) {
   while (c.ur < x && c.xp >= xpNaUroven(c.ur)) { c.xp -= xpNaUroven(c.ur); povys(t); }
 }
 function povys(t) {
-  const c = t.c, h = jeHrdina(c), n0 = h && titulN(c); c.ur++; if (c.ur >= maxUr(c)) c.xp = 0; samostatne(t); if (h && titulN(c) > n0) { UI.hlaska(`${S.hrdina.jmeno}: ${titul(c)}`, `With the new title, clients pay the whole office ${5 * titulN(c)} % more.`, () => ukazCetu(t)); zvuk(1480); }
+  const c = t.c, h = jeHrdina(c), n0 = h && titulN(c); c.ur++; if (c.ur >= maxUr(c)) c.xp = 0; samostatne(t); if (h && titulN(c) > n0) { UI.hlaska(`${S.hrdina.jmeno}: ${titul(c)}`, `With the new title, clients pay the whole office ${5 * titulN(c)}% more.`, () => ukazCetu(t)); zvuk(1480); }
   const p = polohaTymu(t); napis(p.x, p.y, "Level " + c.ur + '!', jmenoCety(t.m, t.i), '#7a3ff0', 1.25); vyprskni(p.x, p.y, ['#ffd043', '#fff3b0', '#8b5cf6'], 26, 55); zvuk(1320);
   if (c.ur === SPEC_OD && !c.sp) UI.hlaska(jmenoCety(t.m, t.i) + (jeHrdina(c) ? " can choose a specialty" : " can choose a specialty"), "Tap and pick a specialization.", () => ukazCetu(t));
 }
@@ -1668,7 +1676,7 @@ function vybavZacatek() {
   [...VYBAVENI].sort((a, b) => a.cena - b.cena).slice(0, kancl('technika')).forEach(v => { S.vybaveni[v.id] = true; });
   prijem = 0; vynulujTrzby(); toceno = { vse: 0, idle: 0 }; seznamUkolu = null; nabidka = smlouva = null; doNabidky = 40; pocasi = { typ: 'jasno', zbyva: 50, zataz: 0, mlha: 0, dest: 0 }; kava = { zbyva: 0, pauza: 0 }; tempo = { body: .15, zakazky: .03 };
 }
-function odevzdejMapu(kam = nabidkaSvetu()[0]) { if (!mapaHotova()) return false; S.medaile[S.mapa] = Math.max(S.medaile[S.mapa] || 0, medaileTed()); S.razitka += razitkaZaMapu(); S.bedny += BEDEN_MAPA; S.svet++; S.byl[S.mapa] = bylV(S.mapa) + 1; S.mapa = kam; vybavZacatek(); prepniSvet(); uloz(); return true; }
+function odevzdejMapu(kam = nabidkaSvetu()[0]) { if (!mapaHotova()) return false; S.medaile[S.mapa] = Math.max(S.medaile[S.mapa] || 0, medaileTed()); S.razitka += razitkaZaMapu(); S.bedny += BEDEN_MAPA; S.svet++; S.byl[S.mapa] = bylV(S.mapa) + 1; S.mapa = kam; vybavZacatek(); $('dlgMapa').close(); if (!vedleSebe()) sbalPanel(true); prepniSvet(); uloz(); return true; }
 const cenaKancl = k => kancl(k.id) + 1;
 function kupKancl(k) { const c = cenaKancl(k); if (S.razitka < c || kancl(k.id) >= k.max) return; S.razitka -= c; S.kancl[k.id] = kancl(k.id) + 1; uloz(); }
 
@@ -2385,8 +2393,8 @@ const POSTUP = {
     ['priprava', "Preparation", "Flight plan", "Area, flight height and photo overlap are entered. Battery, satellites and the return point are checked.", "Every spot must be in at least five photos, or its height can't be computed.", 'let', .8, 'ovladac'],
     ['vzlet', "Flight", "Takeoff", "The drone climbs and hovers for a moment.", "While hovering the pilot tests the controls. If something were wrong, it's still near the ground.", 'vrtule', 1.2, 'ovladac'],
     ['prelet', "Flight", "Flying to the row", "The drone flies by itself to the start of the next row.", "The pilot watches and can take over at any time.", 'let', 0, 'ovladac'],
-    ['skenuje', "Flight", "Taking photos", "The drone flies in rows and shoots straight down. Neighboring photos overlap by 80 %, rows by 70 %.", "A point photographed from several places can be intersected by rays. That's how flat photos become a 3D model.", 'fotky', 0, 'ovladac'],
-    ['navrat', "Landing", "Return", "The drone returns to the pilot with battery to spare.", "You land at about 25 % at the latest; stronger wind can drain it quickly.", 'let', 0, 'ovladac'],
+    ['skenuje', "Flight", "Taking photos", "The drone flies in rows and shoots straight down. Neighboring photos overlap by 80%, rows by 70%.", "A point photographed from several places can be intersected by rays. That's how flat photos become a 3D model.", 'fotky', 0, 'ovladac'],
+    ['navrat', "Landing", "Return", "The drone returns to the pilot with battery to spare.", "You land at about 25% at the latest; stronger wind can drain it quickly.", 'let', 0, 'ovladac'],
     ['pristani', "Landing", "Landing", "The pilot guides the drone back to the mat.", "Air swirls near the ground, so it descends slowly and straight.", 'vrtule', 1.2, 'ovladac'],
     ['bali', "Landing", "Photo check", "The pilot goes through the photos to see if they're sharp and no row is missing.", "While still on site they can repeat the flight at once.", 'fotky', .7, 'ovladac'],
     ['bali', "Landing", "Packing and battery", "The pilot folds the propellers, swaps the empty battery for a full one, folds the arms and puts the drone back in its case.", "Folded arms and propellers are protected from knocks. One battery lasts about half an hour, so you carry several.", 'kufr', .7, 'drep'],
@@ -5304,7 +5312,7 @@ function kresliPopisky() {
     for (const b of kPraci(z)) if (b.priorita && !b.hotovo) { const q = naObraz(b.x, zem(b.x, b.y) + 9 * posta, b.y); c.lineWidth = 5; c.strokeStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(q.x, q.y, 15, 0, TAU); c.stroke(); c.strokeStyle = '#ff7a1f'; c.lineCap = 'round'; c.beginPath(); c.arc(q.x, q.y, 15, -Math.PI / 2, -Math.PI / 2 + TAU * b.klep / (ma('zapisnik') ? 2 : 3)); c.stroke(); }
   }
   if (MAPA.velka?.popis && k.d < 1100) { const [N, h, t] = MAPA.velka.popis, q = naObraz(...bodM(N, 0, h, 0)); popisek(t, q.x, q.y, 13, '#17864a'); }
-  if (!uci && MAPA.velka && S.stavba.svet === S.svet && S.stavba.stavi) { const v = MAPA.velka, p = naObraz(v.x, v.h + (S.stavba.e > 2 ? 165 : 70), v.y); bublina(`${ETAPY[S.stavba.e].stavi} ${Math.floor(S.stavba.p * 100)} %`, p.x, p.y, '#ffd043', '#29386b', 1, true); }
+  if (!uci && MAPA.velka && S.stavba.svet === S.svet && S.stavba.stavi) { const v = MAPA.velka, p = naObraz(v.x, v.h + (S.stavba.e > 2 ? 165 : 70), v.y); bublina(`${ETAPY[S.stavba.e].stavi} ${Math.floor(S.stavba.p * 100)}%`, p.x, p.y, '#ffd043', '#29386b', 1, true); }
   // co zrovna četa dělá
   if (k.d < 1000) for (const t of tymy) {
     let co = null, o = null;
@@ -5979,7 +5987,7 @@ const uzky = innerWidth <= 440;
     const cb = cekajiciBody(); $('odznakC').hidden = !cb; text($('odznakC'), String(cb)); obnovVedeni();
     $('odznakK').hidden = !S.bedny && !KANCL.some(k => kancl(k.id) < k.max && S.razitka >= cenaKancl(k)) && !VYBAVENI.some(v => !v.potreba && !ma(v.id) && S.penize >= cenaVybaveni(v)); $('odznakS').hidden = !nabidka; text($('smlS'), smlouva ? Math.ceil(smlouva.zbyva) + ' s' : "Contracts");
     $('smlP').hidden = !smlouva; if (smlouva) $('smlP').firstChild.style.transform = `scaleX(${omez(smlouva.zbyva / smlouva.cas, 0, 1)})`; $('mapaP').firstChild.style.transform = `scaleX(${omez(S.zakSvet / cilSveta(), 0, 1)})`;
-    $('odznakA').hidden = !mapaHotova(); text($('mapaS'), mapaHotova() ? "Atlas complete" : `Atlas ${Math.floor(S.zakSvet / cilSveta() * 100)} %`);
+    $('odznakA').hidden = !mapaHotova(); text($('mapaS'), mapaHotova() ? "Atlas complete" : `Atlas ${Math.floor(S.zakSvet / cilSveta() * 100)}%`);
   },
 
   hlaska(nadpis, popis, klik) {
@@ -6485,7 +6493,7 @@ function listMetoda(o, m) {
       const dv = prvek(w, 'div', 'dvojice'), zamek = () => uroven(m) >= UR_MAX;
       koupit(dv, { cls: 'hlavni', coFn: () => `Level ${uroven(m) + 1}${pribude(m, 1) ? " + crew" : ''}`, cena: () => cenaUrovni(m, 1), klik: () => kupUroven(m, 1), drz: true, zamek }).dataset.co = 'uroven';
       koupit(dv, { cls: 'vedle', coFn: () => `Up to ${kam()}${pribude(m, kam() - uroven(m)) ? " + crew" : ''}`, cena: () => cenaUrovni(m, kam() - uroven(m)), klik: () => kupUroven(m, kam() - uroven(m)), zamek });
-      prvek(w, 'p', 'drobne', "Each level raises the point price by 12 %. Hold to buy faster.");
+      prvek(w, 'p', 'drobne', "Each level raises the point price by 12%. Hold to buy faster.");
     }
     prvek(w, 'h3', '', "Earn more"); const a = prvek(w, 'div', 'akce'); tlacitkoCviceni(a, m); tlacitkoPorady(a, m); if (KVIZ[m]) tlacitkoKvizu(a, m);
     vic(w, 'praxe_' + m, "How it's measured", `<p>${d.praxe}</p>`);
@@ -6502,7 +6510,7 @@ function listMetoda(o, m) {
 function radaPristroju(w, m) {
   if (!PRISTROJE[m]) { const d = MISTNI[S.mapa]; if (!d) return; const mam = S.zvl[S.mapa]; prvek(w, 'h3', '', "Special gear"); const e = prvek(prvek(w, 'ol', 'radaP'), 'li', 'ma'); prvek(e, 'img').src = obrazky['zvV' + S.mapa] || ''; prvek(e, 'b', '', d.vec[0]); prvek(e, 'span', '', d.vec[1]); prvek(e, 'em', '', mam ? "You have it in the store" : "Comes to the store after the first finished job"); return; }
   const n = stupenP(m), P = PRISTROJE[m]; prvek(w, 'h3', '', n >= 3 ? "Instrument" : `Instrument<span>more from a crate</span>`); const l = prvek(w, 'ol', 'radaP');
-  P.forEach(([nazev, par, proc], i) => { const e = prvek(l, 'li', i < n ? 'mel' : i === n ? 'ma' : i === n + 1 ? 'dalsi' : 'pak'); obrPristroje(e, m, i); prvek(e, 'b', '', nazev); prvek(e, 'span', '', par); if (i === n) prvek(e, 'em', '', "They measure with this"); if (i === n + 1) { prvek(e, 'p', '', proc); prvek(e, 'p', 'zisk', "Once it drops from a crate: point pays 30 % more, measuring 12 % faster"); } });
+  P.forEach(([nazev, par, proc], i) => { const e = prvek(l, 'li', i < n ? 'mel' : i === n ? 'ma' : i === n + 1 ? 'dalsi' : 'pak'); obrPristroje(e, m, i); prvek(e, 'b', '', nazev); prvek(e, 'span', '', par); if (i === n) prvek(e, 'em', '', "They measure with this"); if (i === n + 1) { prvek(e, 'p', '', proc); prvek(e, 'p', 'zisk', "Once it drops from a crate: point pays 30% more, measuring 12% faster"); } });
   prvek(w, 'button', 'odkaz', "Whole equipment store").onclick = otevriTechniku;
 }
 /** Obrázek přístroje; dokud není nakreslený, drží mu místo prázdný čtverec. */
@@ -6524,7 +6532,7 @@ function otevriTechniku(novy) {
       PRISTROJE[m].forEach((p, i) => {
         const vyb = vybrana && vybrana[0] === m && vybrana[1] === i, e = prvek(l, 'button', 'prih' + (i === n ? ' nyni' : i === n + 1 ? ' dalsi' : i > n ? ' chybi' : '') + (vyb ? ' vybr' : '') + (novy === m && i === n ? ' novy' : '')); obrPristroje(e, m, i); prvek(e, 'span', '', p[0].split(',')[0].replace('FlexLine ', ''));
         if (i === n) prvek(e, 'em', '', "measures"); if (i === n + 1) prvek(e, 'em', '', "from crate"); e.setAttribute('aria-label', `${p[0]}, ${i === n ? "in use" : i < n ? "owned" : "missing"}`); e.setAttribute('aria-expanded', !!vyb); e.onclick = () => { vybrana = vyb ? null : [m, i]; otevriTechniku(); };
-        if (vyb) { const q = prvek(null, 'div', 'stitek', `<b>${p[0]}</b><p>${p[1].replace(/^./, c => c.toUpperCase())}.${p[2] ? ' ' + p[2] : " The basic machine every crew starts with."}</p>`); setTimeout(() => q.scrollIntoView({ block: 'nearest' })); g.append(q); if (i === n + 1) { prvek(q, 'p', '', "Can drop from any crate. Points then pay 30 % more and measuring is 12 % faster."); } else if (i > n) prvek(q, 'p', '', `Get ${PRISTROJE[m][n + 1][0]} first.`); }
+        if (vyb) { const q = prvek(null, 'div', 'stitek', `<b>${p[0]}</b><p>${p[1].replace(/^./, c => c.toUpperCase())}.${p[2] ? ' ' + p[2] : " The basic machine every crew starts with."}</p>`); setTimeout(() => q.scrollIntoView({ block: 'nearest' })); g.append(q); if (i === n + 1) { prvek(q, 'p', '', "Can drop from any crate. Points then pay 30% more and measuring is 12% faster."); } else if (i > n) prvek(q, 'p', '', `Get ${PRISTROJE[m][n + 1][0]} first.`); }
       });
     }
   }
@@ -6554,7 +6562,7 @@ function otevriBednuOkno() {
 }
 function bednaNapis() {
   const n = $('bednaN'), kolik = S.nastaveni.efekty ? 3 : 1; n.style.opacity = bed.f === 'pad' || bed.f === 'vybuch' ? 0 : 1;
-  n.innerHTML = `<div class="rany">${Array.from({ length: kolik }, (_, i) => `<i${i < bed.rany ? ' class="ma"' : ''}></i>`).join('')}</div>${["Tap to pry it open", "It's giving, again!", "One last blow!"][Math.min(bed.rany, 2)]}${bed.rany ? '' : `<small>${dilyPristroju() >= VSECH_PRISTROJU ? "You have all the machines, there's money inside" : S.bezStroje ? "This time there's surely a machine inside" : `Instrument ${BEDNA[0][1]} %, money ${BEDNA[1][1]} %`}</small>`}`;
+  n.innerHTML = `<div class="rany">${Array.from({ length: kolik }, (_, i) => `<i${i < bed.rany ? ' class="ma"' : ''}></i>`).join('')}</div>${["Tap to pry it open", "It's giving, again!", "One last blow!"][Math.min(bed.rany, 2)]}${bed.rany ? '' : `<small>${dilyPristroju() >= VSECH_PRISTROJU ? "You have all the machines, there's money inside" : S.bezStroje ? "This time there's surely a machine inside" : `Instrument ${BEDNA[0][1]}%, money ${BEDNA[1][1]}%`}</small>`}`;
 }
 /** Klepnutí: každé jednou zapáčí, třetí bednu rozlomí. */
 function bednaKlep() {
@@ -6669,10 +6677,10 @@ function udaje(t, k) {
   if (t.m === 'mistni') return ['meri', 'chuze'].includes(t.stav) ? `${METODY.mistni.jednotka} ${t.n + 1} of ${t.cile().length}` : '';
   if (t.m === 'dul') return ['hleda', 'jde', 'pripoj', 'ven'].includes(t.stav) ? '' : `level ${t.k + 1}  depth ${fmt(120 * (t.k + 1))} m${t.stav === 'meri' ? `  point ${t.n + 1} of ${t.typ.body.length}` : ''}`;
   if (t.m === 'budova' || t.m === 'tunel') return ['hleda', 'jde', 'pripoj', 'patro', 'ven'].includes(t.stav) ? '' : t.m === 'budova' ? `${["ground floor", "1st floor", "2nd floor"][t.k]}  points ${t.n} of ${VNITREK.dum.body.length}` : `profile ${t.k + 1}  points ${t.n} of ${VNITREK.tunel.body.length}${k.klic === 'vyska' ? "  crown −" + (7 - t.k * 2) + ' mm' : ''}`;
-  if (t.m === 'finis') return k.nazev === "Deviation from the design" && t.kp > .5 ? `difference ${t.odch > 0 ? '+' : ''}${t.odch ?? 1} mm` : t.usek && t.stav === 'poklada' ? `paved ${Math.round((t.sx - t.usek.x0) * m)} of ${Math.round((t.usek.x1 - t.usek.x0) * m)} m  ${t.usek.tr?.kruh ? "roundabout, slope outward 2.5 %" : t.usek.tr ? (Math.abs(Math.sin(t.na(t.sx + 9).u - t.na(t.sx - 9).u)) > .08 ? "bend, slope inward 4 %" : "exit, slope 2.5 %") : "layer 40 mm"}` : '';
+  if (t.m === 'finis') return k.nazev === "Deviation from the design" && t.kp > .5 ? `difference ${t.odch > 0 ? '+' : ''}${t.odch ?? 1} mm` : t.usek && t.stav === 'poklada' ? `paved ${Math.round((t.sx - t.usek.x0) * m)} of ${Math.round((t.usek.x1 - t.usek.x0) * m)} m  ${t.usek.tr?.kruh ? "roundabout, slope outward 2.5%" : t.usek.tr ? (Math.abs(Math.sin(t.na(t.sx + 9).u - t.na(t.sx - 9).u)) > .08 ? "bend, slope inward 4%" : "exit, slope 2.5%") : "layer 40 mm"}` : '';
   if (t.m === 'mobil' && k.klic === 'jede') return `50 km/h  ${sour(t)}`;
   if (t.m === 'sken' && k.klic === 'skenuje') return `${fmt(Math.round(t.mer * 24e6 / 1e5) * 1e5)} points`;
-  if (t.m === 'dron') { const b = `battery ${Math.max(5, Math.round(t.baterie * 100))} %`; if (k.obr === 'let' || k.obr === 'fotky') return `height ${Math.round(t.vys * 80) || 80} m  ${b}`; if (k.cast === "Preparation" && k.obr !== 'dest') return b; }
+  if (t.m === 'dron') { const b = `battery ${Math.max(5, Math.round(t.baterie * 100))}%`; if (k.obr === 'let' || k.obr === 'fotky') return `height ${Math.round(t.vys * 80) || 80} m  ${b}`; if (k.cast === "Preparation" && k.obr !== 'dest') return b; }
   return '';
 }
 const prepinacDeniku = (t, i) => { const d = prvek(t, 'div', 'prepD'); ["Did you know", "Glossary"].forEach((n, j) => { const b = prvek(d, 'button', '', n); b.setAttribute('aria-pressed', i === j); b.onclick = () => j ? UI.otevriSlovnik() : UI.otevriDenik(); }); };
@@ -6802,7 +6810,7 @@ function kresliVyuku(na) {
     case 'sken': { box('#20284c'); const n = 260 * (t.stav === 'skenuje' ? t.mer / .75 : p) | 0; for (let i = 0; i < n; i++) { const a = i / 260 * 100, y = i * 37 % 60; box(['#2f7df6', '#19c3d6', '#35cf6b', '#ffd043', '#ff6b4a'][4 - (y / 12 | 0)], a, 20 + y + (a > 30 && a < 70 ? 0 : 26 * (y < 26)), 2, 2); } stativ(50, 98, 18, .6); break; }
     case 'koule': krajina(); [[22, 0], [78, .33], [50, .66]].forEach(([x, o]) => { if (p > o) { cara('#34406e', 3, x, 84, x, 58); kruh(x, 48, 12, '#fff', '#a9bbdd'); } }); break;
     case 'prekryt': box('#eaf7e2'); c.globalAlpha = .55; kruh(36, 50, 29, '#2f7df6'); kruh(66, 50, 29, '#ff8a3d'); c.globalAlpha = 1; box('#fff', 43, 24, 16, 52); kruh(36, 50, 3.5, '#20284c'); kruh(66, 50, 3.5, '#20284c'); nap("overlap", 51, 94, 12); break;
-    case 'fotky': { box('#8fd070'); box('#d9c79a', 0, 40, 100, 12); box('#ffffff', 62, 12, 20, 16); const n = Math.floor(cas * 1.6 % 6); for (let i = 0; i <= n; i++) { c.globalAlpha = .28; box('#2f7df6', 4 + i * 10, 20, 38, 60); c.globalAlpha = 1; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(4 + i * 10, 20, 38, 60); } nap(t.m === 'dron' ? "overlap 80 %" : 'panorama', 50, 95, 12); break; }
+    case 'fotky': { box('#8fd070'); box('#d9c79a', 0, 40, 100, 12); box('#ffffff', 62, 12, 20, 16); const n = Math.floor(cas * 1.6 % 6); for (let i = 0; i <= n; i++) { c.globalAlpha = .28; box('#2f7df6', 4 + i * 10, 20, 38, 60); c.globalAlpha = 1; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(4 + i * 10, 20, 38, 60); } nap(t.m === 'dron' ? "overlap 80%" : 'panorama', 50, 95, 12); break; }
     case 'let': { box('#a9dc85'); const q = [12, 18, 88, 18, 88, 38, 12, 38, 12, 58, 88, 58, 88, 78, 12, 78]; cara('#fff', 3, ...q); const u = cas * .12 % 1 * 7, i = u | 0, f = u - i, x = mix(q[i * 2], q[i * 2 + 2], f), y = mix(q[i * 2 + 1], q[i * 2 + 3], f); kruh(x, y, 7, '#14b8b0', '#fff'); for (const [a, b] of [[22, 28], [78, 68]]) { box('#fff', a - 5, b - 5, 10, 10); box('#20284c', a - 5, b - 5, 5, 5); box('#20284c', a, b, 5, 5); } break; }
     case 'vlicovani': { box('#8fd070'); box('#d9c79a', 0, 58, 100, 12); const n = Math.min(4, Math.floor(cas % 5)); [[22, 24], [78, 26], [74, 82], [20, 84]].forEach(([x, y], i) => { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) box(a === b ? '#141a38' : '#ffffff', x - 8 + a * 8, y - 8 + b * 8, 8, 8); if (i < n) { cara('#ff2f3f', 2, x - 12, y, x + 12, y); cara('#ff2f3f', 2, x, y - 12, x, y + 12); c.fillStyle = '#ffffff'; c.fillRect(x - 15, y + 11, 30, 9); c.fillStyle = '#17864a'; c.font = '700 8px system-ui'; c.textAlign = 'center'; c.fillText('Y X Z', x, y + 18.5); } }); break; }
     case 'terc': box('#9bdc7a'); box('#fff', 18, 18, 64, 64); box('#20284c', 18, 18, 32, 32); box('#20284c', 50, 50, 32, 32); kruh(50, 50, 4, '#e8364a'); break;
@@ -7123,7 +7131,7 @@ const ROZHODNUTI = {
   "Choosing the resolution": ["You're scanning a facade with fine stucco. Which resolution do you pick?", "A point every 6 mm at ten meters", "A point every 5 cm, to be quick", "The densest possible, even for the meadow around", "Details must show, but a needlessly dense scan takes many times longer."],
   "Overlap check": ["Two neighboring scans share only one sphere. Is that enough?", "No, I'll add a setup between them", "Yes, one sphere gives the position", "Yes, I'll join them by hand", "Scans with no shared surfaces and one sphere can rotate freely against each other."],
   "Airspace check": ["The site lies in a controlled zone by an airport. What do you do?", "Find the conditions and request permission", "Fly low, that doesn't count", "Fly only briefly", "Planes and helicopters fly low there too."],
-  "Flight plan": ["What photo overlap do you set?", "80 % in a row and 70 % between rows", "20 % everywhere, just to join the edges", "None, photos go side by side", "Every spot must be seen from several sides, or height can't be computed."],
+  "Flight plan": ["What photo overlap do you set?", "80% in a row and 70% between rows", "20% everywhere, just to join the edges", "None, photos go side by side", "Every spot must be seen from several sides, or height can't be computed."],
   "Photo check": ["Three photos are blurred. What now?", "Fly that part again while I'm here", "Delete them and hope", "Sharpen them on the computer", "Coming back tomorrow means different light, different shadows and an extra trip."],
   "Georeferencing": ["How many measured targets do you need?", "At least three, better more, with a few kept for checking", "One in the middle", "None, the drone has GPS", "Three points give position, scale and tilt. Only extra ones show how precise the model is."],
   "Transducer draft": ["The transducer hangs 0.4 m below the surface and measured 3.1 m. What's the depth?", "3.5 m", "2.7 m", "3.1 m", "Sonar measures down from itself, so the draft is added."],
@@ -7147,7 +7155,7 @@ const NAVOD = { nohy: "Change the leg lengths until the bubble slides into the c
 const cvLide = t => [t.geodet, t.figurant, t.druhy, t.g, t.pom, t.pom2, ...(t.lide || [])].filter(Boolean);
 function tlacitkoCviceni(w, m, t) {
   const b = prvek(w, 'button', 'uc cvt', IK_RUKA + "<b>Try it yourself</b><span></span>"), p = b.lastChild; b.dataset.co = 'cvic'; b.onclick = () => { const q = t || tymy.find(x => x.m === m); if (q) zacniCvic(q); };
-  UI.prvky.push(() => { const n = S.cvic[m], je = S.tymy[m] > 0; b.disabled = !je; text(p, !je ? "Get at least one crew first." : n ? `Best result ${n} %. Try to beat it.` : "Guide the surveyor step by step and the crew earns up to 2.5 times more."); });
+  UI.prvky.push(() => { const n = S.cvic[m], je = S.tymy[m] > 0; b.disabled = !je; text(p, !je ? "Get at least one crew first." : n ? `Best result ${n}%. Try to beat it.` : "Guide the surveyor step by step and the crew earns up to 2.5 times more."); });
 }
 function zacniCvic(t) {
   cv = null; sleduj(t); pauza = false; if (t.zakazka && !t.zakazka.hotova) t.skonci ? t.skonci() : t.konec(); if (t.m === 'gnss') { t.uvolni(); t.g.trasa = []; t.stav = 'start'; t.cas = 0; } t.kk = null; t.ki = t.kp = 0; t.kde = 0;
@@ -7280,7 +7288,7 @@ function cvLat(c, X, Y, h) {
 function cvKonec() {
   cv.konec = true; cv.u = null; const m = cv.m, v = omez(Math.round(100 - 100 * cv.chyb / (cv.n + 4)), 0, 100), n = v >= 95 ? 2.5 : v >= 75 ? 2 : 1.5, hv = v >= 95 ? 3 : v >= 75 ? 2 : 1, driv = S.porada[m] || 1; S.porada[m] = Math.max(driv, n); if (!(S.cvic[m] >= v)) { pridejXP(cv.t, xpNaUroven(cv.t.c.ur) * .25); S.cvic[m] = v; } uloz(); zvuk(1320);
   const p = polohaTymu(cv.t); vyprskni(p.x, p.y, KONFETY, 20 + 14 * hv, 60); cvRekni(cv.chyby.length ? "Remember: " + cv.chyby.slice(-2).join(' ') : "Not a single mistake. That's how it's done.");
-  cvKarta(`${'★'.repeat(hv)}${'☆'.repeat(3 - hv)}  ${v} %`, `${cv.n} ${tvarPoctu(cv.n, "step", "steps", "steps")}, ${cv.chyb} ${tvarPoctu(cv.chyb, 'mistake', 'mistakes', 'mistakes')}. ${METODY[m].nazev} now earns ×${carka(S.porada[m])} on this map.`, [["Try again", () => zacniCvic(cv.t)], ["Done", () => { cvZrus(); obnovVyuku(); }, 'kup']]); UI.obnov(true);
+  cvKarta(`${'★'.repeat(hv)}${'☆'.repeat(3 - hv)}  ${v}%`, `${cv.n} ${tvarPoctu(cv.n, "step", "steps", "steps")}, ${cv.chyb} ${tvarPoctu(cv.chyb, 'mistake', 'mistakes', 'mistakes')}. ${METODY[m].nazev} now earns ×${carka(S.porada[m])} on this map.`, [["Try again", () => zacniCvic(cv.t)], ["Done", () => { cvZrus(); obnovVyuku(); }, 'kup']]); UI.obnov(true);
 }
 let porada = null;
 const zamichej = p => { for (let i = p.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; } return p; };
@@ -7329,7 +7337,7 @@ function listCety(o, t) {
     SPEC[t.m].forEach((x, i) => { prvek(q, 'button', '', `<b>${x[0]}</b><span>${x[1]}</span>`).onclick = () => zvolObor(t, i + 1); });
   }
   if (kde === 'kar') { // kariéra: tituly a co přinášejí
-    prvek(w, 'h3', '', `Career<span>clients pay +${5 * titulN(c)} %</span>`); const l = prvek(w, 'ol', 'kariera'), n = titulN(c); TITULY.forEach(([u, t], i) => prvek(l, 'li', i < n ? 'ma' : i === n ? 'ma ted' : '', `<b>${t}</b><span>${i <= n ? '' : "level " + u}</span>`));
+    prvek(w, 'h3', '', `Career<span>clients pay +${5 * titulN(c)}%</span>`); const l = prvek(w, 'ol', 'kariera'), n = titulN(c); TITULY.forEach(([u, t], i) => prvek(l, 'li', i < n ? 'ma' : i === n ? 'ma ted' : '', `<b>${t}</b><span>${i <= n ? '' : "level " + u}</span>`));
     prvek(w, 'p', 'drobne', `${S.hrdina.jmeno} starts every map with you and grows up to level ${HRD_MAX}. The usual deviation is now ${carka(Math.round(chybaC(t) * 10) / 10)} mm.`); return; }
   prvek(w, 'h3', volno ? 'vyzva' : '', `Skills<span>${volno ? `choose ${volno}` : max ? '' : "next at level " + (c.ur + 1)}</span>`);
   for (const k of dovedC(c)) {
@@ -7359,7 +7367,7 @@ function listKancelar(o) {
     }
   } else {
     if (!S.spisy.length) prvek(w, 'p', 'drobne', S.spisu ? "Everything is processed. Crews will bring more data from the field." : "When crews finish a job, surveyors here turn the points into a map.");
-    else { const d = prvek(w, 'div', 'stul'); S.spisy.forEach(q => { const b = prvek(d, 'button', 'spis ' + q.t, `<svg viewBox="0 0 44 44" aria-hidden="true">${SPISY[q.t].ik}</svg><b>${SPISY[q.t].nazev}</b><span></span><span class="pruh"><i></i></span>`), i = b.querySelector('i'); b.onclick = () => otevriKancl(q); UI.prvky.push(() => { const n = naStole().indexOf(q); text(b.children[2], q.ces ? `${q.n}, on its way from the field` : n < U_STOLU ? `${q.n}, ${Math.floor((q.p || 0) * 100)} % done` : `${q.n}, waiting`); i.style.width = (q.p || 0) * 100 + '%'; }); }); }
+    else { const d = prvek(w, 'div', 'stul'); S.spisy.forEach(q => { const b = prvek(d, 'button', 'spis ' + q.t, `<svg viewBox="0 0 44 44" aria-hidden="true">${SPISY[q.t].ik}</svg><b>${SPISY[q.t].nazev}</b><span></span><span class="pruh"><i></i></span>`), i = b.querySelector('i'); b.onclick = () => otevriKancl(q); UI.prvky.push(() => { const n = naStole().indexOf(q); text(b.children[2], q.ces ? `${q.n}, on its way from the field` : n < U_STOLU ? `${q.n}, ${Math.floor((q.p || 0) * 100)}% done` : `${q.n}, waiting`); i.style.width = (q.p || 0) * 100 + '%'; }); }); }
     prvek(w, 'button', 'odkaz', "Peek into the office").onclick = navstivKancl;
   }
 }
@@ -7541,7 +7549,7 @@ function otevriSpis(sp) {
     chyba(h) { chyb++; zvuk(240); vada.hidden = false; vada.textContent = h; vada.scrollIntoView({ block: 'nearest' }); },
     konec(h) {
       vada.hidden = true; zpr.className = 'zpravaS ano'; zpr.textContent = h; const k = Math.max(.4, 1 - chyb * .2); prvek(t, 'p', 'proc', D.proc);
-      const b = prvek(t, 'button', 'kup', `Hand in for ${fmtKc(Math.round(cenaSpisu(sp, true) * k))}`); prvek(t, 'p', 'drobne', chyb ? `${chyb} corrections, reward ${Math.round(k * 100)} %.` : "No corrections, full reward.");
+      const b = prvek(t, 'button', 'kup', `Hand in for ${fmtKc(Math.round(cenaSpisu(sp, true) * k))}`); prvek(t, 'p', 'drobne', chyb ? `${chyb} corrections, reward ${Math.round(k * 100)}%.` : "No corrections, full reward.");
       b.onclick = () => { if (!odevzdejSpis(sp, k, true)) return; zvuk(1240); UI.obnov(true); $('dlgSpis').close(); };
       setTimeout(() => b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
     },
@@ -7574,7 +7582,7 @@ function otevriSmlouvy() { prepni('smlouvy'); }
 const stavbaBezi = () => !!MAPA.velka && S.stavba.svet === S.svet;
 function karticka(o) {
   if (!stavbaBezi()) return; const s = S.stavba, hot = s.e >= ETAPY.length, b = prvek(o, 'button', 'stavbaK', '<i></i><b></b><span></span>'); b.onclick = otevriStavbu;
-  UI.prvky.push(() => { const q = S.stavba, E = ETAPY[q.e], z = zakazky.find(z => z.velka && !z.hotova); text(b.children[1], `${jmenoStavby()}, ${hot || !E ? 'done' : `stage ${q.e + 1} of ${ETAPY.length}`}`); text(b.children[2], !E ? "The building stands and is in the land registry." : q.stavi ? `Under construction: ${E.stavi}, ${Math.floor(q.p * 100)} %` : `Being surveyed: ${E.nazev}${z ? `, ${z.body.filter(p => p.hotovo).length} of ${z.body.length} points` : ''}`); b.firstChild.style.width = Math.min(100, (q.e + (q.stavi ? .5 + q.p / 2 : 0)) / ETAPY.length * 100) + '%'; });
+  UI.prvky.push(() => { const q = S.stavba, E = ETAPY[q.e], z = zakazky.find(z => z.velka && !z.hotova); text(b.children[1], `${jmenoStavby()}, ${hot || !E ? 'done' : `stage ${q.e + 1} of ${ETAPY.length}`}`); text(b.children[2], !E ? "The building stands and is in the land registry." : q.stavi ? `Under construction: ${E.stavi}, ${Math.floor(q.p * 100)}%` : `Being surveyed: ${E.nazev}${z ? `, ${z.body.filter(p => p.hotovo).length} of ${z.body.length} points` : ''}`); b.firstChild.style.width = Math.min(100, (q.e + (q.stavi ? .5 + q.p / 2 : 0)) / ETAPY.length * 100) + '%'; });
 }
 function otevriStavbu() {
   if (!stavbaBezi()) return; const o = $('stavbaTelo'), s = S.stavba, E = ETAPY[s.e]; o.textContent = ''; text($('tStavba'), jmenoStavby());
@@ -7584,25 +7592,40 @@ function otevriStavbu() {
   if (!$('dlgStavba').open) $('dlgStavba').showModal();
 }
 
+/** Kam dál, když je mapa hotová. */
+function vyberCile(w, kratce) {
+  const vyjet = kratce ? "Go here" : `Set off, +${razitkaZaMapu()} stamps and ${BEDEN_MAPA} crates`;
+  prvek(w, 'h3', '', "Where to next?");
+  const vyber = prvek(w, 'div', 'vyber'); let jiste = null;
+  for (const i of nabidkaSvetu()) {
+    const q = svet(i), b = prvek(vyber, 'button', 'cil', `${obrazky['svet' + i] ? `<img src="${obrazky['svet' + i]}" alt="">` : ''}<span><b>${nazevSveta(i)}</b><i>${q.typ}</i><p>${q.pravidlo.replace(/\.$/, '')}.</p><em>${vyjet}</em></span>`);
+    b.dataset.co = 'odevzdat'; b.style.cssText = `--o1:${q.barvy.obloha[0]};--o2:${q.barvy.obloha[1]}`;
+    b.onclick = () => { if (jiste !== b) { vyber.querySelectorAll('em').forEach(e => { e.textContent = vyjet; }); jiste = b; b.querySelector('em').textContent = "Tap again and off we go"; return; } odevzdejMapu(i); };
+  }
+  const zpet = SVETY.map((_, i) => i).filter(i => i !== S.mapa && bylV(i) && (S.medaile[i] || 1) < 3); if (zpet.length) { prvek(w, 'h3', '', "Return for a better medal"); const l = prvek(w, 'div', 'vratit'); let j = null; for (const i of zpet) { const b = prvek(l, 'button', '', `${MED_SVG(S.medaile[i] || 1)}<span>${svet(i).nazev}</span>`); b.onclick = () => { if (j === b) return odevzdejMapu(i); if (j) j.lastChild.textContent = j.dataset.n; j = b; b.dataset.n = svet(i).nazev; b.lastChild.textContent = "Again and off we go"; }; } }
+  prvek(w, 'p', 'drobne', "Your chief surveyor, crew experience, stamps and diary travel with you. So do instruments from the equipment store. Money, levels and equipment stay here.");
+}
+/** Předání hotové mapy: jednou samo, potom kdykoli z úkolu nebo atlasu. */
+function otevriPredani() {
+  if (!mapaHotova()) return; S.slav = S.svet + 1; const o = $('mapaTelo'), r = razitkaZaMapu(), m = Math.max(medaileTed(), S.medaile[S.mapa] || 0); o.textContent = '';
+  const h = prvek(o, 'div', 'hotMapa'), cv = prvek(h, 'canvas'), klid = !S.nastaveni.efekty, t0 = performance.now(); prvek(h, 'div', '', nazevSveta()).style.animationDuration = klid ? '0s' : '';
+  const kresli1 = t => { const p = klid ? 1 : omez((t - t0) / 1300, 0, 1); kresliMapku(cv, p); if (p < 1 && $('dlgMapa').open) requestAnimationFrame(kresli1); else if (!klid) zvuk(1480); };
+  prvek(o, 'div', 'vysl', `<div><b>${fmt(S.zakSvet)}</b>jobs</div><div><b>${fmt(S.presSvet)}</b>precise</div><div><b>${MED_SVG(m)}</b>${MED_JM[m]}</div>`);
+  prvek(o, 'p', 'odmena', `Reward: ${r} ${tvarPoctu(r, "stamp", "stamps", "stamps")} and ${BEDEN_MAPA} crates. Use them in the Office.`);
+  vyberCile(o, true); const z = prvek(o, 'button', 'doMesta', "<span><b>Stay a little longer</b><i>More jobs here bring up to 10 extra stamps.</i></span>"); z.onclick = () => $('dlgMapa').close();
+  kresliMapku(cv, klid ? 1 : 0); if (!$('dlgMapa').open) $('dlgMapa').showModal(); o.scrollTop = 0; requestAnimationFrame(kresli1); uloz();
+}
+/** Hotová mapa se ohlásí sama, ale nikdy neskočí do rozdělané práce ani do sledování čety. */
+const cekaPredani = () => !uvod && S.slav !== S.svet + 1 && mapaHotova() && !sledovana && !cv && !film && !bed && !dlO && !$('prechod') && performance.now() - minulyDotyk > 1200 && !document.querySelector('dialog[open]');
 /* --- Atlas: postup zdejší mapy, razítka a přehled míst --- */
 function listAtlas(o, jenPrehled) {
   const c = cilSveta(), hot = mapaHotova(), pr = Math.floor(S.zakSvet / c * 100);
   const kde = jenPrehled ? '' : casti(o, 'atlas', [['mapa', "This map", () => hot, true], ['svet', "Whole world"]]);
   if (kde === 'svet') return mistaAtlasu(prvek(o, 'div', 'obsah'));
+  if (hot && !jenPrehled) { const p = prvek(o, 'div', 'obsah'); vyberCile(p); }
   const cv = prvek(o, 'canvas'); cv.id = 'mapka'; kresliMapku(cv);
   const w = prvek(o, 'div', 'obsah');
-  prvek(w, 'div', 'misto', `<h2>${nazevSveta()}</h2><b>${Math.min(100, pr)} %</b><span class="pruh"><i style="width:${Math.min(100, pr)}%"></i></span><p>${hot ? "The map is complete! Keep measuring and you'll get up to 10 extra stamps." : `${fmt(S.zakSvet)} of ${fmt(c)} jobs. For a finished map you get ${razitkaZaMapu()} ${tvarPoctu(razitkaZaMapu(), "stamp", "stamps", "stamps")} and ${BEDEN_MAPA} crates and move on.`}</p>`);
-  if (hot && !jenPrehled) {
-    prvek(w, 'h3', '', "Where to next?");
-    const vyber = prvek(w, 'div', 'vyber'); let jiste = null;
-    for (const i of nabidkaSvetu()) {
-      const q = svet(i), b = prvek(vyber, 'button', 'cil', `${obrazky['svet' + i] ? `<img src="${obrazky['svet' + i]}" alt="">` : ''}<span><b>${nazevSveta(i)}</b><i>${q.typ}</i><p>${q.pravidlo.replace(/\.$/, '')}.</p><em>Set off, +${razitkaZaMapu()} stamps and ${BEDEN_MAPA} crates</em></span>`);
-      b.dataset.co = 'odevzdat'; b.style.cssText = `--o1:${q.barvy.obloha[0]};--o2:${q.barvy.obloha[1]}`;
-      b.onclick = () => { if (jiste !== b) { vyber.querySelectorAll('em').forEach(e => { e.textContent = `Set off, +${razitkaZaMapu()} stamps and ${BEDEN_MAPA} crates`; }); jiste = b; b.querySelector('em').textContent = "Tap again and off we go"; return; } odevzdejMapu(i); };
-    }
-    const zpet = SVETY.map((_, i) => i).filter(i => i !== S.mapa && bylV(i) && (S.medaile[i] || 1) < 3); if (zpet.length) { prvek(w, 'h3', '', "Return for a better medal"); const l = prvek(w, 'div', 'vratit'); let j = null; for (const i of zpet) { const b = prvek(l, 'button', '', `${MED_SVG(S.medaile[i] || 1)}<span>${svet(i).nazev}</span>`); b.onclick = () => { if (j === b) return odevzdejMapu(i); if (j) j.lastChild.textContent = j.dataset.n; j = b; b.dataset.n = svet(i).nazev; b.lastChild.textContent = "Again and off we go"; }; } }
-    prvek(w, 'p', 'drobne', "Your chief surveyor, crew experience, stamps and diary travel with you. So do instruments from the equipment store. Money, levels and equipment stay here.");
-  }
+  prvek(w, 'div', 'misto', `<h2>${nazevSveta()}</h2><b>${Math.min(100, pr)}%</b><span class="pruh"><i style="width:${Math.min(100, pr)}%"></i></span><p>${hot ? "The map is complete! Keep measuring and you'll get up to 10 extra stamps." : `${fmt(S.zakSvet)} of ${fmt(c)} jobs. For a finished map you get ${razitkaZaMapu()} ${tvarPoctu(razitkaZaMapu(), "stamp", "stamps", "stamps")} and ${BEDEN_MAPA} crates and move on.`}</p>`);
   { const m = Math.max(medaileTed(), S.medaile[S.mapa] || 0), i = Math.min(1, Math.max(0, medaileTed() - 1)), c2 = presnychNa(i), e = prvek(w, 'div', 'presK', `${MED_SVG(m)}<div><b>${m ? MED_JM[m] : "No medal yet"}</b><p>${medaileTed() > 2 ? `Precise jobs: ${fmt(S.presSvet)}. It can't get any better.` : `Precise jobs: ${fmt(S.presSvet)} of ${fmt(c2)} for ${MEDAILE[i][1]}.`}</p><span class="pruh"><i style="width:${Math.min(100, S.presSvet / c2 * 100)}%"></i></span></div>`); e.dataset.co = 'presnost';
     if (jenPrehled) return void mistaAtlasu(w);
     vic(w, 'medaile', "How to get a medal", `<p>A precise job has a deviation up to ${PRES_MEZ} mm. Bronze always comes with a finished map. Failed jobs don't matter; you can return for silver and gold any time with better people and instruments.</p>`); }
@@ -7673,10 +7696,10 @@ function postavPodklad() {
   for (const d of [...MAPA.domy, { x: MAPA.kancelar.x, y: MAPA.kancelar.y - 6, a: 52, b: 27, strecha: '#ff8a3d' }, ...(MAPA.kostel ? [{ ...MAPA.kostel, a: 30, b: 18, strecha: '#d92f55' }] : [])]) { c.fillStyle = '#29386b'; c.fillRect(d.x - d.a - 4, d.y - d.b - 4, 2 * d.a + 8, 2 * d.b + 8); c.fillStyle = d.strecha; c.fillRect(d.x - d.a, d.y - d.b, 2 * d.a, 2 * d.b); }
   podklad = { cv, sv: MAPA.sv };
 }
-function kresliMapku(cv) {
+function kresliMapku(cv, podil = Math.min(1, S.zakSvet / cilSveta())) {
   if (!podklad || podklad.sv !== MAPA.sv) postavPodklad(); cv.width = 960; cv.height = 660; const c = cv.getContext('2d'), N = 24, M = 16, a = 40, b = 660 / M; c.drawImage(podklad.cv, 0, 0);
   // nezmapovaná místa zůstávají prázdným papírem; pořadí je náhodné, ale pro ostrov stálé
-  const r = nahoda(5 + S.mapa), poradi = [...Array(N * M).keys()].map(i => [Math.hypot(i % N - 1.5, (i / N | 0) - 8) * .035 + r(), i]).sort((p, q) => p[0] - q[0]), zbyva = poradi.slice(Math.floor(Math.min(1, S.zakSvet / cilSveta()) * N * M));
+  const r = nahoda(5 + S.mapa), poradi = [...Array(N * M).keys()].map(i => [Math.hypot(i % N - 1.5, (i / N | 0) - 8) * .035 + r(), i]).sort((p, q) => p[0] - q[0]), zbyva = poradi.slice(Math.floor(podil * N * M));
   for (const [, i] of zbyva) { const x = i % N * a, y = (i / N | 0) * b; c.fillStyle = '#fdf3d8'; c.fillRect(x, y, a + .5, b + .5); c.strokeStyle = '#ead9ae'; c.lineWidth = 1.5; c.strokeRect(x, y, a, b); }
 }
 /** Atlas z úvodní obrazovky je jen k prohlížení, ve hře je to záložka panelu. */
@@ -7684,7 +7707,7 @@ UI.otevriAtlas = function () { if (!uvod) return prepni('atlas'); const t = $('a
 
 /* --- Úvodní obrazovka a příběh --- */
 let ceka = null; // zprávu o nepřítomnosti ukážeme až po vstupu do hry
-function obnovUvod() { const u = pokracuje || S.pribeh; $('btnHrat').innerHTML = u ? `Continue<small>${nazevSveta()}, map ${Math.floor(S.zakSvet / cilSveta() * 100)} %</small>` : "Start playing"; }
+function obnovUvod() { const u = pokracuje || S.pribeh; $('btnHrat').innerHTML = u ? `Continue<small>${nazevSveta()}, map ${Math.floor(S.zakSvet / cilSveta() * 100)}%</small>` : "Start playing"; }
 function vstupDoHry() {
   if (!uvod) return; uvod = false; $('uvod').classList.add('pryc'); setTimeout(() => { $('uvod').hidden = true; }, 460); document.body.classList.remove('uvodni'); document.body.classList.toggle('sbaleno', naMobilu() && !vedleSebe()); panelSeHybe(); oznacZalozku();
   kamera.u = Math.atan2(Math.sin(kamera.u), Math.cos(kamera.u)); cilU = 0; const b = navodBod(); if (S.ruc < 1 && b) letNa(b.x, b.y, 640); else { const c = prehled(); letNa(c.x, c.y, c.d); } if (oblast.st < OBLASTI.length - 1) oblast.r = RCELA;
@@ -7722,7 +7745,7 @@ function prepniSvet(tise) {
 }
 $('dlgPribeh').addEventListener('close', () => { if (ceka) { ceka(); ceka = null; } });
 $('btnHrat').onclick = vstupDoHry; $('uvAtlas').onclick = () => UI.otevriAtlas(); $('uvDenik').onclick = () => UI.otevriDenik(); $('uvNast').onclick = () => UI.otevriNastaveni();
-$('ukol').onclick = () => { const u = aktualniUkol(); if (!u) return UI.otevriAtlas(); if (!vyzvedniUkol()) ukazKam(u.kam); };
+$('ukol').onclick = () => { const u = aktualniUkol(); if (!u) return mapaHotova() ? otevriPredani() : UI.otevriAtlas(); if (!vyzvedniUkol()) ukazKam(u.kam); };
 $('btnKava').onclick = () => { uvarKavu(); obnovVedeni(); }; $('btnSmlouva').onclick = otevriSmlouvy; $('btnBedna').onclick = otevriBednuOkno; $('btnDl').onclick = otevriDl; $('btnMesto').firstElementChild.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true">${IK_MESTO}</svg>`; $('btnMesto').onclick = otevriMesto; $('navratDl').onclick = () => { $('dlgNavrat').close(); otevriDl(); };
 
 /* ====================================================================
@@ -7739,7 +7762,7 @@ const DLOUHE = [
     { n: "Reconnaissance and training", h: 1.5, kde: 'teren', jed: ["stop", "stops", "stops"], ks: 5, u: [["Arrangements with the quarry", 3, 'mluvi', "When will they blast? The whole day is planned by that. Nobody gets in without a helmet and training."], ["Walk-around", 6, 'chuze', "Looking for places that overlook the walls with no falling rocks."], ["Choosing a spot for a point", 2, 'plan', "The point must survive trucks and the next blast."]] },
     { n: "Control network", h: 2.5, kde: 'teren', jed: ['point', 'points', 'points'], ks: 8, b: 1, m: 'gnss', u: [["Point monumentation", 5, 'zatluc', "A nail is drilled into rock, a steel bar hammered into the ground."], ["First GNSS measurement", 5, 'gnss', "The rover waits for a fixed solution, then measures the point for longer."], ["Second measurement", 4, 'gnss', "An hour later each point is measured again. Satellites are elsewhere, so reflection errors show up."], ["Move", 4, 'chuze', "To the next point."]] },
     { n: "Control and check points", h: 2, kde: 'teren', jed: ["target", "targets", "targets"], ks: 12, b: 1, m: 'gnss', u: [["Placing the target", 3, 'zatluc', "A black and white target must be visible from above. They go along the edge, in the middle and on the bottom."], ["Measuring the center", 4, 'gnss', "Some targets stay out of the computation. They show whether the model fits."], ["Move", 3, 'chuze', "To the next target."]] },
-    { n: "Drone photography", h: 1.5, kde: 'teren', jed: ['flight', 'flights', 'flights'], ks: 4, b: 180, m: 'dron', u: [["Weather and airspace check", 3, 'plan', "Wind, flight zone, people under the drone. Only then do they take off."], ["Flying in rows", 17, 'dron', "Photos overlap by 80 %. Every spot is then seen from at least five angles."], ["Battery swap", 3, 'plan', "And a check of photo sharpness while at it."]] },
+    { n: "Drone photography", h: 1.5, kde: 'teren', jed: ['flight', 'flights', 'flights'], ks: 4, b: 180, m: 'dron', u: [["Weather and airspace check", 3, 'plan', "Wind, flight zone, people under the drone. Only then do they take off."], ["Flying in rows", 17, 'dron', "Photos overlap by 80%. Every spot is then seen from at least five angles."], ["Battery swap", 3, 'plan', "And a check of photo sharpness while at it."]] },
     { n: "Scanning the walls", h: 5, kde: 'teren', odm: 1, jed: ['station', 'stations', 'stations'], ks: 20, b: 40, m: 'sken', u: [["Setting up the scanner", 3, 'stav', "Setups overlap, otherwise they couldn't be joined."], ["Scanning", 9, 'sken', "From above a drone can't see under an overhang. A scanner can."], ["Move", 3, 'chuze', "To the next setup."]] },
     { n: "Computing the point cloud", h: 9, kde: 'stroj', jed: ['step', 'steps', 'steps'], ks: 6, u: [["Joining photos and scans", 10, 'stroj', "The computer looks for the same spots in hundreds of photos. It runs overnight, because by day it would block a desk."]] },
     { n: "Precision check", h: 1.5, kde: 'kanc', jed: ['point', 'points', 'points'], ks: 5, u: [["Comparison with check points", 5, 'kancl', "Coordinates from the model are compared with points the computation never saw."]] },
@@ -8021,7 +8044,7 @@ function dlKarta(st) {
     if (o.postup) { const P = dlPlan(dl), l = prvek(w, 'ol', 'dlL'); D.faze.forEach((f, i) => { const kb = P.b.filter(q => q.i === i), hot = st.hotovo || i < st.i; prvek(l, 'li', hot ? 'hot' : i === st.i ? 'ted' : '', `<b>${f.n}</b><span>${hot ? 'done' : `by ${dlKdy(kb.at(-1).do).replace(/^on /, '').replace(/ at\u00a0(\d)/, ' $1')}`}${f.odm ? ", crate" : ''}</span>`); }); if (!st.hotovo) { const b = prvek(w, 'button', 'odkaz vzdat', "Give up the job"); b.onclick = () => { if (b.dataset.j) { S.dl = null; uloz(); o.klic = o.postup = ''; o.c.s = 0; dlKarta(); } else { b.dataset.j = 1; b.textContent = "Really? Work in progress will be lost"; } }; } }
     w.scrollTop = y;
   }
-  if (!dl) return; const D = st.D, f = st.f; text(w.querySelector('.dlC'), `Day ${st.den}, ${Math.floor(st.p * 100)} %`); w.querySelectorAll('.dlP b').forEach((e, i) => { e.style.width = (st.hotovo || i < st.i ? 100 : i === st.i ? st.z / st.h * 100 : 0) + '%'; });
+  if (!dl) return; const D = st.D, f = st.f; text(w.querySelector('.dlC'), `Day ${st.den}, ${Math.floor(st.p * 100)}%`); w.querySelectorAll('.dlP b').forEach((e, i) => { e.style.width = (st.hotovo || i < st.i ? 100 : i === st.i ? st.z / st.h * 100 : 0) + '%'; });
   const q = w.querySelector('.dlF'); if (q) { text(q.children[0], f.n); text(q.children[1], `${f.jed[0][0].toUpperCase() + f.jed[0].slice(1)} ${st.k + 1} of ${f.ks}${st.body ? `, ${fmt(st.body)} points measured` : ''}`); text(q.children[2], `The stage ends ${dlKdy(st.konecF)}, the whole job ${dlKdy(st.konec)}.`); }
 }
 /* ---- Moje město v krajině ---- */
@@ -8098,7 +8121,7 @@ function mestoKarta() {
       if (o.jm) { const e = prvek(w, 'input', 'mJmeno'); e.maxLength = 16; e.value = m.n; e.placeholder = "City name"; e.setAttribute('aria-label', "City name"); const hot = () => { if (!o.jm) return; o.jm = 0; m.n = e.value.replace(/[<>&"'`]/g, '').trim().slice(0, 16); uloz(); if (dlO) mestoKarta(); }; e.onkeydown = k => { if (k.key === 'Enter') { k.preventDefault(); hot(); } }; e.onblur = hot; setTimeout(() => e.focus()); }
       prvek(w, 'p', '', `${MESTO_ST[st][1]}, population ${fmt(l)}. ${dal ? `${dal[1]} from ${fmt(dal[0])}: new plots${Object.values(STAVBY_M).some(b => b.st === st + 1) ? " and buildings" : ''}.` : "It can't get any bigger, but you can keep building."}`); if (dal) prvek(w, 'span', 'pruh mP', `<i style="width:${(l - MESTO_ST[st][0]) / (dal[0] - MESTO_ST[st][0]) * 100}%"></i>`);
       if (q) prvek(w, 'div', 'dlF', '<b></b><span></span><span class="pruh"><i></i></span><span></span>'); else prvek(w, 'p', '', m.p ? "Tap a plot with a green plus and choose what goes there." : "You get building permits for finished jobs on maps and for precision medals.");
-      prvek(w, 'p', 'dlM'); const pr = []; const b = (t, s) => { if (mB(t)) pr.push(s(mB(t))); }; pr.push(`earnings +${Math.round((mestoVydelek() - 1) * 100)} %`); b('skola', n => `experience +${6 * n} %`); b('dilna', n => `measuring +${2 * n} %`); b('nadrazi', n => `walking +${3 * n} %`); b('kostel', n => `contracts +${5 * n} %`); b('urad', n => `files +${10 * n} %`); b('park', n => `coffee +${n} s`); b('hvezdarna', n => `deviations −${Math.round((1 - .97 ** n) * 100)} %`); if (l) prvek(w, 'p', '', "Your city gives you: " + pr.join(', ') + '.');
+      prvek(w, 'p', 'dlM'); const pr = []; const b = (t, s) => { if (mB(t)) pr.push(s(mB(t))); }; pr.push(`earnings +${Math.round((mestoVydelek() - 1) * 100)}%`); b('skola', n => `experience +${6 * n}%`); b('dilna', n => `measuring +${2 * n}%`); b('nadrazi', n => `walking +${3 * n}%`); b('kostel', n => `contracts +${5 * n}%`); b('urad', n => `files +${10 * n}%`); b('park', n => `coffee +${n} s`); b('hvezdarna', n => `deviations −${Math.round((1 - .97 ** n) * 100)}%`); if (l) prvek(w, 'p', '', "Your city gives you: " + pr.join(', ') + '.');
       const r = prvek(w, 'div', 'dlB'); prvek(r, 'button', 'odkaz', m.n ? "Rename" : "Name your city").onclick = () => { o.jm = 1; mestoKarta(); }; if (q) prvek(r, 'button', 'odkaz', o.kStavbe ? "Whole city" : "Show the building").onclick = () => { o.kStavbe = !o.kStavbe; o.zoom = 1; mestoKarta(); };
     } else {
       const zp = prvek(w, 'button', 'odkaz mZpet', "‹ Whole city"); zp.onclick = () => { o.vyb = null; o.zbour = 0; mestoKarta(); }; const B = d && STAVBY_M[d[0]], ob = (t, u) => STAVBY_M[t].l[u - 1] ? `population ${STAVBY_M[t].l[u - 1]}` : '';
@@ -8158,7 +8181,7 @@ function nacti() {
   const cislo = (v, z, max = 1e300) => typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(v, max) : z;
   const n = novyStav(), jmeno = (v, z) => typeof v === 'string' && v.replace(/[<>&"'`]/g, '').trim().slice(0, 16) || z;
   if (d.hrdina && HRD_OBORY[d.hrdina.m]) n.hrdina = { m: d.hrdina.m, jmeno: jmeno(d.hrdina.jmeno, HRD_JMENA[0]), barva: HRD_BARVY.includes(d.hrdina.barva) ? d.hrdina.barva : HRD_BARVY[0] };
-  for (const k of ['presSvet', 'presnych', 'penize', 'vydelano', 'sit', 'prihody', 'body', 'zakazky', 'porady', 'klepnuti', 'prijemIdle', 'cas', 'ruc', 'smlouvy', 'svet', 'zakSvet', 'smlSvet', 'ukol', 'razitka']) n[k] = cislo(d[k], n[k]);
+  for (const k of ['presSvet', 'presnych', 'penize', 'vydelano', 'sit', 'prihody', 'body', 'zakazky', 'porady', 'klepnuti', 'prijemIdle', 'cas', 'ruc', 'smlouvy', 'svet', 'zakSvet', 'smlSvet', 'ukol', 'razitka', 'slav']) n[k] = cislo(d[k], n[k]);
   for (const m in METODY) {
     n.tymy[m] = Math.max(zdarma(m, n.hrdina), Math.floor(cislo(d.tymy?.[m], 0, METODY[m].max)));
     const u = d.urovne?.[m];
@@ -8199,7 +8222,7 @@ function dopocitej(sekund) {
   if (!S.dl || !(sekund > 600)) return; const p = dlStav(S.dl, dlTed() - sekund * 1000), st = dlStav(), kus = Math.floor(st.p * 100) - Math.floor(p.p * 100); if (kus < 1 && !st.hotovo) return;
   const ukaz = () => {
     $('navratText').textContent = st.hotovo ? `${st.D.nazev}: the job is done and the reward is waiting.` : `${st.D.nazev}: ${st.i > p.i ? `“${st.D.faze[st.i - 1].n}” is done too. ` : ''}${st.prace ? `“${st.f.n}” is running now.` : `Work continues ${dlKdy(st.zacne)}.`}`;
-    $('navratKc').textContent = st.hotovo ? "Done" : `+${kus} %, ${Math.floor(st.p * 100)} % in total`; if (!document.querySelector('dialog[open]')) $('dlgNavrat').showModal(); };
+    $('navratKc').textContent = st.hotovo ? "Done" : `+${kus}%, ${Math.floor(st.p * 100)}% in total`; if (!document.querySelector('dialog[open]')) $('dlgNavrat').showModal(); };
   if (uvod) ceka = ukaz; else ukaz();
 }
 
@@ -8237,7 +8260,7 @@ function smycka(ted) {
   if (!uvod && kamera.u !== cilU) { kamera.u += (cilU - kamera.u) * (1 - Math.exp(-skutecne * 8)); if (Math.abs(cilU - kamera.u) < .002) kamera.u = cilU; }
   hlidejPlynulost(skutecne);
   bezpecne(() => kresli(skutecne));
-  if ((doVyuky -= skutecne) <= 0) { doVyuky = .045; bezpecne(kresliVyuku); } if (doUI <= 0) { doUI = .2; setri = setriSnimky(); vOkne = !uvod && !bed && !dlO && !!document.querySelector('dialog[open]'); UI.obnov(); bezpecne(obnovVyuku); }
+  if ((doVyuky -= skutecne) <= 0) { doVyuky = .045; bezpecne(kresliVyuku); } if (doUI <= 0) { doUI = .2; setri = setriSnimky(); vOkne = !uvod && !bed && !dlO && !!document.querySelector('dialog[open]'); UI.obnov(); bezpecne(obnovVyuku); if (cekaPredani()) otevriPredani(); }
   if (doUlozeni <= 0) { doUlozeni = KONF.ukladatPo; uloz(); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) uloz(); });

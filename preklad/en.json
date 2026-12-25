@@ -3678,7 +3678,6 @@
 "Mapa je kompletní! Když budeš měřit dál, dostaneš až 10 razítek navíc.": "The map is complete! Keep measuring and you'll get up to 10 extra stamps.",
 "{0} z {1} zakázek. Za hotovou mapu dostaneš {2} {3} a {4} bedny a pojedeš dál.": "{0} of {1} jobs. For a finished map you get {2} {3} and {4} crates and move on.",
 "Kam pojedeš dál?": "Where to next?",
-"Vyjet, +{4} razítek a {5} bedny": "Set off, +{4} stamps and {5} crates",
 "Vyjet, +{0} razítek a {1} bedny": "Set off, +{0} stamps and {1} crates",
 "Klepni znovu a jedeme": "Tap again and off we go",
 "Vrátit se pro lepší medaili": "Return for a better medal",
@@ -4221,5 +4220,10 @@
 "Hra je v češtině": "The game is in English",
 "English": "Čeština",
 "Relaxační kreslená 3D idle/tycoon hra o zeměměřičích: totální stanice, nivelace, GNSS a drony.": "A relaxing cartoon 3D idle tycoon game about land surveyors: total stations, leveling, GNSS and drones.",
-"Topograf je relaxační 3D idle a tycoon hra v češtině o zeměměřičích. Hráč v barevné kreslené krajině na létajícím ostrově sleduje animované měřické týmy, klepáním pomáhá zaměřovat body, kupuje totální stanice, nivelaci, GNSS a drony a odemyká deník zajímavostí z geodézie.": "Topograf is a relaxing 3D idle and tycoon game about land surveyors, in English and Czech. In a colorful cartoon landscape on a floating island you watch animated survey crews, tap to help them measure points, buy total stations, levels, GNSS and drones, and unlock a diary of surveying facts."
+"Topograf je relaxační 3D idle a tycoon hra v češtině o zeměměřičích. Hráč v barevné kreslené krajině na létajícím ostrově sleduje animované měřické týmy, klepáním pomáhá zaměřovat body, kupuje totální stanice, nivelaci, GNSS a drony a odemyká deník zajímavostí z geodézie.": "Topograf is a relaxing 3D idle and tycoon game about land surveyors, in English and Czech. In a colorful cartoon landscape on a floating island you watch animated survey crews, tap to help them measure points, buy total stations, levels, GNSS and drones, and unlock a diary of surveying facts.",
+"přesných": "precise",
+"Odměna: {0} {1} a {2} bedny. Utratíš je v Kanceláři.": "Reward: {0} {1} and {2} crates. Use them in the Office.",
+"Ještě tu zůstat": "Stay a little longer",
+"Za další zakázky dostaneš až 10 razítek navíc.": "More jobs here bring up to 10 extra stamps.",
+"Vyjet sem": "Go here"
 }

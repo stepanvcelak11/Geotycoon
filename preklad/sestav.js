@@ -13,8 +13,9 @@ const HACKY = /[ěščřžýáíéúůťďňĚŠČŘŽÝÁÍÉÚŮŤĎŇ]/, JMEN
 
 for (const [a, b, n] of upravy) { const k = zdroj.split(a).length - 1; if (n === null ? !k && !/GEODET/.test(a) : k !== n) chyby.push(`úprava nalezena ${k}× místo ${n ?? 'aspoň 1'}×: ${a.slice(0, 90)}`); zdroj = zdroj.split(a).join(b); }
 
-/** Přeloží jeden kousek textu, okolní mezery nechá být. */
-function kousek(t) {
+/** Přeloží jeden kousek textu, okolní mezery nechá být. V angličtině se procenta píšou bez mezery. */
+const kousek = t => prelozKousek(t).replace(/([\d}])[ \u00a0]%(?![\w(])/g, '$1%');
+function prelozKousek(t) {
   const s = t.trim(); if (!s) return t;
   if (Object.hasOwn(slovnik, s)) { pouzite.add(s); const i = t.indexOf(s); return t.slice(0, i) + slovnik[s] + t.slice(i + s.length); }
   if (/\{\d+\} z \{\d+\}/.test(s)) return t.replace(/(\{\d+\}) z (\{\d+\})/g, '$1 of $2');
