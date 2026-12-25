@@ -9,6 +9,7 @@ let ac; for (const p of ['acorn', '/opt/node-tools/node_modules/acorn', path.joi
 if (!ac) { console.error('Chybí knihovna acorn: npm install --no-save acorn'); process.exit(1); }
 const slovnik = JSON.parse(fs.readFileSync(path.join(__dirname, 'en.json'), 'utf8')), upravy = require('./upravy-en.js');
 let zdroj = fs.readFileSync(path.join(koren, 'cs.html'), 'utf8'); const chyby = [], pouzite = new Set();
+for (const [k, v] of Object.entries(slovnik)) for (const q of v.match(/\{\d+\}/g) || []) if (!k.includes(q)) chyby.push(`${q} není v českém textu: ${k.slice(0, 90)}`);
 const HACKY = /[ěščřžýáíéúůťďňĚŠČŘŽÝÁÍÉÚŮŤĎŇ]/, JMENA = /Křovák|Příbram|Vojtěch|Kronštadt|Lišov|Budějovic|Třebová|Olšavka|Čeština|Bradáč|Vyšehrad|Jørn|Hluboká/;
 
 for (const [a, b, n] of upravy) { const k = zdroj.split(a).length - 1; if (n === null ? !k && !/GEODET/.test(a) : k !== n) chyby.push(`úprava nalezena ${k}× místo ${n ?? 'aspoň 1'}×: ${a.slice(0, 90)}`); zdroj = zdroj.split(a).join(b); }

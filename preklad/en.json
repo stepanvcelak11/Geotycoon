@@ -484,7 +484,7 @@
 "Obří jáma s etážemi, náklaďáky a kolesové rypadlo velké jako panelák.": "A giant pit with benches, haul trucks and a bucket-wheel excavator as big as an apartment block.",
 "Drony počítají objemy a vydělávají dvaapůlnásob, skenery dvojnásob. Na etážích se chodí o 15 % pomaleji.": "Drones compute volumes and earn 2.5 times, scanners double. Walking on the benches is 15 % slower.",
 "Kontrola hráze": "Dike check",
-"Země pod hladinou": "Land below sea level.",
+"Země pod hladinou": "Land below sea level",
 "Rovné kanály, řada větrných mlýnů a pruhy tulipánů až k obzoru.": "Straight canals, a row of windmills and stripes of tulips to the horizon.",
 "Tady rozhodují centimetry výšky: nivelace vydělává trojnásob a měřicí loď dvojnásob. Na rovině se chodí o 15 % rychleji.": "Centimeters of height decide here: leveling earns triple and the survey boat double. Walking on the flat is 15 % faster.",
 "Rýžové terasy": "Rice Terraces",
@@ -4095,7 +4095,7 @@
 "FIX a float": "FIX and float",
 "s tunelem": "with a tunnel",
 "s dolem": "with a mine",
-"tady ×{0}": "×{0} here",
+"tady ×{1}": "×{1} here",
 "z bedny": "from crate",
 "Do skladu": "To the store",
 "ponor 0,35 m": "draft 0.35 m",
@@ -4225,5 +4225,6 @@
 "Odměna: {0} {1} a {2} bedny. Utratíš je v Kanceláři.": "Reward: {0} {1} and {2} crates. Use them in the Office.",
 "Ještě tu zůstat": "Stay a little longer",
 "Za další zakázky dostaneš až 10 razítek navíc.": "More jobs here bring up to 10 extra stamps.",
-"Vyjet sem": "Go here"
+"Vyjet sem": "Go here",
+"Co tu platí": "What applies here"
 }
