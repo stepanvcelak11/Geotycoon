@@ -34,7 +34,11 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-dependencies { implementation 'androidx.webkit:webkit:1.14.0' }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.core:core:1.13.1'            // předání obrázku mapy jiné aplikaci
+    implementation 'com.google.android.play:review:2.0.2' // okno Google Play pro hodnocení
+}
 
 /* Hra se bere přímo z kořene repozitáře. Pro obchod se jen vymění názvy skutečných
    přístrojů za smyšlené (nazvy-en a nazvy-cs.properties), ať v aplikaci nejsou cizí ochranné známky. */

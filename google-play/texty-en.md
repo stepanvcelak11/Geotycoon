@@ -4,7 +4,7 @@
 Topograf: Surveying Idle Game
 
 ## Short description (max 80)
-Run a surveying company. Watch crews measure and turn blank maps into a world.
+Relaxing idle tycoon: run a surveying company and map the world in 3D.
 
 ## Full description (max 4000)
 Ever wondered what the person with the tripod by the road is doing? Take over an old atlas full of blank spots, hire your first crew and map the world, from a small village to the pyramids.
@@ -26,7 +26,7 @@ GROW YOUR COMPANY
 Level up crews, choose their skills and open crates with better instruments. Pick a lead surveyor who stays with you on every map. Take contracts against the clock, or just make coffee and watch.
 
 SEE THE MAP GROW
-Finished jobs stay in the landscape. Houses appear, roads get paved and cars start driving on them. Finish a map and choose where to go next: castles, dams, deserts, Iceland or a spaceport.
+Finished jobs stay in the landscape. Houses appear, roads get paved and cars start driving on them. Finish a map, share it with friends and choose where to go next: castles, dams, deserts, Iceland or a spaceport.
 
 TRY IT YOURSELF
 Take the instrument into your own hands. Level the bubble, aim, read the staff and see how precise you were. A glossary and a diary explain every term in plain words.

@@ -1,1 +1,4 @@
-<resources><string name="app_name">Topograf</string></resources>
+<resources>
+    <string name="app_name">Topograf</string>
+    <string name="nejde">The game keeps running out of graphics memory.\n\nUpdate Android System WebView in the Play Store, close other apps and tap here to try again. Your progress is saved.</string>
+</resources>

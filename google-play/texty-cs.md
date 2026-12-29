@@ -4,7 +4,7 @@
 Topograf: hra o geodetech
 
 ## Stručný popis (max. 80)
-Veď geodetickou firmu. Sleduj čety při práci a zmapuj celý svět.
+Klidná 3D idle hra: veď geodetickou firmu a zmapuj celý svět.
 
 ## Úplný popis (max. 4000)
 Zajímalo tě někdy, co dělá ten člověk se stativem u silnice? Vezmi si starý atlas plný bílých míst, najmi první četu a zmapuj svět od malé vesnice až k pyramidám.

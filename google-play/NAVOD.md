@@ -55,6 +55,9 @@ Tenhle krok **nevynechávej**. Sestavení i kontrola kódu (lint) prošly, hra b
 - [ ] tlačítko Zpět zavírá okna, a když žádné není, hra se schová
 - [ ] po zavření a otevření je postup uložený
 - [ ] hudba po schování hry ztichne
+- [ ] klepnutí na zelené tlačítko jemně zavibruje a v Settings → Vibration jde vibrace vypnout
+- [ ] u hotové mapy „Share the map with friends“ otevře výběr aplikací s obrázkem
+- [ ] horní lišta ani okna nejsou pod výřezem kamery
 - [ ] otočení na šířku a tablet: nic není mimo obrazovku ani pod výřezem
 
 Když něco nesedí, popiš to majiteli a do obchodu to zatím nenahrávej.
