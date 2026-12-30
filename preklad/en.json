@@ -4234,5 +4234,9 @@
 "Uložená hra nejde načíst, zkusím zálohu:": "The saved game cannot be read, trying the backup:",
 "Vibrace": "Vibration",
 "medaile": "medal",
-"Tenhle prohlížeč je na hru moc starý nebo neumí 3D grafiku (WebGL 2).": "This browser is too old for the game or cannot do 3D graphics (WebGL 2)."
+"Tenhle prohlížeč je na hru moc starý nebo neumí 3D grafiku (WebGL 2).": "This browser is too old for the game or cannot do 3D graphics (WebGL 2).",
+"Vyfotit a poslat": "Take a photo and share it",
+"Větší písmo": "Larger text",
+"V nabídkách, oknech a výkladu práce": "In menus, windows and work explanations",
+"Moje četa právě pracuje: {0}": "My crew at work: {0}"
 }

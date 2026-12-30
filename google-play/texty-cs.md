@@ -26,7 +26,7 @@ FIRMA, KTERÁ ROSTE
 Vylepšuj čety, vybírej jim dovednosti a otevírej bedny s lepšími přístroji. Zvol si hlavního geodeta, který s tebou zůstane na každé mapě. Ber smlouvy na čas, nebo jen uvař kávu a dívej se.
 
 MAPA SE STAVÍ PŘED OČIMA
-Hotové zakázky v krajině zůstávají. Přibývají domy, pokládají se silnice a začnou po nich jezdit auta. Po dokončení mapy si vybereš, kam dál: hrady, přehrady, poušť, Island nebo kosmodrom.
+Hotové zakázky v krajině zůstávají. Přibývají domy, pokládají se silnice a začnou po nich jezdit auta. Čety si můžeš fotit, hotové mapy poslat kamarádům a pak si vybereš, kam dál: hrady, přehrady, poušť, Island nebo kosmodrom.
 
 VYZKOUŠEJ SI TO
 Vezmi přístroj do vlastních rukou. Urovnej bublinu, zamiř, přečti lať a podívej se, jak přesně ti to vyšlo. Slovníček a deník vysvětlí každý pojem obyčejnými slovy.

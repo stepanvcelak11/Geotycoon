@@ -221,11 +221,14 @@ body:is(.bednaJe, .dlJe) #bednaPoz { display: block; } body:is(.bednaJe, .dlJe) 
 body.vyklad #akce { display: none; }
 .vyH #vyOko { width: auto; padding: 0 11px; border-radius: 14px; font-size: 13px; color: #29386b; } #vyOko[aria-pressed=true] { background: #ffd043; } #vyOko[hidden] { display: none; }
 body.oko:not(.film) :is(#vedeni, #hlasky, #souradnice, #akceV, #akce) { display: none; } #vyMin[hidden] { display: none; }
+/* větší písmo: okna a nabídky se zvětší celé, výklad jen textem, aby zůstal na svém místě */
+body.vetsi .dtelo, body.vetsi .obsah { zoom: 1.16; } body.vetsi .dtelo .nast { padding-left: 12px; padding-right: 12px; } @media (max-width: 480px) { body.vetsi .dtelo { padding-left: 11px; padding-right: 11px; } body.vetsi .dtelo .nast > svg { display: none; } } body.vetsi #vyuka #vyCo, body.vetsi #vyuka p { font-size: 16.5px; } body.vetsi #vyuka h3 { font-size: 20.5px; } body.vetsi .vyS, body.vetsi #vyuka #vyD { font-size: 14.5px; } body.vetsi .hlaska { font-size: 1.12em; }
 body.film :is(aside, header, #vedeni, #akce, #akceV, #souradnice, .lupa, #hlasky, #vyuka) { display: none !important; }
 #film { position: absolute; z-index: 3; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: calc(14px + var(--vb)); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 20px); padding: 7px 8px 7px 16px; border-radius: 22px; background: rgba(20,28,58,.72); color: #fff; } #film[hidden] { display: none; }
 #film span { min-width: 0; margin-right: 6px; } #film b, #film i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #film b { font: 600 15.5px/1.2 var(--nadpis); } #film i { font-style: normal; font-size: 12.5px; line-height: 1.3; color: #d5dcf2; }
-#film button { flex: none; min-height: 38px; border: 0; border-radius: 15px; padding: 0 13px; background: rgba(255,255,255,.18); color: #fff; font: 600 14px var(--nadpis); } #film #fiX { width: 38px; padding: 0; font-size: 21px; } #film button[hidden] { display: none; }
-@media (max-width: 520px) and (min-height: 560px) { #film { flex-wrap: wrap; justify-content: center; padding: 9px 12px; } #film span { flex: 1 0 100%; margin: 0; text-align: center; } }
+#film button { flex: none; min-height: 38px; border: 0; border-radius: 15px; padding: 0 13px; background: rgba(255,255,255,.18); color: #fff; font: 600 14px var(--nadpis); } #film :is(#fiX, #fiFoto) { width: 38px; padding: 0; font-size: 21px; } #fiFoto svg { display: block; margin: auto; }
+#zablesk { position: absolute; z-index: 4; inset: 0; background: #fff; pointer-events: none; opacity: 0; animation: zablesk .45s ease-out; } @keyframes zablesk { 0% { opacity: .9; } } #film button[hidden] { display: none; }
+@media (max-width: 520px) and (min-height: 560px) { #film { flex-wrap: wrap; justify-content: center; padding: 9px 12px; } #film span { flex: 1 0 100%; margin: 0; text-align: center; } #film { gap: 6px; } #film button { padding: 0 10px; font-size: 13.5px; } }
 #vyuka.cv { padding: 12px; width: min(520px, calc(100% - 90px)); } #vyuka.cv > :not(#cvic) { display: none; } #cvic { display: flex; gap: 13px; } #cvic[hidden] { display: none; }
 #cvC { flex: 1; font: 600 13px var(--nadpis); color: var(--tlumeny); } #cvO { width: 176px; height: 176px; flex: none; border-radius: 16px; background: #e8eff8; touch-action: none; cursor: pointer; } #cvO[hidden] { display: none; } .cvT { flex: 1; min-width: 0; display: flex; flex-direction: column; } #cvZ { font-weight: 800; color: #17653f; } #cvZ.ne { color: #b3261e; } #cvZ:empty { display: none; }
 #cvB { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; } #cvB:empty { display: none; } #cvB button { border: 0; border-radius: 13px; min-height: 44px; padding: 6px 13px; background: #e8eefb; color: #29386b; font: 600 15px/1.2 var(--nadpis); text-align: left; } #cvB button.kup { background: var(--zelena); color: #fff; } #cvB button:disabled { opacity: .45; }
@@ -472,6 +475,7 @@ body.uvodni aside, body.uvodni header, body.uvodni #vedeni, body.uvodni #akce, b
 p.razitka { margin: 0 4px 12px; font-size: 14.5px; line-height: 1.4; color: #42557f; } p.razitka b { color: #a3173a; }
 .akce .uc { min-height: 0; } .akce .uc:first-child:not(.cvt) { grid-column: 1 / -1; grid-template-columns: 38px 1fr; } .akce .uc:first-child:not(.cvt) svg { grid-row: 1 / 3; margin: 0; } .obor + .koupit { margin-top: 10px; } .akce .uc.kv { min-height: 56px; }
 #obchod .ostrovy { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #obchod .ostrov { padding: 6px 7px 10px; border-radius: 16px; text-align: center; font-size: 12.5px; } #obchod .ostrov img { width: 78px; height: 78px; } #obchod .ostrov b { font-size: 14.5px; } #obchod .ostrov i { font-size: 12.5px; } #obchod .ostrov p { display: none; } #obchod .ostrov > .med { right: 5px; top: 5px; }
+@media (max-width: 480px) { body.vetsi .obsah { padding-left: 9px; padding-right: 9px; } body.vetsi .polozka { grid-template-columns: 44px minmax(0, 1fr) auto; } body.vetsi .polozka .ikona { width: 44px; height: 44px; } body.vetsi .polozka .koupit { min-width: 84px; padding: 5px 8px; } }
 @media (max-width: 350px) { .radO em { left: auto; right: calc(100% - 26px); } .polozka h4 { font-size: 15px; hyphens: auto; overflow-wrap: anywhere; } .casti { gap: 4px; padding: 9px 8px; } .casti button { padding: 0 4px; } .rad { grid-template-columns: minmax(0, 1fr) 100px; } .radO { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; } .radO img { width: 44px; height: 44px; } .radO b { font-size: 15px; } .casti button { font-size: 14px; } .polozka, .polozka.mam { grid-template-columns: 46px minmax(0, 1fr) auto; } .polozka .ikona { width: 46px; height: 46px; } .polozka .koupit { min-width: 92px; } }
 </style>
 </head>
@@ -528,7 +532,7 @@ p.razitka { margin: 0 4px 12px; font-size: 14.5px; line-height: 1.4; color: #425
     <div class="vyS"><span class="pruh"><i id="vyI"></i></span><button id="vyZnovu" aria-label="Přehrát krok znovu">Znovu</button><button id="vyPauza" aria-pressed="false">Pauza</button><button id="vyDal">Dál</button></div>
     <div id="cvic" hidden><canvas id="cvO" aria-label="Úkon, který právě děláš"></canvas><div class="cvT"><div class="vyH"><span id="cvC"></span><button id="cvX" aria-label="Ukončit nácvik">×</button></div><h3 id="cvN"></h3><p id="cvCo"></p><p id="cvZ" role="status"></p><div id="cvB"></div></div></div>
   </section>
-  <div id="film" hidden><span><b id="fiN"></b><i id="fiC"></i></span><button id="fiDal">Jiný úhel</button><button id="fiJina">Jiná četa</button><button id="fiX" aria-label="Konec filmu">×</button></div>
+  <div id="film" hidden><span><b id="fiN"></b><i id="fiC"></i></span><button id="fiDal">Jiný úhel</button><button id="fiJina">Jiná četa</button><button id="fiFoto" aria-label="Vyfotit a poslat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.500a2 2 0 012-2h2.500L9 4h6l1.500 2.500H19a2 2 0 012 2V17a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="12.700" r="3.700"/></svg></button><button id="fiX" aria-label="Konec filmu">×</button></div>
   <div id="hlasky" role="status"></div>
   <section id="uvod">
     <div><h1 class="logo" data-t="Topograf">Topogr<span>a</span>f</h1><p class="podtitul">Z vesnice až k pyramidám: zmapuj celý svět</p></div>
@@ -583,6 +587,7 @@ p.razitka { margin: 0 4px 12px; font-size: 14.5px; line-height: 1.4; color: #425
     <label class="nast" id="radVib"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#e8467f" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M3 9v6M21 9v6"/></svg><span>Vibrace<small>Jemná odezva při klepnutí a odměně</small></span><input type="checkbox" role="switch" id="nVib"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#1f9d57" aria-hidden="true"><path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8" /></svg><span>Živá krajina<small>Střídání dne, vítr, auta a konfety. Vypnutí šetří baterii.</small></span><input type="checkbox" role="switch" id="nEfekty"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#e2711d" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2.500"/><path d="M22 10.500v3M6 10.500v3M10 10.500v3"/></svg><span>Úsporná grafika<small>Hrubší obraz a stíny. Plynulejší na slabším zařízení a šetří baterii.</small></span><input type="checkbox" role="switch" id="nUspora"></label>
+    <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#4967c9" aria-hidden="true"><path d="M2 19 8 5l6 14M4.200 14h7.600M15.500 19l3.500-8 3.500 8M16.800 16h4.400"/></svg><span>Větší písmo<small>V nabídkách, oknech a výkladu práce</small></span><input type="checkbox" role="switch" id="nPismo"></label>
     <h3>Aplikace</h3><div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#2f7df6" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c6 6 6 13 0 19M12 2.500c-6 6-6 13 0 19"/></svg><span>Jazyk / Language<small>Hra je v češtině</small></span><button class="tl" id="btnJazyk">English</button></div>
     <div class="nast" id="radInst"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#7a3ff0" aria-hidden="true"><rect x="6" y="1.500" width="12" height="21" rx="3"/><path d="M12 7v7M9 11.500l3 3 3-3"/></svg><span>Instalace na plochu<small id="instText"></small></span><button class="tl" id="btnInst" hidden>Instalovat</button></div>
     <div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#c92c50" aria-hidden="true"><path d="M4 6.500h16M9 6V3h6v3M6 6.500l1 14.500h10l1-14.500M10 11v6M14 11v6"/></svg><span>Začít znovu<small>Smaže peníze, čety, atlas i deník</small></span><button class="tl pozor" id="btnReset">Smazat</button></div>
@@ -1399,7 +1404,7 @@ function novyStav() {
     razitka: 0, kancl: {},                      // prestiž: razítka a trvalá vylepšení
     cety: Object.fromEntries(Object.keys(METODY).map(m => [m, []])), pribeh: false,
     prijemIdle: 0, cas: Date.now(),
-    nastaveni: { vyklad: true, reci: true, uspora: false, sami: false, nakup: false, zvuk: false, vibrace: true, teren: true, hudba: true, hlasitost: .5, efekty: !matchMedia('(prefers-reduced-motion: reduce)').matches },
+    nastaveni: { vyklad: true, reci: true, uspora: false, sami: false, nakup: false, zvuk: false, pismo: !!window.TopografApp?.velkePismo?.(), vibrace: true, teren: true, hudba: true, hlasitost: .5, efekty: !matchMedia('(prefers-reduced-motion: reduce)').matches },
   };
 }
 let S = novyStav(), uvod = true;                 // uvod = zobrazuje se úvodní obrazovka
@@ -1991,15 +1996,16 @@ function novaZakazka() {
       const n = 5 + (Math.random() * 3 | 0), q = rnd(66, 98); for (let i = 0; i < n; i++) { const a = (i + rnd(-.12, .12)) / n * TAU; otoc(Math.cos(a) * q, Math.sin(a) * q * .78); }
     }
     const polomer = Math.max(...body.map(b => vzd(b, s))), strana = MAPA.stranaReky(s), nadCestou = s.y < MAPA.cestaY(s.x);
+    // napřed levné kontroly, které vyřadí většinu pokusů: sousední zakázky, zakázaná místa a rohy
+    if (zakazky.some(z => vzd(z.s, s) < z.polomer + polomer + 22) || !MAPA.zakaz.every(p => vzd(s, p) > p.r + polomer * .7) || !MAPA.prekazky.every(p => vzd(s, p) > polomer * .8 + p.r)) continue;
+    if (!body.every(b => vOblasti(b, 45) && b.x > 42 && b.x < W - 42 && b.y > 42 && b.y < H - 42 && Math.abs(b.y - MAPA.cestaY(b.x)) > 38 && (b.y < MAPA.cestaY(b.x)) === nadCestou && !(!pole && uPole(b.x, b.y, 14)))) continue;
     // kontroluje se celý obvod, ne jen rohy, aby plot nevedl přes dům, řeku ani cestu
     const obvod = body.flatMap((p, i) => { const q = body[(i + 1) % body.length]; return [0, 1, 2, 3, 4, 5].map(k => ({ x: mix(p.x, q.x, k / 6), y: mix(p.y, q.y, k / 6) })); });
     const vporadku = obvod.every(b => vOblasti(b, 45) && b.x > 42 && b.x < W - 42 && b.y > 42 && b.y < H - 42 &&
       Math.abs(b.x - MAPA.rekaX(b.y)) > 34 && MAPA.stranaReky(b) === strana && Math.abs(b.y - MAPA.cestaY(b.x)) > 38 && (b.y < MAPA.cestaY(b.x)) === nadCestou &&
       MAPA.zakaz.every(p => vzd(b, p) > p.r + 6) && MAPA.prekazky.every(p => vzd(b, p) > p.r + 10)) &&
-      MAPA.zakaz.every(p => vzd(s, p) > p.r + polomer * .7) && MAPA.prekazky.every(p => vzd(s, p) > polomer * .8 + p.r) &&
       (pole || obvod.every(b => [1, .66, .33, 0].every(t => !uPole(mix(s.x, b.x, t), mix(s.y, b.y, t), 14))));
     if (!vporadku) continue;
-    if (zakazky.some(z => vzd(z.s, s) < z.polomer + polomer + 22)) continue;
     const jeLes = !pole && body.some(b => MAPA.les(b.x, b.y).d < 12);
     if (jeLes) { if (lesni >= lesniMax || druh.tvar === 'stavba') continue; druh = ZAKAZKA_LES; }
     const urgent = !jeLes && (doporuceni > 0 || S.zakazky >= 5 && Math.random() < .1 && !zive.some(z => z.urgent)); if (urgent && doporuceni) doporuceni--;
@@ -5951,6 +5957,7 @@ platno.addEventListener('webglcontextrestored', () => { postavGL(); zmenVelikost
 const vAplikaci = /TopografApp/.test(navigator.userAgent), appka = vAplikaci && window.TopografApp || null; // běží uvnitř aplikace z Google Play
 const umiVibrovat = !!appka || !!navigator.vibrate && matchMedia('(pointer: coarse)').matches;
 /** Jemná odezva do ruky: 1 klepnutí, 2 něco se povedlo, 3 velká událost. Jen na to, co udělal hráč. */
+function velikostPisma() { document.body.classList.toggle('vetsi', !!S.nastaveni.pismo); }
 function cukni(k = 1) { if (!S.nastaveni.vibrace || !umiVibrovat || document.hidden) return; try { if (appka) appka.cukni(k); else navigator.vibrate(k === 1 ? 10 : k === 2 ? [14, 50, 20] : [30, 60, 45]); } catch { } }
 if (vAplikaci) document.getElementById('bezGL').innerHTML = 'Hra potřebuje novější Android System WebView.<br>Aktualizuj ho v Obchodě Play a hru spusť znovu.';
 const $ = id => document.getElementById(id);
@@ -6029,7 +6036,7 @@ const uzky = innerWidth <= 440;
     this.obnov(); uloz();
   },
   otevriNastaveni() {
-    $('nHudba').checked = S.nastaveni.hudba; $('nHlas').value = S.nastaveni.hlasitost * 100; $('radHlas').hidden = !S.nastaveni.hudba && !S.nastaveni.teren; $('nTeren').checked = S.nastaveni.teren; $('nReci').checked = S.nastaveni.reci; $('nZvuk').checked = S.nastaveni.zvuk; $('nVib').checked = S.nastaveni.vibrace; $('nEfekty').checked = S.nastaveni.efekty; $('nUspora').checked = S.nastaveni.uspora; this.instalace(); this.resetTl(false);
+    $('nHudba').checked = S.nastaveni.hudba; $('nHlas').value = S.nastaveni.hlasitost * 100; $('radHlas').hidden = !S.nastaveni.hudba && !S.nastaveni.teren; $('nTeren').checked = S.nastaveni.teren; $('nReci').checked = S.nastaveni.reci; $('nZvuk').checked = S.nastaveni.zvuk; $('nVib').checked = S.nastaveni.vibrace; $('nPismo').checked = S.nastaveni.pismo; $('nEfekty').checked = S.nastaveni.efekty; $('nUspora').checked = S.nastaveni.uspora; this.instalace(); this.resetTl(false);
     $('statistiky').innerHTML = [['Vyděláno', fmtKc(S.vydelano)], ['Zakázky', fmt(S.zakazky)], ['Smlouvy', fmt(S.smlouvy)], ['Odevzdané mapy', S.svet]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('');
     $('dlgNast').showModal();
   },
@@ -6381,6 +6388,7 @@ $('nTeren').onchange = e => { S.nastaveni.teren = e.target.checked; $('radHlas')
 $('nHlas').oninput = e => { S.nastaveni.hlasitost = e.target.value / 100; hlidejHudbu(); }; $('nHlas').onchange = uloz;
 $('nZvuk').onchange = e => { S.nastaveni.zvuk = e.target.checked; if (e.target.checked) { zapniAudio(); zvuk(880); } uloz(); };
 $('radVib').hidden = !umiVibrovat; $('nVib').onchange = e => { S.nastaveni.vibrace = e.target.checked; cukni(2); uloz(); };
+$('nPismo').onchange = e => { S.nastaveni.pismo = e.target.checked; velikostPisma(); uloz(); };
 $('nUspora').onchange = e => { S.nastaveni.uspora = e.target.checked; try { localStorage.removeItem(KLIC_KVALITY); } catch { } kvalitaStop = false; minulyPrumer = 0; doKvality = 4; nastavKvalitu(vychoziKvalita()); uloz(); };
 $('nEfekty').onchange = e => { S.nastaveni.efekty = e.target.checked; uloz(); };
 $('btnReset').onclick = () => {
@@ -6709,7 +6717,7 @@ function obnovVyuku() {
   $('vyI').style.width = (t.kk === k.klic ? t.kp : t.stav === 'skenuje' && t.m === 'sken' ? t.mer : 0) * 100 + '%'; $('vyDal').hidden = !(uci && t.kk === k.klic);
 }
 $('vyOko').onclick = () => { okularO = !okularO; kamera.zv = 1; obnovVyuku(); zvuk(660); };
-$('zFilm').onclick = filmStart; $('fiX').onclick = filmKonec; $('fiDal').onclick = () => { if (film) { film.naT = Math.max(film.naT, 14); novyZaber(); } }; $('fiJina').onclick = () => { if (film) novaCetaFilmu(); };
+$('zFilm').onclick = filmStart; $('fiX').onclick = filmKonec; $('fiFoto').onclick = vyfot; $('fiDal').onclick = () => { if (film) { film.naT = Math.max(film.naT, 14); novyZaber(); } }; $('fiJina').onclick = () => { if (film) novaCetaFilmu(); };
 $('vyX').onclick = () => { sledovana = null; okularO = false; document.body.classList.remove('oko'); obnovVyuku(); }; $('vyMin').onclick = () => { S.nastaveni.vyklad = !S.nastaveni.vyklad; obnovVyuku(); };
 $('vyDal').onclick = () => { if (uci && vyKrok) { videlKrok(uci, vyKrok); pauza = false; if (uci.kk) uci.kp = .97; } };
 $('vyZnovu').onclick = () => { if (!uci?.kk) return; if (uci.kp < .12 && uci.ki > 0) uci.ki--; uci.kp = 0; pauza = false; obnovVyuku(); }; $('vyPauza').onclick = () => { pauza = !pauza; obnovVyuku(); };
@@ -7628,7 +7636,21 @@ async function posliMapu() {
   k.fillStyle = '#f0dfae'; k.beginPath(); k.roundRect(48, 172, 984, 685, 38); k.fill(); k.save(); k.beginPath(); k.roundRect(60, 184, 960, 661, 28); k.clip(); k.drawImage(m, 60, 184); k.restore();
   k.save(); k.translate(770, 770); k.rotate(-.1); let v = 62; k.font = `700 ${v}px "Baloo 2", system-ui, sans-serif`; const q = k.measureText(nazev).width; if (q > 430) v *= 430 / q; const s = Math.min(q, 430) + 60; k.fillStyle = 'rgba(255,255,255,.94)'; k.strokeStyle = '#c62f45'; k.lineWidth = 9; k.beginPath(); k.roundRect(-s / 2, -52, s, 104, 26); k.fill(); k.stroke(); pis(nazev, 0, v * .34, v, '#c62f45'); k.restore();
   const mm = Math.max(medaileTed(), S.medaile[S.mapa] || 0), sl = [[fmt(S.zakSvet), 'zakázek'], [fmt(S.presSvet), 'přesných'], [MED_JM[mm], 'medaile']]; sl.forEach(([a, b], i) => { const x = 60 + i * 325; k.fillStyle = '#fff'; k.beginPath(); k.roundRect(x, 890, 310, 140, 30); k.fill(); pis(a, x + 155, 958, 56, '#29386b'); pis(b, x + 155, 1005, 32, '#53628f', 600); });
-  const text = `Mám hotovou mapu: ${nazev}!`, url = vAplikaci ? 'https://play.google.com/store/apps/details?id=cz.topograf.hra' : location.origin + location.pathname.replace(/[^/]*$/, '');
+  return posliObrazek(c, `Mám hotovou mapu: ${nazev}!`);
+}
+/** Fotka z filmového režimu: záběr bez tlačítek v rámečku s popisem, co se zrovna měří. */
+function vyfot() {
+  if (!film || !sledovana) return; const t = sledovana, k = krokTed(t); kresli(0); // plátno je čitelné jen hned po vykreslení
+  const p = omez(platno.height / platno.width, .56, 1.6), F = 1080, V = Math.round((F - 56) * p), sw = Math.min(platno.width, platno.height / p), sh = sw * p, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = F; c.height = V + 226;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, F, c.height); g.save(); g.beginPath(); g.roundRect(28, 28, F - 56, V, 30); g.clip(); g.drawImage(platno, (platno.width - sw) / 2, (platno.height - sh) / 2, sw, sh, 28, 28, F - 56, V); g.restore();
+  const pis = (x, y, v, w, b, s, m) => { g.font = `${w} ${v}px "Baloo 2", system-ui, sans-serif`; const q = g.measureText(s).width; if (q > m) g.font = `${w} ${v * m / q}px "Baloo 2", system-ui, sans-serif`; g.fillStyle = b; g.fillText(s, x, y); };
+  const ted = k ? krokPristroje(t, k).nazev : METODY[t.m].nazev; pis(48, V + 122, 58, 700, '#29386b', ted, 640); pis(48, V + 180, 36, 600, '#53628f', ted === METODY[t.m].nazev ? nazevSveta() : `${METODY[t.m].nazev}, ${nazevSveta()}`, 640);
+  g.textAlign = 'right'; g.lineJoin = 'round'; g.font = '800 76px "Baloo 2", system-ui, sans-serif'; g.lineWidth = 18; g.strokeStyle = '#29386b'; g.strokeText('Topograf', F - 52, V + 150); g.fillStyle = '#ffffff'; g.fillText('Topograf', F - 52, V + 150);
+  $('zablesk')?.remove(); if (S.nastaveni.efekty) prvek($('mapa'), 'div').id = 'zablesk'; zvuk(1480); cukni(2); return posliObrazek(c, `Moje četa právě pracuje: ${ted}`);
+}
+/** Obrázek nabídne k odeslání: v aplikaci přes systém, na webu sdílením nebo stažením. */
+async function posliObrazek(c, text) {
+  const url = vAplikaci ? 'https://play.google.com/store/apps/details?id=cz.topograf.hra' : location.origin + location.pathname.replace(/[^/]*$/, '');
   if (appka) return appka.posli(c.toDataURL('image/png').split(',')[1], text + '\n' + url);
   const f = new File([await new Promise(h => c.toBlob(h, 'image/png'))], 'topograf.png', { type: 'image/png' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f], text, url }).catch(() => { });
@@ -8314,7 +8336,7 @@ if (!vAplikaci && 'serviceWorker' in navigator && location.protocol.startsWith('
 /* --- Start --- */
 pokracuje = nacti();
 postavSvet();
-kvalita = vychoziKvalita(); if (gl) { postavGL(); udelejNahledy(); }
+velikostPisma(); kvalita = vychoziKvalita(); if (gl) { postavGL(); udelejNahledy(); }
 new ResizeObserver(zmenVelikost).observe($('mapa')); zmenVelikost();
 ukazSouradnice(kamera); UI.obnov(); obnovUvod(); document.fonts?.load("600 16px 'Baloo 2'", 'Kč').catch(() => {});
 if (pokracuje) dopocitej((Date.now() - S.cas) / 1000);

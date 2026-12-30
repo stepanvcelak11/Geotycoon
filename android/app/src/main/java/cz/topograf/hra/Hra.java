@@ -134,6 +134,9 @@ public class Hra extends Activity {
             runOnUiThread(() -> getWindow().getDecorView().performHapticFeedback(druh));
         }
 
+        /** Má hráč v telefonu nastavené zvětšené písmo? Hra si pak sama zapne větší. */
+        @JavascriptInterface public boolean velkePismo() { return getResources().getConfiguration().fontScale >= 1.15f; }
+
         @JavascriptInterface public void nezhasni(boolean ano) {
             runOnUiThread(() -> {
                 if (ano) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

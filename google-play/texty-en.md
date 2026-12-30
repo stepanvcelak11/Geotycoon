@@ -26,7 +26,7 @@ GROW YOUR COMPANY
 Level up crews, choose their skills and open crates with better instruments. Pick a lead surveyor who stays with you on every map. Take contracts against the clock, or just make coffee and watch.
 
 SEE THE MAP GROW
-Finished jobs stay in the landscape. Houses appear, roads get paved and cars start driving on them. Finish a map, share it with friends and choose where to go next: castles, dams, deserts, Iceland or a spaceport.
+Finished jobs stay in the landscape. Houses appear, roads get paved and cars start driving on them. Take photos of your crews, share finished maps with friends and choose where to go next: castles, dams, deserts, Iceland or a spaceport.
 
 TRY IT YOURSELF
 Take the instrument into your own hands. Level the bubble, aim, read the staff and see how precise you were. A glossary and a diary explain every term in plain words.
