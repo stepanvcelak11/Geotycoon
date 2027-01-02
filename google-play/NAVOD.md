@@ -46,12 +46,14 @@ Chyba „SDK location not found“: vytvoř `android/local.properties` s řádke
 
 ## 4. Vyzkoušení na telefonu
 
-Tenhle krok **nevynechávej**. Sestavení i kontrola kódu (lint) prošly, hra byla zkoušená v prohlížeči Chromium, ale na skutečném telefonu s Androidem ještě ne.
+Tenhle krok **nevynechávej**. Testeři z uzavřeného testu na svých zařízeních žádný pád nenahlásili, každá nová verze se ale musí vyzkoušet znovu.
 
 `adb install -r app/build/outputs/apk/debug/app-debug.apk`, potom zkontroluj:
 
 - [ ] hra naběhne anglicky a jde hrát v režimu letadlo
 - [ ] Settings → Language / Jazyk přepne do češtiny a zpátky, postup zůstane
+- [ ] nová hra: průvodce projde všech 6 kroků a jde přeskočit
+- [ ] Settings → Help, Rate (otevře Google Play) a Share (nabídne aplikace)
 - [ ] tlačítko Zpět zavírá okna, a když žádné není, hra se schová
 - [ ] po zavření a otevření je postup uložený
 - [ ] hudba po schování hry ztichne
@@ -99,6 +101,26 @@ První vydání. Veď geodetickou firmu, sleduj čety při práci a zmapuj svět
 1. **Production → Create new release**, stejný AAB, všechny země.
 2. Majitel zkontroluje souhrn a sám potvrdí odeslání.
 3. Až bude hra venku, použij na Instagramu reels s koncem `out-now`. Do té doby jen `coming-soon`.
+
+## Aktualizace po uzavřeném testu (verze 1.1, číslo 65)
+
+Pořadí je důležité: změny mají být opravdu venku dřív, než se o nich napíše do žádosti.
+
+1. Použij **původní** `topograf.jks` a `klic.properties` z první verze. Nový klíč nevytvářej, Google Play by soubor odmítl.
+2. Sestav AAB podle kroku 3 a projdi krok 4 na telefonu. Když Play Console ohlásí, že číslo verze už existuje nebo je nižší než nahrané, zvyš `versionCode` v `android/app/build.gradle`.
+3. **Closed testing → Create new release**, nahraj AAB a vlož poznámky k verzi níže. Test neukončuj a testery neodhlašuj.
+4. **Store listing**: nové texty z `texty-en.md` a `texty-cs.md`.
+5. Až bude verze u testerů dostupná, otevři **Apply for production**. Odpovědi připravuje majitel zvlášť, každou si přečte a potvrdí, že je pravdivá.
+6. Po schválení pokračuj krokem 7.
+
+Poznámky k verzi (en-US):
+```
+Based on tester feedback: a one-minute beginner's guide, Help with common questions, and Rate and Share buttons in Settings. Also new: crew photos, larger text, vibration and a faster start.
+```
+Poznámky k verzi (cs-CZ):
+```
+Podle připomínek testerů: minutový průvodce pro začátek, nápověda s častými otázkami a tlačítka Ohodnotit a Poslat v Nastavení. Nově také focení čet, větší písmo, vibrace a rychlejší start.
+```
 
 ## Další verze
 

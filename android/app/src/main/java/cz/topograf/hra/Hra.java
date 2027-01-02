@@ -154,6 +154,20 @@ public class Hra extends Activity {
             });
         }
 
+        /** Stránka hry v Google Play. Když v telefonu obchod není, otevře se v prohlížeči. */
+        @JavascriptInterface public void obchod() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName())).setPackage("com.android.vending")); }
+                catch (ActivityNotFoundException e) { otevriVen(Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())); }
+            });
+        }
+
+        /** Pošle odkaz na hru aplikací, kterou si hráč vybere. */
+        @JavascriptInterface public void posliText(String text) {
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> startActivity(Intent.createChooser(i, null)));
+        }
+
         /** Nabídne obrázek hotové mapy k odeslání do jiné aplikace, kterou si hráč sám vybere. */
         @JavascriptInterface public void posli(String png, String text) {
             try {

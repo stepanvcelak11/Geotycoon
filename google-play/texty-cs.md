@@ -4,38 +4,47 @@
 Topograf: hra o geodetech
 
 ## Stručný popis (max. 80)
-Klidná 3D idle hra: veď geodetickou firmu a zmapuj celý svět.
+Klidná offline idle hra: veď geodetickou firmu a zmapuj celý svět ve 3D.
 
 ## Úplný popis (max. 4000)
-Zajímalo tě někdy, co dělá ten člověk se stativem u silnice? Vezmi si starý atlas plný bílých míst, najmi první četu a zmapuj svět od malé vesnice až k pyramidám.
+Topograf je odpočinková idle hra a tycoon o zeměměřičství. Veď vlastní geodetickou firmu, posílej čety do terénu s totálkou, GNSS, dronem a laserovým skenerem a zmapuj celý svět ve 3D, od malé vesnice až k pyramidám.
+
+Zajímalo tě někdy, co dělá ten člověk se stativem u silnice? Tenhle simulátor ti to ukáže, jeden skutečný krok za druhým.
+
+FIRMA, KTERÁ ROSTE
+• Čety měří samy, ty rozvíjíš firmu
+• Vylepšuj čety, vybírej jim dovednosti a přibírej nové druhy měření
+• Otevírej bedny s lepšími přístroji
+• Ber smlouvy na čas, nebo jen uvař kávu a dívej se
+• Zvol si hlavního geodeta, který s tebou zůstane na každé mapě
 
 SKUTEČNÉ MĚŘENÍ ZBLÍZKA
-Čety pracují stejně jako geodeti v terénu. Zašlápnou nohy stativu, zcentrují přístroj nad bod, urovnají ho třemi šrouby a teprve pak míří na hranol. Přibliž si je, obejdi je dokola, podívej se dalekohledem, nebo nech kameru, ať je natáčí sama.
+Čety pracují stejně jako geodeti na stavbě i v terénu. Zašlápnou nohy stativu, zcentrují přístroj nad bod, urovnají ho třemi šrouby a teprve pak míří na hranol. Přibliž si je, podívej se dalekohledem, nebo zapni film a nech kameru, ať práci sleduje sama.
 
-MNOHO ZPŮSOBŮ MĚŘENÍ
+ČÍM SE MĚŘÍ
 • Totálka s figurantem i robotická pro jednoho
 • Nivelace na milimetry
 • GNSS s družicemi
-• Měřicí loď se sonarem
+• Dron a laserový skener
 • Georadar, který najde trubky pod zemí
-• Laserový skener a dron
+• Měřicí loď se sonarem
 • 3D navádění finišeru
 • Tunely, doly a železnice
-
-FIRMA, KTERÁ ROSTE
-Vylepšuj čety, vybírej jim dovednosti a otevírej bedny s lepšími přístroji. Zvol si hlavního geodeta, který s tebou zůstane na každé mapě. Ber smlouvy na čas, nebo jen uvař kávu a dívej se.
 
 MAPA SE STAVÍ PŘED OČIMA
 Hotové zakázky v krajině zůstávají. Přibývají domy, pokládají se silnice a začnou po nich jezdit auta. Čety si můžeš fotit, hotové mapy poslat kamarádům a pak si vybereš, kam dál: hrady, přehrady, poušť, Island nebo kosmodrom.
 
-VYZKOUŠEJ SI TO
-Vezmi přístroj do vlastních rukou. Urovnej bublinu, zamiř, přečti lať a podívej se, jak přesně ti to vyšlo. Slovníček a deník vysvětlí každý pojem obyčejnými slovy.
+NĚCO SE I NAUČÍŠ
+Vezmi přístroj do vlastních rukou. Urovnej bublinu, zamiř, přečti lať a podívej se, jak přesně ti to vyšlo. Slovníček a deník vysvětlí geodézii a mapování obyčejnými slovy. Hodí se zvědavým začátečníkům, studentům i geodetům z praxe.
+
+ZAČÁTEK JE SNADNÝ
+Minutový průvodce tě provede prvním bodem, první odměnou i prvním vylepšením. Nápověda s častými otázkami je vždy v Nastavení.
 
 V KLIDU A FÉROVĚ
 • Bez reklam a bez nákupů
-• Funguje offline
+• Funguje offline, internet nepotřebuje
 • Nesbírá o tobě žádné údaje
 • Na výšku i na šířku, na telefonu i tabletu
 • Anglicky a česky
 
-Topograf je odpočinková hra pro každého, koho baví mapy, stroje a dobře odvedená práce.
+Baví tě idle hry, simulátory, mapy nebo stavební stroje? Postav stativ a začni měřit.

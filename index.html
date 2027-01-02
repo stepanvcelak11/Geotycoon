@@ -225,6 +225,11 @@ body.vyklad #akce { display: none; }
 body.oko:not(.film) :is(#vedeni, #hlasky, #souradnice, #akceV, #akce) { display: none; } #vyMin[hidden] { display: none; }
 /* větší písmo: okna a nabídky se zvětší celé, výklad jen textem, aby zůstal na svém místě */
 body.vetsi .dtelo, body.vetsi .obsah { zoom: 1.16; } body.vetsi .dtelo .nast { padding-left: 12px; padding-right: 12px; } @media (max-width: 480px) { body.vetsi .dtelo { padding-left: 11px; padding-right: 11px; } body.vetsi .dtelo .nast > svg { display: none; } } body.vetsi #vyuka #vyCo, body.vetsi #vyuka p { font-size: 16.5px; } body.vetsi #vyuka h3 { font-size: 20.5px; } body.vetsi .vyS, body.vetsi #vyuka #vyD { font-size: 14.5px; } body.vetsi .hlaska { font-size: 1.12em; }
+#pruvodce { position: fixed; inset: 0; z-index: 30; pointer-events: none; } #pruvodce[hidden], #pruvodce [hidden] { display: none; } #pruvodce > * { position: absolute; left: 0; top: 0; }
+.prK { border-radius: 20px; box-shadow: 0 0 0 4px #ffd043, 0 0 0 10px rgba(255,208,67,.35); animation: prK 1.2s ease-in-out infinite alternate; } @keyframes prK { to { box-shadow: 0 0 0 4px #ffd043, 0 0 0 18px rgba(255,208,67,0); } }
+#pruvodce section { pointer-events: auto; width: min(310px, calc(100vw - 20px)); padding: 12px 14px 12px 17px; border-radius: 20px; background: #29386b; color: #fff; box-shadow: 0 6px 18px rgba(20,28,58,.35); } #pruvodce small { float: right; color: #c3cdea; font: 600 13px var(--nadpis); } #pruvodce b { font: 600 18.5px/1.2 var(--nadpis); } #pruvodce p { margin: 4px 0 9px; font-size: 15px; line-height: 1.35; }
+#pruvodce section div { display: flex; justify-content: space-between; } #pruvodce button { min-height: 42px; border: 0; border-radius: 14px; padding: 0 18px; font: 600 15.5px var(--nadpis); background: #ffd043; color: #29386b; } #pruvodce .prX, #pruvodce .prD.vedle { background: rgba(255,255,255,.14); color: #fff; } body.vetsi #pruvodce p { font-size: 17px; } @media (prefers-reduced-motion: reduce) { .prK { animation: none; } }
+.bezP { display: block; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; color: #1d4fa8; font: 600 15.5px var(--nadpis); }
 body.film :is(aside, header, #vedeni, #akce, #akceV, #souradnice, .lupa, #hlasky, #vyuka) { display: none !important; }
 #film { position: absolute; z-index: 3; left: 0; right: 0; margin: 0 auto; width: fit-content; bottom: calc(14px + var(--vb)); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 20px); padding: 7px 8px 7px 16px; border-radius: 22px; background: rgba(20,28,58,.72); color: #fff; } #film[hidden] { display: none; }
 #film span { min-width: 0; margin-right: 6px; } #film b, #film i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #film b { font: 600 15.5px/1.2 var(--nadpis); } #film i { font-style: normal; font-size: 12.5px; line-height: 1.3; color: #d5dcf2; }
@@ -590,12 +595,20 @@ p.razitka { margin: 0 4px 12px; font-size: 14.5px; line-height: 1.4; color: #425
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#1f9d57" aria-hidden="true"><path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8" /></svg><span>Living landscape<small>Day and night, wind, cars and confetti. Turning it off saves battery.</small></span><input type="checkbox" role="switch" id="nEfekty"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#e2711d" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2.500"/><path d="M22 10.500v3M6 10.500v3M10 10.500v3"/></svg><span>Light graphics<small>Coarser image and shadows. Smoother on weaker devices and saves battery.</small></span><input type="checkbox" role="switch" id="nUspora"></label>
     <label class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#4967c9" aria-hidden="true"><path d="M2 19 8 5l6 14M4.200 14h7.600M15.500 19l3.500-8 3.500 8M16.800 16h4.400"/></svg><span>Larger text<small>In menus, windows and work explanations</small></span><input type="checkbox" role="switch" id="nPismo"></label>
+    <h3>Help and friends</h3><div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#17864a" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M9 9.500a3 3 0 115 2.200c-1.200.9-2 1.400-2 2.800M12 17.500v.1"/></svg><span>Help<small>Common questions and the beginner's guide</small></span><button class="tl" id="btnNapoveda">Open</button></div>
+    <div class="nast" id="radOhodnot" hidden><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#ffab1f" aria-hidden="true"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg><span>Rate the game<small>Opens the game's page on Google Play. Tell us what you like and what to improve.</small></span><button class="tl" id="btnOhodnot">Rate</button></div>
+    <div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#e8467f" aria-hidden="true"><path d="M12 15V4M8 7.500 12 3.500l4 4M5 12v7h14v-7"/></svg><span>Share the game with friends<small>Send the link with any app you choose</small></span><button class="tl" id="btnPoslatHru">Share</button></div>
     <h3>App</h3><div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#2f7df6" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c6 6 6 13 0 19M12 2.500c-6 6-6 13 0 19"/></svg><span>Language / Jazyk<small>The game is in English</small></span><button class="tl" id="btnJazyk">Čeština</button></div>
     <div class="nast" id="radInst"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#7a3ff0" aria-hidden="true"><rect x="6" y="1.500" width="12" height="21" rx="3"/><path d="M12 7v7M9 11.500l3 3 3-3"/></svg><span>Install to home screen<small id="instText"></small></span><button class="tl" id="btnInst" hidden>Install</button></div>
     <div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#c92c50" aria-hidden="true"><path d="M4 6.500h16M9 6V3h6v3M6 6.500l1 14.500h10l1-14.500M10 11v6M14 11v6"/></svg><span>Start over<small>Deletes money, crews, atlas and diary</small></span><button class="tl pozor" id="btnReset">Delete</button></div>
     <div class="nast"><svg viewBox="-5 -5 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" style="background:#1f8f6a" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5zM9 12l2.200 2.200L15.500 10"/></svg><span>Privacy<small>The game collects nothing about you</small></span><button class="tl" id="btnSoukromi">Read</button></div>
     <h3>So far you have</h3><div id="statistiky"></div>
   </div>
+</dialog>
+
+<dialog id="dlgNapoveda" aria-labelledby="tNapoveda">
+  <div class="dhlava"><h2 id="tNapoveda" tabindex="-1" autofocus>Help</h2><button class="kolo" data-zavri aria-label="Close">×</button></div>
+  <div class="dtelo" id="napTelo"></div>
 </dialog>
 
 <dialog id="dlgPorada" class="maly" aria-labelledby="tPorada">
@@ -7652,7 +7665,7 @@ function vyfot() {
 }
 /** Obrázek nabídne k odeslání: v aplikaci přes systém, na webu sdílením nebo stažením. */
 async function posliObrazek(c, text) {
-  const url = vAplikaci ? 'https://play.google.com/store/apps/details?id=cz.topograf.hra' : location.origin + location.pathname.replace(/[^/]*$/, '');
+  const url = adresaHry();
   if (appka) return appka.posli(c.toDataURL('image/png').split(',')[1], text + '\n' + url);
   const f = new File([await new Promise(h => c.toBlob(h, 'image/png'))], 'topograf.png', { type: 'image/png' });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f], text, url }).catch(() => { });
@@ -7788,9 +7801,59 @@ function zvolHrdinu(m, jmeno, barva) {
 $('dlgHrd').addEventListener('cancel', e => e.preventDefault());
 function otevriPribeh() {
   S.pribeh = true; $('pribeh').innerHTML = `<p>Your grandpa left you a small surveying office and an old atlas. Famous places in it are just blank pages: from a village through Paris to the pyramids. Finish it!</p>
-    <div class="kroky">${[['ts', '#ffb52e', "Measure", "Crews measure by themselves. Tap gray balls to help them and earn more."], ['kancelar', '#a8d8ff', "Improve", "The bar below: Crews, Office and Contracts. A green button means you can afford it."], ['mnc', '#c5f0b0', "Map the whole place", "Each job colors a piece of the map. Hand in the finished map and move on."]].map(([i, b, n, p]) => `<div class="krok"><div class="obraz" style="--b:${b}"><img src="${obrazky[i] || ''}" alt=""></div><div><b>${n}</b>${p}</div></div>`).join('')}</div>
-    <p style="margin-bottom:16px">What to do next is shown by <b>the goal at the top left</b>. Tap a person on the map to watch them work up close.</p><button class="kup" data-zavri style="justify-content:center">Let's survey!</button>`; $('dlgPribeh').showModal(); uloz();
+    <p style="margin-bottom:16px">The crews know how to survey, you lead them. Let me show you around. <b>It takes a minute</b> and you'll try everything yourself.</p><button class="kup" data-zavri style="justify-content:center">Let's survey!</button><button class="bezP" data-zavri>Start without the guide</button>`; $('pribeh').querySelector('.kup').addEventListener('click', () => { chcePruvodce = true; }); $('dlgPribeh').showModal(); uloz();
 }
+/* --- Průvodce pro nové hráče: karta u věci, o které mluví. Nic neblokuje, krok se splní sám, jakmile to hráč zkusí. --- */
+let chcePruvodce = false, pruv = null;
+const PRUVODCE = [
+  { n: "Measure your first point", p: "Tap the gray point under the arrow three times.", kde: () => { const b = navodBod(); if (!b) return null; const q = naObraz(b.x, zem(b.x, b.y) + 7 * posta, b.y), m = $('mapa').getBoundingClientRect(); return { left: m.left + q.x - 26, top: m.top + q.y - 26, width: 52, height: 52, nad: 44 }; }, hned: () => S.ruc > pruv.ruc },
+  { n: "This is your money", p: "Every measured point earns a little. Crews measure on their own and your taps help them.", co: 'header .penize' },
+  { n: "What to do next", p: "Your next goal is always here. Tap it to collect the reward or to see where to go.", co: '#ukol', hned: () => pruv.klik },
+  { n: "Your crews", p: "Tap Crews. That's where you level them up so they measure faster.", co: '#zalTymy', hned: () => pruv.cas > .6 && !document.body.classList.contains('sbaleno') && UI.zalozka === 'tymy' && (!vedleSebe() || pruv.klik) },
+  { n: "Green means go", p: "The button turns green once you can afford the upgrade. Tap it and the crew gets faster.", co: 'aside .koupit', pred: () => prepni('tymy'), hned: () => pruv.klik },
+  { n: "Watch the work", p: "Tap someone in the crew to see up close what they do and why.", pred: () => { if (!vedleSebe()) sbalPanel(true); const t = tymy[0], g = t && polohaTymu(t); if (g) letNa(g.x, g.y, 420); }, kde: () => { const t = tymy[0]; if (!t) return null; const g = polohaTymu(t), q = naObraz(g.x, zem(g.x, g.y) + 14, g.y), m = $('mapa').getBoundingClientRect(); return { left: m.left + q.x - 36, top: m.top + q.y - 40, width: 72, height: 80 }; }, hned: () => !!sledovana },
+];
+function zacniPruvodce() { if (!G) return; konecPruvodce(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); if (uvod) vstupDoHry(); sledovana = null; if (!vedleSebe()) sbalPanel(true); const e = document.createElement('div'); e.id = 'pruvodce'; e.innerHTML = "<div class=\"prK\"></div><section role=\"status\"><small></small><b></b><p></p><div><button class=\"prX\">Skip</button><button class=\"prD\">Next</button></div></section>"; document.body.append(e); pruv = { e, i: -1, ruc: S.ruc, cas: 0 }; e.querySelector('.prX').onclick = konecPruvodce; e.querySelector('.prD').onclick = dalsiPruvodce; dalsiPruvodce(); }
+function konecPruvodce() { pruv?.e.remove(); pruv = null; }
+function dalsiPruvodce() {
+  pruv.i++; pruv.cas = 0; pruv.klik = false; pruv.ruc = S.ruc; const k = PRUVODCE[pruv.i]; if (!k) { konecPruvodce(); zvuk(880); return UI.hlaska("You know all the basics now", "Find this guide and common questions in Settings, Help.", otevriNapovedu); }
+  k.pred?.(); const [s, b, p] = pruv.e.querySelectorAll('small, section > b, p'); s.textContent = `${pruv.i + 1} of ${PRUVODCE.length}`; b.textContent = k.n; p.textContent = k.p; pruv.e.querySelector('.prD').classList.toggle('vedle', !!k.hned); cukni(1);
+}
+/** Každý snímek: karta i kroužek drží u svého místa, pod otevřeným oknem nebo při sledování se schovají. */
+function kresliPruvodce(dt) {
+  const k = PRUVODCE[pruv.i], e = pruv.e; if (k.hned?.()) { cukni(2); return dalsiPruvodce(); } const skryt = uvod || bed || dlO || film || cv || !!document.querySelector('dialog[open]'); e.hidden = skryt; if (skryt) return; pruv.cas += dt;
+  const c = k.co && document.querySelector(k.co), r = k.kde ? k.kde() : c?.getBoundingClientRect(), [kr, ka] = e.children, v = r && r.width && r.left + r.width > 0 && r.left < innerWidth && r.top + r.height > 0 && r.top < innerHeight; kr.hidden = !v;
+  const w = ka.offsetWidth, h = ka.offsetHeight, x = v ? r.left + r.width / 2 : innerWidth / 2, y = v ? r.top + r.height / 2 : innerHeight * .4; if (v) { kr.style.transform = `translate(${r.left - 5}px,${r.top - 5}px)`; kr.style.width = r.width + 10 + 'px'; kr.style.height = r.height + 10 + 'px'; }
+  const dole = y < innerHeight * .52 || y - h < 120 && y < innerHeight * .6, ky = v ? dole ? r.top + r.height + 16 : r.top - h - 16 - (r.nad || 0) : innerHeight * .3; ka.style.transform = `translate(${Math.round(omez(x - w / 2, 10, innerWidth - w - 10))}px,${Math.round(omez(ky, 10, innerHeight - h - 10))}px)`;
+}
+document.addEventListener('click', e => { const c = pruv && PRUVODCE[pruv.i].co; if (c && e.target.closest?.(c)?.matches(c === 'aside .koupit' ? '.mam' : '*')) pruv.klik = true; }, true);
+/* --- Nápověda --- */
+const NAPOVEDA = [
+  ["What should I do?", "Measure, level up your crews and map the whole place. Your next step is always in the goal at the top left. Tap it and the game shows you where to go."],
+  ["How do I earn more?", "Level up crews in the Crews tab, buy equipment in the Office and take Contracts. Tapping gray points helps too, and so does coffee, which speeds the crews up for a while."],
+  ["How do I get another crew?", "You buy the first crew of each kind. More come as a reward when you raise that kind of surveying to higher levels. The map fits more crews as you finish jobs."],
+  ["How can I see the work up close?", "Tap someone in a crew. The card at the bottom explains what they are doing and why. The camera icon starts film mode, where you can also take photos."],
+  ["When is a map finished?", "Every job colors in a piece of the map. Once it's full, you hand it in, get stamps and crates and choose the next place. Trade stamps in the Office for permanent perks."],
+  ["Where do I get crates with instruments?", "They arrive while you map, when you hand in a map and for some contracts. Instruments from them are yours for good. They can't be bought."],
+  ["Does the game earn while it's closed?", "Regular crews rest then, so you don't miss anything. Only a Multi-day job keeps running in real time while the game is closed."],
+  ["Is my progress saved?", "Yes, automatically and only on this device. If you uninstall the game or clear its data, you may lose it."],
+  ["The game stutters or my phone gets warm", "In Settings, turn on Light graphics and turn off Living landscape. Both save battery too."],
+  ["Can I play without internet?", "Yes. The game doesn't need the internet at all."],
+];
+function otevriNapovedu() {
+  const t = $('napTelo'); t.textContent = ''; if (!film && G) { const b = prvek(t, 'button', 'kup', "Take the guide again"); b.style.marginBottom = '14px'; b.onclick = zacniPruvodce; }
+  for (const [o, p] of NAPOVEDA) prvek(t, 'details', 'zapis', `<summary><span>${o}</span></summary><p>${p}</p>`); const b = prvek(t, 'button', 'bezP', "What does that word mean? Open the glossary"); b.onclick = () => { $('dlgNapoveda').close(); UI.otevriSlovnik(); };
+  if ($('dlgNast').open) $('dlgNast').close(); if (!$('dlgNapoveda').open) $('dlgNapoveda').showModal(); t.scrollTop = 0;
+}
+$('btnNapoveda').onclick = otevriNapovedu;
+/* --- Hodnocení a poslání hry --- */
+const OBCHOD = 'https://play.google.com/store/apps/details?id=cz.topograf.hra', adresaHry = () => vAplikaci ? OBCHOD : location.origin + location.pathname.replace(/[^/]*$/, '');
+$('radOhodnot').hidden = !vAplikaci; $('btnOhodnot').onclick = () => { if (appka?.obchod) appka.obchod(); else location.href = OBCHOD; };
+$('btnPoslatHru').onclick = async () => {
+  const text = "Topograf: a calm 3D game about surveyors. Lead your crews and map the whole world.", url = adresaHry(); if (appka?.posliText) return appka.posliText(text + '\n' + url);
+  if (matchMedia('(pointer: coarse)').matches && navigator.share) return navigator.share({ title: 'Topograf', text, url }).catch(() => { });
+  try { await navigator.clipboard.writeText(url); $('dlgNast').close(); UI.hlaska("Link copied", "Paste it into a message and send it to friends."); } catch { prompt("Link to the game", url); }
+};
 /** Nový ostrov: přechodová obrazovka, pod ní se přestaví celá krajina. */
 function prepniSvet(tise) {
   sledovana = prelet = navodCil = null; const hotovo = () => { postavSvet(); if (G) postavKrajinu(); if (!uvod) { kamera.d = maxOdstup(); omezKameru(); const c = prehled(); letNa(c.x, c.y, maxOdstup() * .62); } UI.obnov(true); };
@@ -7798,7 +7861,7 @@ function prepniSvet(tise) {
   const p = document.createElement('div'), h = document.createElement('h2'), q = document.createElement('p'); p.id = 'prechod'; h.textContent = h.dataset.t = nazevSveta(); q.textContent = (S.svet === SVETY.length && SVETY.every((_, i) => i === S.mapa || S.byl[i]) ? "Grandpa's atlas is complete, congratulations! A new, harder edition begins. " : '') + svet().popis + ' ' + svet().pravidlo + '.'; q.textContent = q.textContent.replace('..', '.'); p.append(h, q); document.body.append(p);
   setTimeout(hotovo, 700); setTimeout(() => { p.remove(); zkontrolujFakta(); if (S.razitka) UI.hlaska("You have new stamps", "Spend them in Office on permanent perks.", () => { UI.cast.kancl = 'vyh'; prepni('kancl'); }); if (S.bedny) UI.hlaska(`${S.bedny} ${tvarBeden(S.bedny)} waiting for you`, "Machines from them are yours forever.", otevriBednuOkno); }, 3400);
 }
-$('dlgPribeh').addEventListener('close', () => { if (ceka) { ceka(); ceka = null; } });
+$('dlgPribeh').addEventListener('close', () => { if (chcePruvodce) { chcePruvodce = false; zacniPruvodce(); } if (ceka) { ceka(); ceka = null; } });
 $('btnHrat').onclick = vstupDoHry; $('uvAtlas').onclick = () => UI.otevriAtlas(); $('uvDenik').onclick = () => UI.otevriDenik(); $('uvNast').onclick = () => UI.otevriNastaveni();
 $('ukol').onclick = () => { const u = aktualniUkol(); if (!u) return mapaHotova() ? otevriPredani() : UI.otevriAtlas(); if (!vyzvedniUkol()) ukazKam(u.kam); };
 $('btnKava').onclick = () => { uvarKavu(); obnovVedeni(); }; $('btnSmlouva').onclick = otevriSmlouvy; $('btnBedna').onclick = otevriBednuOkno; $('btnDl').onclick = otevriDl; $('btnMesto').firstElementChild.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true">${IK_MESTO}</svg>`; $('btnMesto').onclick = otevriMesto; $('navratDl').onclick = () => { $('dlgNavrat').close(); otevriDl(); };
@@ -8317,7 +8380,7 @@ function smycka(ted) {
   sledujPanel(ted); pohniKamerou(Math.min(skutecne, .1));
   if (!uvod && kamera.u !== cilU) { kamera.u += (cilU - kamera.u) * (1 - Math.exp(-skutecne * 8)); if (Math.abs(cilU - kamera.u) < .002) kamera.u = cilU; }
   hlidejPlynulost(skutecne);
-  bezpecne(() => kresli(skutecne));
+  bezpecne(() => kresli(skutecne)); if (pruv) bezpecne(() => kresliPruvodce(skutecne));
   if ((doVyuky -= skutecne) <= 0) { doVyuky = .045; bezpecne(kresliVyuku); } if (doUI <= 0) { doUI = .2; setri = setriSnimky(); vOkne = !uvod && !bed && !dlO && !!document.querySelector('dialog[open]'); UI.obnov(); bezpecne(obnovVyuku); if (cekaPredani()) otevriPredani(); }
   if (doUlozeni <= 0) { doUlozeni = KONF.ukladatPo; uloz(); }
 }

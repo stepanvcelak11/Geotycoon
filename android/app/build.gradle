@@ -12,8 +12,8 @@ android {
         applicationId 'cz.topograf.hra'   // po prvním nahrání do Google Play se už nikdy nesmí změnit
         minSdk 26
         targetSdk 36
-        versionCode 1                     // každé další nahrání musí mít vyšší číslo
-        versionName '1.0'
+        versionCode 65                    // stejné číslo jako verze hry v sw.js, každé další nahrání musí mít vyšší
+        versionName '1.1'
     }
     signingConfigs {
         if (klicSoubor.exists()) release {
